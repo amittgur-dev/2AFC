@@ -53,7 +53,7 @@ PAGES = [
      shot('04b-calibration-matched.png')),
     ('4. Instructions', None, shot('05-instructions.png')),
     ('5. Similarity judgement question (example)',
-     f'One of the {n_screens} screens, which are presented in random order. The participant chooses B or C by clicking it or by pressing the left or right arrow key. '
+     f'One of the {n_screens} screens, which are presented in random order. The participant chooses B or C with the left or right arrow key. '
      'There is no time limit and no feedback.',
      shot(f'06-trial-*-{example_trial}-*.png')),
     ('6. End', None, shot('07-finished.png')),

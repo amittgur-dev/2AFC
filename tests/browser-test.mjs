@@ -36,7 +36,7 @@ const configFor = variant => {
   let c = configSource;
   if (variant === 'deployed') c = fakeSupabase(c);
   else {
-    c = c.replace('allowDownload: false', 'allowDownload: true').replace('showCode: false', 'showCode: true').replace('rememberSession: false', 'rememberSession: true').replace('demographics: false', 'demographics: true'); // the test runs keep exercising the age and gender page
+    c = c.replace('allowDownload: false', 'allowDownload: true').replace('showCode: false', 'showCode: true').replace('rememberSession: false', 'rememberSession: true').replace('demographics: false', 'demographics: true').replace("responseMethods: ['keyboard']", "responseMethods: ['keyboard', 'pointer']"); // the test runs keep exercising the age and gender page
     c = variant === 'supabase' ? fakeSupabase(c) : c.replace("mode: 'supabase'", "mode: 'netlify-forms'");
   }
   assert.notEqual(c, configSource);
@@ -340,6 +340,10 @@ await page3.evaluate(w => { const r = document.getElementById('card-size'); r.va
 await page3.click('#confirm-card');
 assert.equal((await page3.evaluate(() => lineSimilarityState())).mode, 'instructions');
 await page3.waitForSelector('#start:not([disabled])'); await page3.click('#start');
+// Deployed setting: arrow keys only; a click on an object is ignored.
+await page3.waitForFunction(() => lineSimilarityState().ready);
+await page3.click('#stage .object[aria-label="Choose B"]'); await page3.waitForTimeout(150);
+assert.equal((await page3.evaluate(() => lineSimilarityState())).completed, 0, 'clicks are ignored when only the keyboard is allowed');
 for (let i = 0; i < 33; i++) { await page3.waitForFunction(n => lineSimilarityState().ready && lineSimilarityState().completed === n, i); await page3.keyboard.press('ArrowRight'); }
 await page3.waitForFunction(() => lineSimilarityState().mode === 'complete' && lineSimilarityState().submitted);
 assert.equal((await page3.evaluate(() => document.getElementById('complete').innerText)).replace(/\s+/g, ' ').trim(), 'FINISHED The study is now completed. Thank you very much for your participation, which will contribute to enhancing our understanding of how similarity works. For questions, you can email Amit.Gur@UAntwerpen.be. Please remain on this screen — in a few seconds you will be redirected to Prolific.', 'a successful save shows the thank-you text and the Prolific note');

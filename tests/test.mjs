@@ -216,6 +216,7 @@ assert.ok(rotHtml.includes('../shared/style.css') && rotHtml.includes('main.js')
 // recorded seed, the two comparison objects assigned to left/right at random.
 for (const [label, cfg, t] of [['lines with edges', config, trials], ['similarity with rotation', rotConfig, rot.trials]]) {
   assert.ok(cfg.design.randomizeTrialOrder && cfg.design.sideAssignment === 'random' && cfg.design.controlPosition === 'random', label + ' randomised');
+  assert.deepEqual(cfg.design.responseMethods, ['keyboard'], label + ': arrow keys only');
   const orders = new Set(), sides = new Set();
   for (let seed = 0; seed < 50; seed++) { const s = buildSequence(cfg.design, seed, t); orders.add(s.map(p => p.trial_id).join()); sides.add(s.map(p => p.side_assignment[0]).join('')); }
   assert.ok(orders.size === 50 && sides.size === 50, label + ': different participants get different orders and sides');
@@ -289,7 +290,7 @@ assert.ok(!html.includes('id="verification"') && !/no photo|about .* minutes/i.t
 assert.ok(config.study.consentPage && !config.study.demographics && Array.isArray(config.study.consentText) && config.study.consentText.length >= 2, 'study 1 consent on; age and gender come from Prolific');
 assert.ok(rotConfig.study.consentPage && !rotConfig.study.demographics, 'study 2: consent page, no age and gender');
 for (const h of [html, rotHtml]) assert.ok(h.includes('id="consent-page"') && h.includes('id="demographics"') && h.includes('name="gender" value="non-binary"') && h.includes('id="age"'), 'both pages carry the consent and demographics sections');
-assert.ok(html.includes('each featuring a reference object') && html.includes('Answer with the arrow keys') && html.includes('<kbd>←</kbd> LEFT arrow to choose B') && html.includes('tap the object instead') && html.includes('ua-logo.svg') && html.includes('PC or a tablet') && html.includes('no right or wrong answers') && html.includes('instructions-large'), 'study 1 instructions text');
+assert.ok(html.includes('each featuring a reference object') && html.includes('Answer with the arrow keys') && html.includes('<kbd>←</kbd> LEFT arrow to choose B') && html.includes('ua-logo.svg') && html.includes('desktop or laptop computer') && html.includes('no right or wrong answers') && html.includes('instructions-large'), 'study 1 instructions text');
 const consentWords = cfg => cfg.study.consentText.map(i => typeof i === 'string' ? i : (i.title ? i.title + '. ' : '') + i.text).join(' ');
 for (const [label, cfg] of [['study 1', config], ['study 2', rotConfig]]) {
   const words = consentWords(cfg);

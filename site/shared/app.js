@@ -236,7 +236,11 @@ function object(assetId, label) {
   else {
     el.type = 'button'; el.tabIndex = -1; // keyboard responses go through the arrow keys only
     el.setAttribute('aria-label', 'Choose ' + label);
-    el.addEventListener('click', e => choose(label === 'B' ? 'left' : 'right', e.detail === 0 ? 'keyboard' : 'pointer'));
+    el.addEventListener('click', e => {
+      const method = e.detail === 0 ? 'keyboard' : 'pointer';
+      if (!(config.design.responseMethods ?? ['keyboard', 'pointer']).includes(method)) return; // e.g. arrow keys only
+      choose(label === 'B' ? 'left' : 'right', method);
+    });
   }
   return el;
 }

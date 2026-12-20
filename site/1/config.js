@@ -78,6 +78,10 @@ export const config = {
     interTrialIntervalMs: 500,
     // Keys accepted for the left (B) and right (C) object.
     keys: {left: ['ArrowLeft', 'b', 'B'], right: ['ArrowRight', 'c', 'C']},
+    // How a response may be given: 'keyboard' (the keys above) and/or
+    // 'pointer' (click or tap on the object). Desktop and laptop computers
+    // only, so arrow keys only; clicks are ignored.
+    responseMethods: ['keyboard'],
   },
 
   participant: {

@@ -4,8 +4,9 @@
 
 Each screen shows a reference object A centred near the top and two comparison
 objects, B on the left and C on the right, with the question "Which is more
-similar to A?". The participant clicks or taps B or C, or presses the left or
-right arrow key (also `b` / `c`). One response per screen, no feedback, no
+similar to A?". The participant presses the left or right arrow key (also `b` / `c`);
+since December 2026 the studies accept keys only, earlier runs also took
+clicks or taps (`response_method`). One response per screen, no feedback, no
 time limit, then a 500 ms blank and the next screen. Screenshots of real
 screens are in `previews/`.
 
