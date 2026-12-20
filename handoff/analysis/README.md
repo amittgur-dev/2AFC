@@ -16,7 +16,7 @@ the `examples/` rows were produced by an automated browser.
 | Name (internal) | Lines with edges | Similarity with rotation |
 | `experiment_id` in the data | `exp1-lines-with-edges` | `exp2-similarity-with-rotation` |
 | Study site | https://amittgur-dev.github.io/2AFC/1/ | https://amittgur-dev.github.io/2AFC/2/ |
-| Screens per participant | 19 | 24 |
+| Screens per participant | 33 | 24 |
 | Supabase tables | `lines_with_edges_sessions`, `lines_with_edges_trials` (view `lines_with_edges_latest_sessions`) | `similarity_with_rotation_sessions`, `similarity_with_rotation_trials` (view `similarity_with_rotation_latest_sessions`) |
 | Extra pages | consent, instructions | consent, instructions |
 
@@ -52,9 +52,9 @@ docs/
   03_supabase_access.md         exporting the data; keys; sanity checks
   04_analysis_notes.md          analysis plan, exclusion rules, pitfalls
 stimuli/
-  exp1_lines_with_edges/        32 SVGs (assets/), assets.csv (one row per object, with the
+  exp1_lines_with_edges/        35 SVGs (assets/), assets.csv (one row per object, with the
                                 researcher's B/E notation and sizes in mm), comparisons.csv and
-                                trials.csv (the 19 questions), measurements.csv, families.json,
+                                trials.csv (the 33 questions), measurements.csv, families.json,
                                 layout.json, stimuli-notation.xlsx, questions-by-reference.pdf,
                                 STIMULUS_SPECIFICATION.md
   exp2_similarity_with_rotation/ 57 SVGs (assets/), assets.csv (one row per object as used in a

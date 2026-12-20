@@ -1,154 +1,299 @@
 [
   {
-    "id": "0.1",
-    "name": "Plain line",
-    "group": "Control",
-    "family": 0,
-    "left": "L",
-    "right": "P"
-  },
-  {
     "id": "1.1",
     "family": 1,
-    "name": "Double-headed arrow",
-    "group": "Bi-directional",
-    "left": "E",
-    "right": "L"
+    "name": "Plain line 1 mm",
+    "group": "plain line",
+    "source": "figure 1.1",
+    "left": "L",
+    "right": "P"
   },
   {
     "id": "1.2",
     "family": 1,
-    "name": "Double-headed arrow",
-    "group": "Bi-directional",
-    "left": "E",
-    "right": "P"
+    "name": "Plain line 1 mm",
+    "group": "plain line",
+    "source": "figure 1.1",
+    "left": "L",
+    "right": "T"
   },
   {
     "id": "1.3",
     "family": 1,
-    "name": "Double-headed arrow",
-    "group": "Bi-directional",
-    "left": "L",
-    "right": "P"
+    "name": "Plain line 1 mm",
+    "group": "plain line",
+    "source": "figure 1.1",
+    "left": "P",
+    "right": "T"
   },
   {
     "id": "2.1",
     "family": 2,
-    "name": "Circles at both ends",
-    "group": "Bi-directional",
-    "left": "E",
-    "right": "L"
+    "name": "Plain line 2 mm",
+    "group": "plain line",
+    "source": "figure 1.2",
+    "left": "L",
+    "right": "P"
   },
   {
     "id": "2.2",
     "family": 2,
-    "name": "Circles at both ends",
-    "group": "Bi-directional",
-    "left": "E",
-    "right": "P"
+    "name": "Plain line 2 mm",
+    "group": "plain line",
+    "source": "figure 1.2",
+    "left": "L",
+    "right": "T"
   },
   {
     "id": "2.3",
     "family": 2,
-    "name": "Circles at both ends",
-    "group": "Bi-directional",
-    "left": "L",
-    "right": "P"
+    "name": "Plain line 2 mm",
+    "group": "plain line",
+    "source": "figure 1.2",
+    "left": "P",
+    "right": "T"
   },
   {
     "id": "3.1",
     "family": 3,
-    "name": "Colored end segments",
-    "group": "Bi-directional",
-    "left": "E",
-    "right": "L"
+    "name": "Plain line 16 mm",
+    "group": "plain line",
+    "source": "figure 1.3",
+    "left": "L",
+    "right": "P"
   },
   {
     "id": "3.2",
     "family": 3,
-    "name": "Colored end segments",
-    "group": "Bi-directional",
-    "left": "E",
-    "right": "P"
+    "name": "Plain line 16 mm",
+    "group": "plain line",
+    "source": "figure 1.3",
+    "left": "L",
+    "right": "T"
   },
   {
     "id": "3.3",
     "family": 3,
-    "name": "Colored end segments",
-    "group": "Bi-directional",
-    "left": "L",
-    "right": "P"
+    "name": "Plain line 16 mm",
+    "group": "plain line",
+    "source": "figure 1.3",
+    "left": "P",
+    "right": "T"
   },
   {
     "id": "4.1",
     "family": 4,
-    "name": "Short vertical end lines",
-    "group": "Bi-directional",
-    "left": "E",
-    "right": "L"
-  },
-  {
-    "id": "4.2",
-    "family": 4,
-    "name": "Short vertical end lines",
-    "group": "Bi-directional",
-    "left": "E",
-    "right": "P"
-  },
-  {
-    "id": "4.3",
-    "family": 4,
-    "name": "Short vertical end lines",
-    "group": "Bi-directional",
+    "name": "Plain line 32 mm",
+    "group": "plain line",
+    "source": "figure 1.4",
     "left": "L",
     "right": "P"
   },
   {
+    "id": "4.2",
+    "family": 4,
+    "name": "Plain line 32 mm",
+    "group": "plain line",
+    "source": "figure 1.4",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "4.3",
+    "family": 4,
+    "name": "Plain line 32 mm",
+    "group": "plain line",
+    "source": "figure 1.4",
+    "left": "P",
+    "right": "T"
+  },
+  {
     "id": "5.1",
     "family": 5,
-    "name": "One abstract right end",
-    "group": "Uni-directional",
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "source": "figure 2",
     "left": "E",
     "right": "L"
   },
   {
     "id": "5.2",
     "family": 5,
-    "name": "One abstract right end",
-    "group": "Uni-directional",
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "source": "figure 2",
     "left": "E",
     "right": "P"
   },
   {
     "id": "5.3",
     "family": 5,
-    "name": "One abstract right end",
-    "group": "Uni-directional",
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "source": "figure 2",
+    "left": "E",
+    "right": "T"
+  },
+  {
+    "id": "5.4",
+    "family": 5,
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "source": "figure 2",
     "left": "L",
     "right": "P"
+  },
+  {
+    "id": "5.5",
+    "family": 5,
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "source": "figure 2",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "5.6",
+    "family": 5,
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "source": "figure 2",
+    "left": "P",
+    "right": "T"
   },
   {
     "id": "6.1",
     "family": 6,
-    "name": "Snake",
-    "group": "Uni-directional",
+    "name": "Vertical end lines",
+    "group": "line with edges",
+    "source": "figure 3",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "6.2",
+    "family": 6,
+    "name": "Vertical end lines",
+    "group": "line with edges",
+    "source": "figure 3",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "6.3",
+    "family": 6,
+    "name": "Vertical end lines",
+    "group": "line with edges",
+    "source": "figure 3",
+    "left": "E",
+    "right": "T"
+  },
+  {
+    "id": "6.4",
+    "family": 6,
+    "name": "Vertical end lines",
+    "group": "line with edges",
+    "source": "figure 3",
     "left": "L",
     "right": "P"
+  },
+  {
+    "id": "6.5",
+    "family": 6,
+    "name": "Vertical end lines",
+    "group": "line with edges",
+    "source": "figure 3",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "6.6",
+    "family": 6,
+    "name": "Vertical end lines",
+    "group": "line with edges",
+    "source": "figure 3",
+    "left": "P",
+    "right": "T"
   },
   {
     "id": "7.1",
     "family": 7,
-    "name": "Train",
-    "group": "Uni-directional",
+    "name": "Snake",
+    "group": "snake",
+    "source": "figure 4",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "7.2",
+    "family": 7,
+    "name": "Snake",
+    "group": "snake",
+    "source": "figure 4",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "7.3",
+    "family": 7,
+    "name": "Snake",
+    "group": "snake",
+    "source": "figure 4",
+    "left": "E",
+    "right": "T"
+  },
+  {
+    "id": "7.4",
+    "family": 7,
+    "name": "Snake",
+    "group": "snake",
+    "source": "figure 4",
     "left": "L",
     "right": "P"
   },
   {
+    "id": "7.5",
+    "family": 7,
+    "name": "Snake",
+    "group": "snake",
+    "source": "figure 4",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "7.6",
+    "family": 7,
+    "name": "Snake",
+    "group": "snake",
+    "source": "figure 4",
+    "left": "P",
+    "right": "T"
+  },
+  {
     "id": "8.1",
     "family": 8,
-    "name": "Lamp",
-    "group": "Uni-directional",
+    "name": "Curve",
+    "group": "curve",
+    "source": "figure 5",
     "left": "L",
     "right": "P"
+  },
+  {
+    "id": "8.2",
+    "family": 8,
+    "name": "Curve",
+    "group": "curve",
+    "source": "figure 5",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "8.3",
+    "family": 8,
+    "name": "Curve",
+    "group": "curve",
+    "source": "figure 5",
+    "left": "P",
+    "right": "T"
   }
 ]

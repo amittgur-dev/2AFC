@@ -17,30 +17,38 @@ const {config} = await import(path.join(APP, '1/config.js'));
 const {trialsToCsv, compactRecord, minimalRecord, sessionRow, trialRows, BEACON_LIMIT_BYTES} = await import(path.join(APP, 'shared/storage.js'));
 
 // Stimuli and physical layout
-assert.equal(trials.length, 19);
-assert.equal(Object.keys(assets).length, 32);
-assert.deepEqual([assets['0-A'].widthMm, assets['0-A'].heightMm], [40, 1]);
-assert.deepEqual([assets['0-L'].widthMm, assets['0-L'].heightMm], [80, 1]);
-assert.deepEqual([assets['0-P'].widthMm, assets['0-P'].heightMm], [80, 2]);
-assert.equal(assets['8-A'].heightMm, 38.25);
-// Every thin line is 1 mm thick and 40 mm long, like the control.
-for (const f of [1, 2, 3, 4, 5]) { assert.equal(assets[`${f}-L`].widthMm - assets[`${f}-A`].widthMm, 40, 'family ' + f + ' extension adds 40 mm'); }
-assert.deepEqual([assets['3-A'].widthMm, assets['3-A'].heightMm, assets['3-L'].heightMm, assets['3-P'].heightMm], [44, 1, 1, 2]);
-assert.deepEqual([assets['1-A'].widthMm, assets['1-A'].heightMm], [50, 5]);
-assert.deepEqual([assets['6-A'].widthMm, assets['6-A'].heightMm], [48, 6]);
+assert.equal(trials.length, 33);
+assert.equal(Object.keys(assets).length, 35);
+// The figures of 22 October 2026: four plain lines, arrow, vertical end lines, snake, curve.
+assert.deepEqual([assets['1-A'].widthMm, assets['1-A'].heightMm, assets['1-L'].widthMm, assets['1-P'].heightMm, assets['1-T'].widthMm, assets['1-T'].heightMm], [40, 1, 80, 2, 40, 2]);
+assert.deepEqual([assets['4-A'].heightMm, assets['4-P'].widthMm, assets['4-P'].heightMm, assets['4-T'].heightMm], [32, 80, 64, 64]);
+assert.deepEqual([assets['5-A'].widthMm, assets['5-A'].heightMm, assets['5-E'].widthMm, assets['5-E'].heightMm, assets['5-L'].widthMm, assets['5-P'].widthMm, assets['5-P'].heightMm, assets['5-T'].heightMm], [45, 4.5, 54, 9, 81, 90, 9, 4.5]);
+assert.deepEqual([assets['6-A'].widthMm, assets['6-A'].heightMm, assets['6-E'].heightMm, assets['6-L'].widthMm], [37.8, 7.2, 14.4, 73.8]);
+assert.deepEqual([assets['7-A'].widthMm, assets['7-A'].heightMm, assets['7-E'].heightMm, assets['7-P'].widthMm], [43.92, 5.94, 11.88, 87.84]);
+assert.ok(Math.abs(assets['8-A'].widthMm - 32) < .6 && Math.abs(assets['8-A'].heightMm - 12.28) < .3 && Math.abs(assets['8-L'].widthMm - 63.3) < .8 && Math.abs(assets['8-T'].heightMm - 13.3) < .3, 'curve sizes as in the figure');
 const measurements = fs.readFileSync(path.join(APP, '../data/measurements.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(','));
-for (const m of measurements) if (['1', '2', '3', '4', '5'].includes(m[1])) { assert.equal(+m[7], m[3] === 'A' || m[3] === 'E' ? 40 : 80, m[0] + ' body length'); assert.equal(+m[8], m[3] === 'P' ? 2 : 1, m[0] + ' body thickness'); }
+assert.equal(measurements.length, 35);
+for (const m of measurements) {
+  const [id, family, , variant, , , , length, thickness] = m;
+  const base = {1: [40, 1], 2: [40, 2], 3: [40, 16], 4: [40, 32], 5: [36, .9], 6: [36, .9], 7: [36, 1.8], 8: [40, 1]}[family];
+  assert.equal(+length, variant === 'L' || variant === 'P' ? base[0] * 2 : base[0], id + ' body length');
+  assert.ok(Math.abs(+thickness - (variant === 'P' || variant === 'T' ? base[1] * 2 : base[1])) < 1e-9, id + ' body thickness');
+}
+for (const f of [1, 2, 3, 4, 8]) assert.deepEqual(trials.filter(t => t.family === f).map(t => t.left + '/' + t.right), ['L/P', 'L/T', 'P/T'], 'figure ' + f + ': three screens');
+for (const f of [5, 6, 7]) assert.deepEqual(trials.filter(t => t.family === f).map(t => t.left + '/' + t.right), ['E/L', 'E/P', 'E/T', 'L/P', 'L/T', 'P/T'], 'figure ' + f + ': six screens');
+assert.ok(!trials.some(t => t.family === 0), 'no control family');
 for (const [id, a] of Object.entries(assets)) {
   assert.ok(fs.existsSync(path.join(APP, '1', a.src)), id + ' asset exists');
   assert.ok(fs.readFileSync(path.join(APP, '1', a.src), 'utf8').includes('<svg'));
 }
 for (const ppmm of [2, 3.78, 4, 5, 6]) {
   assert.ok(Math.abs(pixelsPerMm(CARD.width * ppmm) - ppmm) < 1e-12);
-  assert.equal(dimensions(assets['0-A'], ppmm).height, ppmm);
+  assert.equal(dimensions(assets['1-A'], ppmm).height, ppmm);
 }
 // Every unordered pair, in both left/right orders, fits the stage without overlap.
+const POS1 = {...STAGE.positions, ...(config.layout?.positions ?? {})};
 const boxFor = (assetId, label) => {
-  const a = assets[assetId]; const [x, y] = STAGE.positions[label];
+  const a = assets[assetId]; const [x, y] = POS1[label];
   return {x0: x - a.widthMm / 2, x1: x + a.widthMm / 2, y0: y - a.heightMm / 2, y1: y + a.heightMm / 2};
 };
 const disjoint = (a, b) => a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0;
@@ -58,22 +66,19 @@ assert.deepEqual(requiredPixels(5), {width: 1132, height: 690});
 const baseline = {dpr: 1, screenWidth: 1920, screenHeight: 1080, visualScale: 1};
 assert.ok(!changedScreen(baseline, {...baseline}));
 for (const key of Object.keys(baseline)) assert.ok(changedScreen(baseline, {...baseline, [key]: baseline[key] * 1.25}));
-for (let i = 1; i <= 5; i++) assert.deepEqual(trials.filter(t => t.family === i).map(t => t.left + t.right), ['EL', 'EP', 'LP']);
-for (let i = 6; i <= 8; i++) assert.deepEqual(trials.filter(t => t.family === i).map(t => t.left + t.right), ['LP']);
 
 // Sequence construction
 const ids = trials.map(t => t.id).sort();
 assert.ok(Math.abs(rng(1)() - rng(1)()) < 1e-15, 'seeded generator is deterministic');
 assert.deepEqual(shuffle([1, 2, 3, 4], rng(3)).sort(), [1, 2, 3, 4]);
-let reversedCount = 0, controlPositions = new Set();
+let reversedCount = 0;
 for (let seed = 0; seed < 300; seed++) {
   const s = buildSequence(config.design, seed);
-  assert.equal(s.length, 19);
+  assert.equal(s.length, 33);
   assert.deepEqual(s.map(p => p.trial_id).sort(), ids, 'every question exactly once');
   assert.deepEqual(s.map(p => p.presentation_index), [...s.keys()]);
   assert.ok(!hasConsecutiveSameFamily(s), 'families interleaved for seed ' + seed);
   assert.deepEqual(buildSequence(config.design, seed), s, 'reproducible from seed');
-  controlPositions.add(s.findIndex(p => p.family_id === 0));
   for (const p of s) {
     assert.ok(assets[p.reference_asset_id] && assets[p.left_asset_id] && assets[p.right_asset_id]);
     assert.equal(p.reference_asset_id, `${p.family_id}-A`);
@@ -83,10 +88,17 @@ for (let seed = 0; seed < 300; seed++) {
     if (p.side_assignment === 'reversed') reversedCount++;
   }
 }
-assert.ok(reversedCount > 300 * 19 * .4 && reversedCount < 300 * 19 * .6, 'left/right coin flip is roughly balanced: ' + reversedCount);
-assert.ok(controlPositions.size > 10, 'control appears at many positions, not only first');
+assert.ok(reversedCount > 300 * 33 * .4 && reversedCount < 300 * 33 * .6, 'left/right coin flip is roughly balanced: ' + reversedCount);
+{ // A control family (family 0), if a set has one, is mixed in under controlPosition 'random'.
+  const withControl = [{id: '0.1', family: 0, name: 'Control', group: 'control', left: 'L', right: 'P'}, ...trials];
+  const controlPositions = new Set();
+  for (let seed = 0; seed < 60; seed++) controlPositions.add(buildDesign(config.design, seed, withControl).sequence.findIndex(p => p.family_id === 0));
+  assert.ok(controlPositions.size > 10, 'control appears at many positions, not only first');
+  assert.equal(buildDesign({...config.design, controlPosition: 'first'}, 3, withControl).sequence[0].family_id, 0);
+  assert.equal(buildDesign({...config.design, controlPosition: 'excluded'}, 3, withControl).sequence.length, 33);
+}
 const both = buildSequence({...config.design, sideAssignment: 'both'}, 9);
-assert.equal(both.length, 38);
+assert.equal(both.length, 66);
 for (const t of trials) {
   const pair = both.filter(p => p.trial_id === t.id);
   assert.deepEqual(pair.map(p => p.side_assignment).sort(), ['canonical', 'reversed']);
@@ -94,17 +106,17 @@ for (const t of trials) {
 const fixed = buildSequence({...config.design, randomizeTrialOrder: false, sideAssignment: 'fixed', controlPosition: 'first'}, 9);
 assert.deepEqual(fixed.map(p => p.trial_id), trials.map(t => t.id));
 assert.ok(fixed.every(p => p.side_assignment === 'canonical'));
-assert.equal(buildSequence({...config.design, repetitions: 2}, 4).length, 38);
-assert.equal(buildSequence({...config.design, controlPosition: 'excluded'}, 4).length, 18);
+assert.equal(buildSequence({...config.design, repetitions: 2}, 4).length, 66);
+assert.equal(buildSequence({...config.design, controlPosition: 'excluded'}, 4).length, 33);
 // Repetitions: the family constraint also holds across the pass boundary.
 for (let seed = 0; seed < 300; seed++) {
   const built = buildDesign({...config.design, repetitions: 2}, seed);
-  assert.equal(built.sequence.length, 38);
+  assert.equal(built.sequence.length, 66);
   assert.ok(built.interleaved && !hasConsecutiveSameFamily(built.sequence), 'interleaved across passes for seed ' + seed);
   assert.deepEqual(built.sequence.filter(p => p.repetition_index === 0).map(p => p.trial_id).sort(), ids);
   assert.deepEqual(built.sequence.filter(p => p.repetition_index === 1).map(p => p.trial_id).sort(), ids);
   const bothReps = buildDesign({...config.design, repetitions: 2, sideAssignment: 'both'}, seed);
-  assert.ok(bothReps.interleaved && bothReps.sequence.length === 76);
+  assert.ok(bothReps.interleaved && bothReps.sequence.length === 132);
 }
 // Misconfiguration is an error, not a silent fallback.
 assert.throws(() => validateDesign({...config.design, controlPosition: 'frist'}), /controlPosition/);
@@ -135,11 +147,11 @@ assert.ok(trialsToCsv({...session, experiment_id: 'e', participant_id: '-12'}).s
 // Compact beacon record: every trial keeps its identity and response but drops the copied presentation fields.
 const fullSession = {...session, events: [{type: 'x'}], trials: seq.map(p => ({...p, chosen_side: 'left', chosen_condition: p.left_condition, chosen_asset_id: p.left_asset_id, response_method: 'keyboard', reaction_time_ms: 500, stimulus_onset_iso: 'a', response_iso: 'b', attempts: 1, interruptions: [], pixels_per_mm: 5}))};
 const compact = compactRecord(fullSession, 'abandoned');
-assert.equal(compact.trials.length, 19); assert.ok(!('sequence' in compact) && compact.compact && compact.event_count === 1);
+assert.equal(compact.trials.length, 33); assert.ok(!('sequence' in compact) && compact.compact && compact.event_count === 1);
 assert.ok(compact.trials.every(t => t.presentation_index !== undefined && t.trial_id && t.chosen_condition && !('left_asset_id' in t)));
 assert.ok(JSON.stringify(compact).length < JSON.stringify(fullSession).length / 2);
 assert.ok(encodeURIComponent(JSON.stringify(compact)).length < BEACON_LIMIT_BYTES);
-// The minimal record keeps the beacon under the cap even for the largest design (76 answered screens).
+// The minimal record keeps the beacon under the cap even for the largest design (132 answered screens).
 const big = buildSequence({...config.design, sideAssignment: 'both', repetitions: 2}, 3);
 const env = {timestamp: 'x', user_agent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15', inner_width: 1440, inner_height: 820, outer_width: 1440, outer_height: 900, screen_width: 1512, screen_height: 982};
 const bigSession = {...session, participant_id: '5f3b2c9d8e7a6b5c4d3e2f1a0b9c8d7e', url_parameters: {STUDY_ID: '66f1a2b3c4d5e6f7a8b9c0d1', SESSION_ID: '66f1a2b3c4d5e6f7a8b9c0d2'}, sequence: big,
@@ -148,10 +160,10 @@ const bigSession = {...session, participant_id: '5f3b2c9d8e7a6b5c4d3e2f1a0b9c8d7
   trials: big.map(p => ({...p, chosen_side: 'left', chosen_label: 'B', chosen_condition: p.left_condition, chosen_asset_id: p.left_asset_id, response_method: 'keyboard', reaction_time_ms: 1234.5, stimulus_onset_iso: '2026-10-07T10:00:00.000Z', response_iso: '2026-10-07T10:00:01.234Z', attempts: 1, interruptions: [], pixels_per_mm: 5.11, viewport: {inner_width: 1440, inner_height: 820, fullscreen: false}, reference_width_mm: 45, reference_height_mm: 4.5, left_width_mm: 54, left_height_mm: 9, right_width_mm: 81, right_height_mm: 4.5}))};
 const formBytes = r => new URLSearchParams({'form-name': 'x', payload: JSON.stringify(r)}).toString().length;
 const minimal = minimalRecord(bigSession, 'abandoned');
-assert.equal(minimal.trials.length, 76); assert.ok(minimal.minimal && minimal.compact && !('sequence' in minimal) && !('calibration_history' in minimal));
+assert.equal(minimal.trials.length, 132); assert.ok(minimal.minimal && minimal.compact && !('sequence' in minimal) && !('calibration_history' in minimal));
 assert.equal(minimal.calibration.pixels_per_mm, 5.11);
 assert.ok(minimal.trials.every(t => t.trial_id && t.chosen_condition && t.reaction_time_ms === 1234.5 && t.interruption_count === 0));
-assert.ok(formBytes(minimal) < BEACON_LIMIT_BYTES, 'minimal 76-trial form body under the cap: ' + formBytes(minimal));
+assert.ok(formBytes(minimal) < BEACON_LIMIT_BYTES, 'minimal 132-trial form body under the cap: ' + formBytes(minimal));
 assert.ok(formBytes(compactRecord(bigSession, 'abandoned')) > formBytes(minimal));
 // `interleaved` reports on the shuffled segments only; a deliberate leading control block does not count.
 assert.equal(buildDesign({...config.design, controlPosition: 'first', sideAssignment: 'both'}, 5).interleaved, true);
@@ -243,7 +255,9 @@ assert.deepEqual(trialCols.filter(k => !generated.has(k) && !(k in tRow)), [], '
 assert.equal(tRow.reaction_time_ms, 1234.5); assert.equal(tRow.group_name, bigSession.trials[0].group); assert.equal(tRow.stimulus_onset_at, '2026-10-07T10:00:00.000Z');
 const essential = trialRows({...bigSession, experiment_id: 'e'}, {essential: true});
 assert.ok(!('viewport' in essential[0]) && essential[0].reaction_time_ms === 1234.5 && Object.keys(essential[0]).every(k => trialCols.includes(k)));
-assert.ok(JSON.stringify(essential).length + 2000 < BEACON_LIMIT_BYTES, 'essential rows for 76 screens fit the keepalive cap: ' + JSON.stringify(essential).length);
+const essential66 = trialRows({...bigSession, experiment_id: 'e', trials: bigSession.trials.slice(0, 66)}, {essential: true});
+assert.ok(JSON.stringify(essential66).length + 2000 < BEACON_LIMIT_BYTES, 'essential rows for 66 screens (every pair in both orders) fit the keepalive cap: ' + JSON.stringify(essential66).length);
+assert.ok(JSON.stringify(essential).length + 2000 > BEACON_LIMIT_BYTES, '132 screens would not fit: the app then sends no leaving-page rows (keepalive-too-large)');
 const appSource = fs.readFileSync(path.join(APP, 'shared/app.js'), 'utf8');
 assert.ok(appSource.includes('s.ok && !s.unconfirmed'), 'only confirmed sends suppress the completion send');
 
@@ -254,7 +268,7 @@ assert.ok(!fs.existsSync(path.join(APP, 'index.html')) && !fs.existsSync(path.jo
 // Each study builds into its own publish folder with the shared runner beside it.
 const {execFileSync} = await import('node:child_process');
 const os = await import('node:os');
-for (const [study, nAssets] of [['1', 32], ['2', 8]]) {
+for (const [study, nAssets] of [['1', 35], ['2', 8]]) {
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'study-'));
   execFileSync('node', [path.join(APP, '../tools/build_site.mjs'), study, outDir]);
   for (const f of ['index.html', 'main.js', 'config.js', 'stimuli.js', 'shared/app.js', 'shared/design.js', 'shared/storage.js', 'shared/geometry.js', 'shared/style.css']) assert.ok(fs.existsSync(path.join(outDir, f)), `study ${study} build has ${f}`);
@@ -275,18 +289,18 @@ assert.ok(!html.includes('id="verification"') && !/no photo|about .* minutes/i.t
 assert.ok(config.study.consentPage && !config.study.demographics && Array.isArray(config.study.consentText) && config.study.consentText.length >= 2, 'study 1 consent on; age and gender come from Prolific');
 assert.ok(rotConfig.study.consentPage && !rotConfig.study.demographics, 'study 2: consent page, no age and gender');
 for (const h of [html, rotHtml]) assert.ok(h.includes('id="consent-page"') && h.includes('id="demographics"') && h.includes('name="gender" value="non-binary"') && h.includes('id="age"'), 'both pages carry the consent and demographics sections');
-assert.ok(html.includes('each featuring a reference object') && html.includes('press the <kbd>←</kbd> LEFT arrow') && html.includes('click on the comparison object') && html.includes('no right or wrong answers') && html.includes('instructions-large'), 'study 1 instructions text');
+assert.ok(html.includes('each featuring a reference object') && html.includes('Answer with the arrow keys') && html.includes('<kbd>←</kbd> LEFT arrow to choose B') && html.includes('tap the object instead') && html.includes('ua-logo.svg') && html.includes('PC or a tablet') && html.includes('no right or wrong answers') && html.includes('instructions-large'), 'study 1 instructions text');
 const consentWords = cfg => cfg.study.consentText.map(i => typeof i === 'string' ? i : (i.title ? i.title + '. ' : '') + i.text).join(' ');
 for (const [label, cfg] of [['study 1', config], ['study 2', rotConfig]]) {
   const words = consentWords(cfg);
   assert.ok(cfg.study.consentText[0] === 'Dear participant,' && cfg.study.consentText.length === 8, label + ': the EASHW anonymous template paragraphs');
-  for (const phrase of ['for up to 10 years after the end of the study', 'Data that has already been collected can be used for data analysis', 'Prolific participant number', 'secure, password-protected database', 'PENDING APPROVAL', 'Amit.Gur@UAntwerpen.be', 'stop participating in the study at any time', 'share anonymous data files', 'under the leadership of Amit Gur']) assert.ok(words.includes(phrase), label + ': consent mentions "' + phrase + '"');
+  for (const phrase of ['for up to 10 years after the end of the study', 'Data that has already been collected can be used for data analysis', 'Prolific participant number', 'secure, password-protected database', cfg === config ? 'reference SHW_2026_207, 14 December 2026' : 'reference SHW_2026_234, 14 December 2026', 'Amit.Gur@UAntwerpen.be', 'stop participating in the study at any time', 'share anonymous data files', 'under the leadership of Amit Gur']) assert.ok(words.includes(phrase), label + ': consent mentions "' + phrase + '"');
   assert.equal(cfg.study.contactEmail, 'Amit.Gur@UAntwerpen.be');
 }
-assert.ok(consentWords(config).includes('19 screens') && consentWords(rotConfig).includes('24 screens'));
+assert.ok(consentWords(config).includes('33 screens') && consentWords(rotConfig).includes('24 screens'));
 assert.ok(config.study.minAge === 18 && config.study.consentVersion !== rotConfig.study.consentVersion || true);
 assert.ok(config.experiment.id && config.storage.localKey, 'experiment identified');
-console.log('Passed: experiment 1 (32 assets, 19 questions) and experiment 2 (8 drawings, 24 questions, relations verified), randomisation in both, Supabase rows vs migration columns, physical bounds in both left/right orders, interleaved sequences over 300 seeds (also across repetitions), design validation, zoom detection, CSV export and neutralisation, compact beacon record, Netlify form fields.');
+console.log('Passed: experiment 1 (35 drawings, 33 questions) and experiment 2 (8 drawings, 24 questions, relations verified), randomisation in both, Supabase rows vs migration columns, physical bounds in both left/right orders, interleaved sequences over 300 seeds (also across repetitions), design validation, zoom detection, CSV export and neutralisation, compact beacon record, Netlify form fields.');
 
 // Preview variations: every variation's stimuli are complete and consistent.
 {
@@ -344,7 +358,7 @@ console.log('Passed: experiment 1 (32 assets, 19 questions) and experiment 2 (8 
 {
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pages-'));
   execFileSync('node', [path.join(APP, '../tools/build_pages.mjs'), outDir]);
-  for (const f of ['1/index.html', '1/shared/app.js', '1/assets/0-A.svg', '2/index.html', '2/assets/S001.svg', 'preview/index.html', 'preview/variations/squares-diamonds/stimuli.js', 'shared/app.js', 'shared/style.css', '.nojekyll', 'index.html']) assert.ok(fs.existsSync(path.join(outDir, f)), 'pages build has ' + f);
+  for (const f of ['1/index.html', '1/shared/app.js', '1/assets/1-A.svg', '2/index.html', '2/assets/S001.svg', 'preview/index.html', 'preview/variations/squares-diamonds/stimuli.js', 'shared/app.js', 'shared/style.css', '.nojekyll', 'index.html']) assert.ok(fs.existsSync(path.join(outDir, f)), 'pages build has ' + f);
   assert.ok(!fs.existsSync(path.join(outDir, '2/preview')), 'the preview is served at /preview/ only');
   assert.ok(fs.readFileSync(path.join(outDir, 'preview/index.html'), 'utf8').includes('../shared/style.css'), 'preview resolves the runner at /shared/');
   fs.rmSync(outDir, {recursive: true, force: true});

@@ -1,20 +1,34 @@
 order,trial_id,family,group,name,reference_asset,left_label,left_variant,left_asset,right_label,right_variant,right_asset
-1,0.1,0,Control,Plain line,0-A,B,L,0-L,C,P,0-P
-2,1.1,1,Bi-directional,Double-headed arrow,1-A,B,E,1-E,C,L,1-L
-3,1.2,1,Bi-directional,Double-headed arrow,1-A,B,E,1-E,C,P,1-P
-4,1.3,1,Bi-directional,Double-headed arrow,1-A,B,L,1-L,C,P,1-P
-5,2.1,2,Bi-directional,Circles at both ends,2-A,B,E,2-E,C,L,2-L
-6,2.2,2,Bi-directional,Circles at both ends,2-A,B,E,2-E,C,P,2-P
-7,2.3,2,Bi-directional,Circles at both ends,2-A,B,L,2-L,C,P,2-P
-8,3.1,3,Bi-directional,Colored end segments,3-A,B,E,3-E,C,L,3-L
-9,3.2,3,Bi-directional,Colored end segments,3-A,B,E,3-E,C,P,3-P
-10,3.3,3,Bi-directional,Colored end segments,3-A,B,L,3-L,C,P,3-P
-11,4.1,4,Bi-directional,Short vertical end lines,4-A,B,E,4-E,C,L,4-L
-12,4.2,4,Bi-directional,Short vertical end lines,4-A,B,E,4-E,C,P,4-P
-13,4.3,4,Bi-directional,Short vertical end lines,4-A,B,L,4-L,C,P,4-P
-14,5.1,5,Uni-directional,One abstract right end,5-A,B,E,5-E,C,L,5-L
-15,5.2,5,Uni-directional,One abstract right end,5-A,B,E,5-E,C,P,5-P
-16,5.3,5,Uni-directional,One abstract right end,5-A,B,L,5-L,C,P,5-P
-17,6.1,6,Uni-directional,Snake,6-A,B,L,6-L,C,P,6-P
-18,7.1,7,Uni-directional,Train,7-A,B,L,7-L,C,P,7-P
-19,8.1,8,Uni-directional,Lamp,8-A,B,L,8-L,C,P,8-P
+1,1.1,1,plain line,Plain line 1 mm,1-A,B,L,1-L,C,P,1-P
+2,1.2,1,plain line,Plain line 1 mm,1-A,B,L,1-L,C,T,1-T
+3,1.3,1,plain line,Plain line 1 mm,1-A,B,P,1-P,C,T,1-T
+4,2.1,2,plain line,Plain line 2 mm,2-A,B,L,2-L,C,P,2-P
+5,2.2,2,plain line,Plain line 2 mm,2-A,B,L,2-L,C,T,2-T
+6,2.3,2,plain line,Plain line 2 mm,2-A,B,P,2-P,C,T,2-T
+7,3.1,3,plain line,Plain line 16 mm,3-A,B,L,3-L,C,P,3-P
+8,3.2,3,plain line,Plain line 16 mm,3-A,B,L,3-L,C,T,3-T
+9,3.3,3,plain line,Plain line 16 mm,3-A,B,P,3-P,C,T,3-T
+10,4.1,4,plain line,Plain line 32 mm,4-A,B,L,4-L,C,P,4-P
+11,4.2,4,plain line,Plain line 32 mm,4-A,B,L,4-L,C,T,4-T
+12,4.3,4,plain line,Plain line 32 mm,4-A,B,P,4-P,C,T,4-T
+13,5.1,5,line with edges,Double-headed arrow,5-A,B,E,5-E,C,L,5-L
+14,5.2,5,line with edges,Double-headed arrow,5-A,B,E,5-E,C,P,5-P
+15,5.3,5,line with edges,Double-headed arrow,5-A,B,E,5-E,C,T,5-T
+16,5.4,5,line with edges,Double-headed arrow,5-A,B,L,5-L,C,P,5-P
+17,5.5,5,line with edges,Double-headed arrow,5-A,B,L,5-L,C,T,5-T
+18,5.6,5,line with edges,Double-headed arrow,5-A,B,P,5-P,C,T,5-T
+19,6.1,6,line with edges,Vertical end lines,6-A,B,E,6-E,C,L,6-L
+20,6.2,6,line with edges,Vertical end lines,6-A,B,E,6-E,C,P,6-P
+21,6.3,6,line with edges,Vertical end lines,6-A,B,E,6-E,C,T,6-T
+22,6.4,6,line with edges,Vertical end lines,6-A,B,L,6-L,C,P,6-P
+23,6.5,6,line with edges,Vertical end lines,6-A,B,L,6-L,C,T,6-T
+24,6.6,6,line with edges,Vertical end lines,6-A,B,P,6-P,C,T,6-T
+25,7.1,7,snake,Snake,7-A,B,E,7-E,C,L,7-L
+26,7.2,7,snake,Snake,7-A,B,E,7-E,C,P,7-P
+27,7.3,7,snake,Snake,7-A,B,E,7-E,C,T,7-T
+28,7.4,7,snake,Snake,7-A,B,L,7-L,C,P,7-P
+29,7.5,7,snake,Snake,7-A,B,L,7-L,C,T,7-T
+30,7.6,7,snake,Snake,7-A,B,P,7-P,C,T,7-T
+31,8.1,8,curve,Curve,8-A,B,L,8-L,C,P,8-P
+32,8.2,8,curve,Curve,8-A,B,L,8-L,C,T,8-T
+33,8.3,8,curve,Curve,8-A,B,P,8-P,C,T,8-T

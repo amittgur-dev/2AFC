@@ -8,6 +8,8 @@ export function run({config, assets, trials}) {
 const $ = id => document.getElementById(id);
 const KEY = config.storage.localKey;
 const SECTIONS = ['information', 'consent-page', 'demographics', 'calibration', 'instructions', 'experiment', 'complete'];
+// Object centres on the stage, in mm: the shared layout unless the study's config.layout.positions overrides them.
+const positions = () => ({...STAGE.positions, ...(config.layout?.positions ?? {})});
 const now = () => new Date().toISOString();
 const perf = () => (globalThis.performance?.now ? performance.now() : Date.now());
 const DECODE_TIMEOUT_MS = 8000;  // a decode that never settles after the image has loaded is treated as a failure
@@ -62,7 +64,7 @@ function newSession() {
     protocol_version: config.protocolVersion, stimulus_set_version: config.stimulusSetVersion, layout_version: config.layoutVersion,
     consent_version: config.study.consentVersion,
     design: {...config.design, seed, interleaved: built.interleaved}, sequence: built.sequence,
-    stage_mm: STAGE, label_mm: LABEL, card_mm: CARD,
+    stage_mm: {...STAGE, positions: positions()}, label_mm: LABEL, card_mm: CARD,
     started_at: now(), consented_at: null, ended_at: null, completion_status: 'in_progress',
     storage_available: storageAvailable(),
     calibration: null, calibration_history: [], environment_at_start: environment(),
@@ -221,7 +223,7 @@ function object(assetId, label) {
   const el = document.createElement(label === 'A' ? 'div' : 'button');
   el.className = 'object' + (label === 'A' ? ' reference' : '');
   el.style.width = size.width + 'px'; el.style.height = size.height + 'px';
-  const [x, y] = STAGE.positions[label];
+  const [x, y] = positions()[label];
   el.style.left = x * scale + 'px'; el.style.top = y * scale + 'px';
   el.dataset.asset = assetId; el.dataset.widthMm = asset.widthMm; el.dataset.heightMm = asset.heightMm;
   const text = document.createElement('span');

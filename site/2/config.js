@@ -36,14 +36,14 @@ export const config = {
       'This is an anonymous study: we do not collect your name, e-mail address or IP address, and you are not recognizable to the researchers at any time, nor in the data we collect. Your responses are stored together with your Prolific participant number, which only Prolific can link to you and which we remove from the dataset before publication. All data from this study are stored digitally, in a secure, password-protected database, for up to 10 years after the end of the study.',
       'You have the right to refuse to participate or stop participating in the study at any time, by closing this window. You do not have to explain this and this will not bring any disadvantage or loss of benefits. Data that has already been collected can be used for data analysis.',
       'The researchers of this study have the right to share anonymous data files with (inter)national colleagues in the context of scientific research. These databases are not accessible to other parties, including yourself or companies/organizations that are not part of scientific research institutions. The results are published in scientific journals and presentations in a form in which no participant is recognizable.',
-      {text: 'This study has been approved by the Ethics Committee for the Social Sciences and Humanities of the University of Antwerp (PENDING APPROVAL – reference number and date will be added later).', highlight: '(PENDING APPROVAL – reference number and date will be added later)'},
+      'This study has been approved by the Ethics Committee for the Social Sciences and Humanities of the University of Antwerp (reference SHW_2026_234, 14 December 2026).',
       'If you have any further questions or comments, please contact Amit Gur, Amit.Gur@UAntwerpen.be.',
     ],
     // Age and gender come from Prolific, so the page is off.
     demographics: false,
     minAge: 18,
     maxAge: 120,
-    consentVersion: '2026-11-23-v4',
+    consentVersion: '2026-12-20-v5',
   },
 
   design: {

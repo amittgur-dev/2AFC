@@ -34,7 +34,17 @@ const browser = await chromium.launch();
 const context = await browser.newContext({viewport: {width: 1300, height: 820}, deviceScaleFactor: 2});
 await context.addInitScript(() => { Object.defineProperty(screen, 'width', {get: () => 1920}); Object.defineProperty(screen, 'height', {get: () => 1080}); });
 fs.mkdirSync(OUT, {recursive: true});
-const shot = (page, name, opts = {}) => page.screenshot({path: path.join(OUT, name + '.png'), ...opts});
+// A full-page screenshot resizes the viewport for a moment, which the app can
+// take for a screen change and answer with a recalibration; after such a
+// shot, match the card again if that happened.
+const shot = async (page, name, opts = {}) => {
+  await page.screenshot({path: path.join(OUT, name + '.png'), ...opts});
+  if (opts.fullPage && await page.evaluate(() => typeof lineSimilarityState === 'function' && lineSimilarityState().mode === 'calibration' && document.getElementById('calibration-notice').textContent !== '')) {
+    await page.evaluate(w => { const r = document.getElementById('card-size'); r.value = w; r.dispatchEvent(new Event('input')); }, 85.6 * 5.11);
+    await page.click('#confirm-card');
+    await page.waitForSelector('#start:not([disabled])');
+  }
+};
 const state = page => page.evaluate(() => lineSimilarityState());
 
 // Study 1: every page in order.

@@ -1,20 +1,34 @@
 trial_id,family,family_name,group,reference,comparison_1_code,comparison_1,comparison_2_code,comparison_2,comparison,comparison_1_asset,comparison_2_asset,canonical_left,canonical_right
-0.1,0,Plain line,Control,B,L,Bext,P,Benl,Bext  vs  Benl,0-L,0-P,L,P
-1.1,1,Double-headed arrow,Bi-directional,B E,E,B Eenl,L,Bext E,B Eenl  vs  Bext E,1-E,1-L,E,L
-1.2,1,Double-headed arrow,Bi-directional,B E,E,B Eenl,P,Benl Eenl,B Eenl  vs  Benl Eenl,1-E,1-P,E,P
-1.3,1,Double-headed arrow,Bi-directional,B E,L,Bext E,P,Benl Eenl,Bext E  vs  Benl Eenl,1-L,1-P,L,P
-2.1,2,Circles at both ends,Bi-directional,B E,E,B Eenl,L,Bext E,B Eenl  vs  Bext E,2-E,2-L,E,L
-2.2,2,Circles at both ends,Bi-directional,B E,E,B Eenl,P,Benl Eenl,B Eenl  vs  Benl Eenl,2-E,2-P,E,P
-2.3,2,Circles at both ends,Bi-directional,B E,L,Bext E,P,Benl Eenl,Bext E  vs  Benl Eenl,2-L,2-P,L,P
-3.1,3,Colored end segments,Bi-directional,B E,E,B Eext,L,Bext E,B Eext  vs  Bext E,3-E,3-L,E,L
-3.2,3,Colored end segments,Bi-directional,B E,E,B Eext,P,Benl Eenl,B Eext  vs  Benl Eenl,3-E,3-P,E,P
-3.3,3,Colored end segments,Bi-directional,B E,L,Bext E,P,Benl Eenl,Bext E  vs  Benl Eenl,3-L,3-P,L,P
-4.1,4,Short vertical end lines,Bi-directional,B E,E,B Eext,L,Bext E,B Eext  vs  Bext E,4-E,4-L,E,L
-4.2,4,Short vertical end lines,Bi-directional,B E,E,B Eext,P,Benl Eenl,B Eext  vs  Benl Eenl,4-E,4-P,E,P
-4.3,4,Short vertical end lines,Bi-directional,B E,L,Bext E,P,Benl Eenl,Bext E  vs  Benl Eenl,4-L,4-P,L,P
-5.1,5,One abstract right end,Uni-directional,B E,E,B Eenl,L,Bext E,B Eenl  vs  Bext E,5-E,5-L,E,L
-5.2,5,One abstract right end,Uni-directional,B E,E,B Eenl,P,Benl Eenl,B Eenl  vs  Benl Eenl,5-E,5-P,E,P
-5.3,5,One abstract right end,Uni-directional,B E,L,Bext E,P,Benl Eenl,Bext E  vs  Benl Eenl,5-L,5-P,L,P
-6.1,6,Snake,Uni-directional,B E,L,Bext E,P,Benl Eenl,Bext E  vs  Benl Eenl,6-L,6-P,L,P
-7.1,7,Train,Uni-directional,B E,L,Bext E,P,Benl Eenl,Bext E  vs  Benl Eenl,7-L,7-P,L,P
-8.1,8,Lamp,Uni-directional,B E,L,Bext E,P,Benl Eenl,Bext E  vs  Benl Eenl,8-L,8-P,L,P
+1.1,1,Plain line 1 mm,plain line,B,L,Bext,P,Benl,Bext  vs  Benl,1-L,1-P,L,P
+1.2,1,Plain line 1 mm,plain line,B,L,Bext,T,Bthk,Bext  vs  Bthk,1-L,1-T,L,T
+1.3,1,Plain line 1 mm,plain line,B,P,Benl,T,Bthk,Benl  vs  Bthk,1-P,1-T,P,T
+2.1,2,Plain line 2 mm,plain line,B,L,Bext,P,Benl,Bext  vs  Benl,2-L,2-P,L,P
+2.2,2,Plain line 2 mm,plain line,B,L,Bext,T,Bthk,Bext  vs  Bthk,2-L,2-T,L,T
+2.3,2,Plain line 2 mm,plain line,B,P,Benl,T,Bthk,Benl  vs  Bthk,2-P,2-T,P,T
+3.1,3,Plain line 16 mm,plain line,B,L,Bext,P,Benl,Bext  vs  Benl,3-L,3-P,L,P
+3.2,3,Plain line 16 mm,plain line,B,L,Bext,T,Bthk,Bext  vs  Bthk,3-L,3-T,L,T
+3.3,3,Plain line 16 mm,plain line,B,P,Benl,T,Bthk,Benl  vs  Bthk,3-P,3-T,P,T
+4.1,4,Plain line 32 mm,plain line,B,L,Bext,P,Benl,Bext  vs  Benl,4-L,4-P,L,P
+4.2,4,Plain line 32 mm,plain line,B,L,Bext,T,Bthk,Bext  vs  Bthk,4-L,4-T,L,T
+4.3,4,Plain line 32 mm,plain line,B,P,Benl,T,Bthk,Benl  vs  Bthk,4-P,4-T,P,T
+5.1,5,Double-headed arrow,line with edges,B E,E,B Eenl,L,Bext E,B Eenl  vs  Bext E,5-E,5-L,E,L
+5.2,5,Double-headed arrow,line with edges,B E,E,B Eenl,P,Benl Eenl,B Eenl  vs  Benl Eenl,5-E,5-P,E,P
+5.3,5,Double-headed arrow,line with edges,B E,E,B Eenl,T,Bthk E,B Eenl  vs  Bthk E,5-E,5-T,E,T
+5.4,5,Double-headed arrow,line with edges,B E,L,Bext E,P,Benl Eenl,Bext E  vs  Benl Eenl,5-L,5-P,L,P
+5.5,5,Double-headed arrow,line with edges,B E,L,Bext E,T,Bthk E,Bext E  vs  Bthk E,5-L,5-T,L,T
+5.6,5,Double-headed arrow,line with edges,B E,P,Benl Eenl,T,Bthk E,Benl Eenl  vs  Bthk E,5-P,5-T,P,T
+6.1,6,Vertical end lines,line with edges,B E,E,B Eenl,L,Bext E,B Eenl  vs  Bext E,6-E,6-L,E,L
+6.2,6,Vertical end lines,line with edges,B E,E,B Eenl,P,Benl Eenl,B Eenl  vs  Benl Eenl,6-E,6-P,E,P
+6.3,6,Vertical end lines,line with edges,B E,E,B Eenl,T,Bthk E,B Eenl  vs  Bthk E,6-E,6-T,E,T
+6.4,6,Vertical end lines,line with edges,B E,L,Bext E,P,Benl Eenl,Bext E  vs  Benl Eenl,6-L,6-P,L,P
+6.5,6,Vertical end lines,line with edges,B E,L,Bext E,T,Bthk E,Bext E  vs  Bthk E,6-L,6-T,L,T
+6.6,6,Vertical end lines,line with edges,B E,P,Benl Eenl,T,Bthk E,Benl Eenl  vs  Bthk E,6-P,6-T,P,T
+7.1,7,Snake,snake,B E,E,B Eenl,L,Bext E,B Eenl  vs  Bext E,7-E,7-L,E,L
+7.2,7,Snake,snake,B E,E,B Eenl,P,Benl Eenl,B Eenl  vs  Benl Eenl,7-E,7-P,E,P
+7.3,7,Snake,snake,B E,E,B Eenl,T,Bthk E,B Eenl  vs  Bthk E,7-E,7-T,E,T
+7.4,7,Snake,snake,B E,L,Bext E,P,Benl Eenl,Bext E  vs  Benl Eenl,7-L,7-P,L,P
+7.5,7,Snake,snake,B E,L,Bext E,T,Bthk E,Bext E  vs  Bthk E,7-L,7-T,L,T
+7.6,7,Snake,snake,B E,P,Benl Eenl,T,Bthk E,Benl Eenl  vs  Bthk E,7-P,7-T,P,T
+8.1,8,Curve,curve,B,L,Bext,P,Benl,Bext  vs  Benl,8-L,8-P,L,P
+8.2,8,Curve,curve,B,L,Bext,T,Bthk,Bext  vs  Bthk,8-L,8-T,L,T
+8.3,8,Curve,curve,B,P,Benl,T,Bthk,Benl  vs  Bthk,8-P,8-T,P,T

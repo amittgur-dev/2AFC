@@ -52,7 +52,7 @@ read, changed or deleted from the participant side.
 | `protocol_version`, `stimulus_set_version`, `layout_version` | text | versions in force (see doc 1) |
 | `submitted_status` | text | what this send claimed: `complete` or `abandoned` |
 | `completion_status` | text | state of the session when sent: `in_progress` or `complete` |
-| `trials_completed`, `trials_total` | integer | screens answered / screens in the session (19 or 48) |
+| `trials_completed`, `trials_total` | integer | screens answered / screens in the session (33 or 24; 19 and 48 in the pilot sets) |
 | `started_at` | timestamptz | first page loaded (participant's clock, UTC) |
 | `consented_at` | timestamptz | consent checkbox confirmed (experiment 1) or Continue pressed on the first page (experiment 2) |
 | `first_trial_at` | timestamptz | first screen presented |
@@ -120,14 +120,14 @@ here; beyond that the row carries `record = null`): additionally no `calibration
 | `created_at` | timestamptz | server time of the insert |
 | `session_id`, `experiment_id`, `participant_id` | text | as in the sessions table |
 | `presentation_index` | integer | 0-based position of the screen in this participant's order |
-| `trial_id` | text | question id: experiment 1 `family.pair` (`0.1` to `8.1`), experiment 2 `question.pair` (`1.1` to `16.3`) |
-| `family_id` | integer | experiment 1: family 0 to 8; experiment 2: question 1 to 16 |
+| `trial_id` | text | question id: experiment 1 `family.pair` (`1.1` to `8.3`), experiment 2 `question.pair` (`1.1` to `8.3`) |
+| `family_id` | integer | experiment 1: figure 1 to 8; experiment 2: question 1 to 8 |
 | `family_name` | text | object name (experiment 1) or reference name such as "Square of squares" (experiment 2) |
-| `group_name` | text | experiment 1: `Control`, `Bi-directional`, `Uni-directional`; experiment 2: `squares and diamonds`, `triangles`, `squares and triangles`, `diamonds and triangles` |
+| `group_name` | text | experiment 1: `plain line`, `line with edges`, `snake`, `curve`; experiment 2: `texture`, `four figurative parts` |
 | `repetition_index` | integer | always 0 (one presentation of each screen) |
 | `reference_asset_id` | text | `<family>-A` |
 | `left_asset_id`, `right_asset_id` | text | the objects shown as B (left) and C (right), e.g. `3-E` / `3-P`, `7-whole` / `7-sub`; look them up in `stimuli/.../assets.csv` |
-| `left_condition`, `right_condition` | text | experiment 1: `E`, `L`, `P`; experiment 2: `sub`, `whole`, `shape` |
+| `left_condition`, `right_condition` | text | experiment 1: `E`, `L`, `P`, `T`; experiment 2: `sub`, `whole`, `shape` |
 | `side_assignment` | text | `canonical` (left = first comparison in `comparisons.csv`) or `reversed` |
 | `chosen_side` | text | `left` or `right` |
 | `chosen_label` | text | `B` (left) or `C` (right) |

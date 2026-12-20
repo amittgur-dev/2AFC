@@ -1,33 +1,36 @@
 asset_id,family,family_name,group,condition_code,notation,body_operation,edge_operation,body_part,edge_part,body_length_mm,body_thickness_mm,body_thickness_to_length,edge_width_mm,edge_height_mm,total_width_mm,total_height_mm,svg,notes
-0-A,0,Plain line,Control,A,B,unchanged,n/a,plain line,none,40.0,1.0,1:40,,,40.0,1.0,0-A.svg,Control: no edge component.
-0-L,0,Plain line,Control,L,Bext,ext,n/a,plain line,none,80.0,1.0,1:80,,,80.0,1.0,0-L.svg,Control: no edge component.
-0-P,0,Plain line,Control,P,Benl,enl,n/a,plain line,none,80.0,2.0,1:40,,,80.0,2.0,0-P.svg,Control: no edge component.
-1-A,1,Double-headed arrow,Bi-directional,A,B E,unchanged,unchanged,shaft,two arrowheads,40.0,1.0,1:40,5.0,5.0,50.0,5.0,1-A.svg,
-1-E,1,Double-headed arrow,Bi-directional,E,B Eenl,unchanged,enl,shaft,two arrowheads,40.0,1.0,1:40,10.0,10.0,60.0,10.0,1-E.svg,
-1-L,1,Double-headed arrow,Bi-directional,L,Bext E,ext,unchanged,shaft,two arrowheads,80.0,1.0,1:80,5.0,5.0,90.0,5.0,1-L.svg,
-1-P,1,Double-headed arrow,Bi-directional,P,Benl Eenl,enl,enl,shaft,two arrowheads,80.0,2.0,1:40,10.0,10.0,100.0,10.0,1-P.svg,
-2-A,2,Circles at both ends,Bi-directional,A,B E,unchanged,unchanged,shaft,two circles,40.0,1.0,1:40,5.0,5.0,50.0,5.0,2-A.svg,
-2-E,2,Circles at both ends,Bi-directional,E,B Eenl,unchanged,enl,shaft,two circles,40.0,1.0,1:40,10.0,10.0,60.0,10.0,2-E.svg,
-2-L,2,Circles at both ends,Bi-directional,L,Bext E,ext,unchanged,shaft,two circles,80.0,1.0,1:80,5.0,5.0,90.0,5.0,2-L.svg,
-2-P,2,Circles at both ends,Bi-directional,P,Benl Eenl,enl,enl,shaft,two circles,80.0,2.0,1:40,10.0,10.0,100.0,10.0,2-P.svg,
-3-A,3,Colored end segments,Bi-directional,A,B E,unchanged,unchanged,black shaft,two red end segments,40.0,1.0,1:40,2.0,1.0,44.0,1.0,3-A.svg,
-3-E,3,Colored end segments,Bi-directional,E,B Eext,unchanged,ext,black shaft,two red end segments,40.0,1.0,1:40,4.0,1.0,48.0,1.0,3-E.svg,"Each red segment 1.8 -> 3.6 mm long at the shared 0.9 mm thickness (edge lengthened, not enlarged)."
-3-L,3,Colored end segments,Bi-directional,L,Bext E,ext,unchanged,black shaft,two red end segments,80.0,1.0,1:80,2.0,1.0,84.0,1.0,3-L.svg,
-3-P,3,Colored end segments,Bi-directional,P,Benl Eenl,enl,enl,black shaft,two red end segments,80.0,2.0,1:40,4.0,2.0,88.0,2.0,3-P.svg,
-4-A,4,Short vertical end lines,Bi-directional,A,B E,unchanged,unchanged,shaft,two vertical end lines,40.0,1.0,1:40,1.0,4.0,42.0,4.0,4-A.svg,
-4-E,4,Short vertical end lines,Bi-directional,E,B Eext,unchanged,ext,shaft,two vertical end lines,40.0,1.0,1:40,1.0,8.0,42.0,8.0,4-E.svg,"Vertical end line 3.6 -> 7.2 mm long at 0.9 mm thickness (edge lengthened, not enlarged)."
-4-L,4,Short vertical end lines,Bi-directional,L,Bext E,ext,unchanged,shaft,two vertical end lines,80.0,1.0,1:80,1.0,4.0,82.0,4.0,4-L.svg,
-4-P,4,Short vertical end lines,Bi-directional,P,Benl Eenl,enl,enl,shaft,two vertical end lines,80.0,2.0,1:40,2.0,8.0,84.0,8.0,4-P.svg,
-5-A,5,One abstract right end,Uni-directional,A,B E,unchanged,unchanged,shaft,one abstract right endpoint,40.0,1.0,1:40,5.0,5.0,45.0,5.0,5-A.svg,Only the right endpoint exists in this family.
-5-E,5,One abstract right end,Uni-directional,E,B Eenl,unchanged,enl,shaft,one abstract right endpoint,40.0,1.0,1:40,10.0,10.0,50.0,10.0,5-E.svg,
-5-L,5,One abstract right end,Uni-directional,L,Bext E,ext,unchanged,shaft,one abstract right endpoint,80.0,1.0,1:80,5.0,5.0,85.0,5.0,5-L.svg,
-5-P,5,One abstract right end,Uni-directional,P,Benl Eenl,enl,enl,shaft,one abstract right endpoint,80.0,2.0,1:40,10.0,10.0,90.0,10.0,5-P.svg,
-6-A,6,Snake,Uni-directional,A,B E,unchanged,unchanged,snake body,head (and tail taper),40.0,2.0,1:20,8.0,6.0,48.0,6.0,6-A.svg,
-6-L,6,Snake,Uni-directional,L,Bext E,ext,unchanged,snake body,head (and tail taper),80.0,2.0,1:40,8.0,6.0,88.0,6.0,6-L.svg,Body length doubled; head unchanged.
-6-P,6,Snake,Uni-directional,P,Benl Eenl,enl,enl,snake body,head (and tail taper),80.0,4.0,1:20,16.0,12.0,96.0,12.0,6-P.svg,Body and head doubled.
-7-A,7,Train,Uni-directional,A,B E,unchanged,unchanged,windowed carriage,"locomotive, connector, rear projection, wheels",42.0,4.2,1:10,,,50.4,6.6,7-A.svg,
-7-L,7,Train,Uni-directional,L,Bext E,ext,unchanged,windowed carriage,"locomotive, connector, rear projection, wheels",84.0,4.2,1:20,,,92.4,6.6,7-L.svg,"Window count 14 -> 28; window size, gaps, rear projection, connector, locomotive and wheel radius unchanged."
-7-P,7,Train,Uni-directional,P,Benl Eenl,enl,enl,windowed carriage,"locomotive, connector, rear projection, wheels",84.0,8.4,1:10,,,100.8,13.2,7-P.svg,Every dimension doubled; still 14 windows.
-8-A,8,Lamp,Uni-directional,A,B E,unchanged,unchanged,lamp pole,upper fixture and base,30.0,0.75,1:40,6.0,7.5,6.0,38.25,8-A.svg,Vertical object: body length is the pole height.
-8-L,8,Lamp,Uni-directional,L,Bext E,ext,unchanged,lamp pole,upper fixture and base,60.0,0.75,1:80,6.0,7.5,6.0,68.25,8-L.svg,Pole height doubled; fixture and base unchanged.
-8-P,8,Lamp,Uni-directional,P,Benl Eenl,enl,enl,lamp pole,upper fixture and base,60.0,1.5,1:40,12.0,15.0,12.0,76.5,8-P.svg,"Pole, fixture and base all doubled."
+1-A,1,Plain line 1 mm,plain line,A,B,unchanged,n/a,line,none,40,1,1:40,,,40,1,1-A.svg,
+1-L,1,Plain line 1 mm,plain line,L,Bext,ext,n/a,line,none,80,1,1:80,,,80,1,1-L.svg,
+1-P,1,Plain line 1 mm,plain line,P,Benl,enl,n/a,line,none,80,2,1:40,,,80,2,1-P.svg,
+1-T,1,Plain line 1 mm,plain line,T,Bthk,thk,n/a,line,none,40,2,1:20,,,40,2,1-T.svg,Thickness doubled at unchanged length.
+2-A,2,Plain line 2 mm,plain line,A,B,unchanged,n/a,line,none,40,2,1:20,,,40,2,2-A.svg,
+2-L,2,Plain line 2 mm,plain line,L,Bext,ext,n/a,line,none,80,2,1:40,,,80,2,2-L.svg,
+2-P,2,Plain line 2 mm,plain line,P,Benl,enl,n/a,line,none,80,4,1:20,,,80,4,2-P.svg,
+2-T,2,Plain line 2 mm,plain line,T,Bthk,thk,n/a,line,none,40,4,1:10,,,40,4,2-T.svg,Thickness doubled at unchanged length.
+3-A,3,Plain line 16 mm,plain line,A,B,unchanged,n/a,line,none,40,16,1:2.5,,,40,16,3-A.svg,
+3-L,3,Plain line 16 mm,plain line,L,Bext,ext,n/a,line,none,80,16,1:5,,,80,16,3-L.svg,
+3-P,3,Plain line 16 mm,plain line,P,Benl,enl,n/a,line,none,80,32,1:2.5,,,80,32,3-P.svg,
+3-T,3,Plain line 16 mm,plain line,T,Bthk,thk,n/a,line,none,40,32,1:1.25,,,40,32,3-T.svg,Thickness doubled at unchanged length.
+4-A,4,Plain line 32 mm,plain line,A,B,unchanged,n/a,line,none,40,32,1:1.25,,,40,32,4-A.svg,
+4-L,4,Plain line 32 mm,plain line,L,Bext,ext,n/a,line,none,80,32,1:2.5,,,80,32,4-L.svg,
+4-P,4,Plain line 32 mm,plain line,P,Benl,enl,n/a,line,none,80,64,1:1.25,,,80,64,4-P.svg,
+4-T,4,Plain line 32 mm,plain line,T,Bthk,thk,n/a,line,none,40,64,1:0.625,,,40,64,4-T.svg,Thickness doubled at unchanged length.
+5-A,5,Double-headed arrow,line with edges,A,B E,unchanged,unchanged,shaft,two arrowheads,36,0.9,1:40,4.5,4.5,45.0,4.5,5-A.svg,
+5-E,5,Double-headed arrow,line with edges,E,B Eenl,unchanged,enl,shaft,two arrowheads,36,0.9,1:40,9,9,54,9,5-E.svg,Edge objects doubled; body unchanged.
+5-L,5,Double-headed arrow,line with edges,L,Bext E,ext,unchanged,shaft,two arrowheads,72,0.9,1:80,4.5,4.5,81.0,4.5,5-L.svg,
+5-P,5,Double-headed arrow,line with edges,P,Benl Eenl,enl,enl,shaft,two arrowheads,72,1.8,1:40,9,9,90,9,5-P.svg,
+5-T,5,Double-headed arrow,line with edges,T,Bthk E,thk,unchanged,shaft,two arrowheads,36,1.8,1:20,4.5,4.5,45.0,4.5,5-T.svg,Thickness doubled at unchanged length.
+6-A,6,Vertical end lines,line with edges,A,B E,unchanged,unchanged,shaft,two vertical end lines,36,0.9,1:40,0.9,7.2,37.8,7.2,6-A.svg,
+6-E,6,Vertical end lines,line with edges,E,B Eenl,unchanged,enl,shaft,two vertical end lines,36,0.9,1:40,1.8,14.4,39.6,14.4,6-E.svg,Edge objects doubled; body unchanged.
+6-L,6,Vertical end lines,line with edges,L,Bext E,ext,unchanged,shaft,two vertical end lines,72,0.9,1:80,0.9,7.2,73.8,7.2,6-L.svg,
+6-P,6,Vertical end lines,line with edges,P,Benl Eenl,enl,enl,shaft,two vertical end lines,72,1.8,1:40,1.8,14.4,75.6,14.4,6-P.svg,
+6-T,6,Vertical end lines,line with edges,T,Bthk E,thk,unchanged,shaft,two vertical end lines,36,1.8,1:20,0.9,7.2,37.8,7.2,6-T.svg,Thickness doubled at unchanged length.
+7-A,7,Snake,snake,A,B E,unchanged,unchanged,snake body,head,36,1.8,1:20,7.92,5.94,43.92,5.94,7-A.svg,
+7-E,7,Snake,snake,E,B Eenl,unchanged,enl,snake body,head,36,1.8,1:20,15.84,11.88,51.84,11.88,7-E.svg,Edge objects doubled; body unchanged.
+7-L,7,Snake,snake,L,Bext E,ext,unchanged,snake body,head,72,1.8,1:40,7.92,5.94,79.92,5.94,7-L.svg,
+7-P,7,Snake,snake,P,Benl Eenl,enl,enl,snake body,head,72,3.6,1:20,15.84,11.88,87.84,11.88,7-P.svg,
+7-T,7,Snake,snake,T,Bthk E,thk,unchanged,snake body,head,36,3.6,1:10,7.92,5.94,43.92,5.94,7-T.svg,Thickness doubled at unchanged length.
+8-A,8,Curve,curve,A,B,unchanged,n/a,curve (centreline),none,40,1,1:40,,,32.18,12.44,8-A.svg, Curve: length is the centreline arc length.
+8-L,8,Curve,curve,L,Bext,ext,n/a,curve (centreline),none,80,1,1:80,,,63.61,23.87,8-L.svg, Curve: length is the centreline arc length.
+8-P,8,Curve,curve,P,Benl,enl,n/a,curve (centreline),none,80,2,1:40,,,64.36,24.87,8-P.svg, Curve: length is the centreline arc length.
+8-T,8,Curve,curve,T,Bthk,thk,n/a,curve (centreline),none,40,2,1:20,,,32.93,13.44,8-T.svg,Thickness doubled at unchanged length. Curve: length is the centreline arc length.

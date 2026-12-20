@@ -86,7 +86,7 @@ assert.equal((await state()).mode, 'information');
 assert.ok(await page.isHidden('#consent-row'), 'pilot has no consent checkbox');
 assert.ok(await page.isHidden('#code-row'), 'a link with a participant id asks for no code');
 const intro1 = await page.textContent('#information');
-assert.ok(intro1.includes('This is a study in visual perception. You will see a series of images, each featuring a reference object (A) at the top') && intro1.includes('not an intelligence test') && intro1.includes('The data will be treated anonymously.') && intro1.includes('Before you start, if you agree to participate') && intro1.includes('The experiment will only take 1–3 minutes.') && intro1.includes('Questions about the experiment can be sent to Amit.Gur@UAntwerpen.be') && !intro1.includes('Amit.Gur@UAntwerpen.be.'), 'study 1 introduction');
+assert.ok(intro1.includes('This is a study in visual perception. You will see a series of images, each featuring a reference object (A) at the top') && intro1.includes('not an intelligence test') && intro1.includes('The data will be treated anonymously.') && intro1.includes('Before you start, if you agree to participate') && intro1.includes('The experiment will only take 3–5 minutes.') && intro1.includes('Questions about the experiment can be sent to Amit.Gur@UAntwerpen.be') && !intro1.includes('Amit.Gur@UAntwerpen.be.'), 'study 1 introduction');
 assert.ok(await page.isHidden('#study-title'), 'no title on the first page of study 1');
 assert.ok(!intro1.includes('PILOT STUDY'), 'no label above the first page text');
 assert.ok(await page.isHidden('#version-line') && !(await page.evaluate(() => document.getElementById('information').innerText)).includes('Protocol '), 'no version line on the first page');
@@ -96,7 +96,8 @@ await page.click('#begin');
 assert.equal((await state()).mode, 'consent-page');
 const consentText = await page.textContent('#consent-text');
 assert.ok(consentText.startsWith('Dear participant,') && consentText.includes('for up to 10 years after the end of the study') && consentText.includes('Data that has already been collected can be used') && consentText.includes('Amit.Gur@UAntwerpen.be') && !consentText.includes('Amit.Gur@UAntwerpen.be..'), consentText.slice(0, 200));
-assert.deepEqual(await page.$$eval('#consent-text .highlight', es => es.map(e => e.textContent)), ['(PENDING APPROVAL – reference number and date will be added later)']);
+assert.deepEqual(await page.$$eval('#consent-text .highlight', es => es.map(e => e.textContent)), [], 'nothing pending in the consent');
+assert.ok(consentText.includes('reference SHW_2026_207, 14 December 2026'));
 assert.equal(await page.textContent('#consent-page h1'), 'Participant information and consent');
 assert.ok(await page.isDisabled('#consent-continue'));
 await page.check('#consent-agree'); await page.click('#consent-continue');
@@ -133,12 +134,12 @@ await page.evaluate(w => { const r = document.getElementById('card-size'); r.val
 await page.click('#confirm-card');
 assert.equal((await state()).mode, 'instructions');
 await page.waitForSelector('#start:not([disabled])');
-assert.equal(await page.textContent('#trial-count'), '19');
-assert.ok((await page.textContent('#instructions')).includes('series of 19 screens') && (await page.textContent('#instructions')).includes('lasts 1 to 3 minutes'));
+assert.equal(await page.textContent('#trial-count'), '33');
+assert.ok((await page.textContent('#instructions')).includes('series of 33 screens') && (await page.textContent('#instructions')).includes('lasts 3 to 5 minutes'));
 await page.click('#start');
 await page.waitForFunction(() => lineSimilarityState().ready);
 let s = await state();
-assert.equal(s.mode, 'experiment'); assert.equal(s.total, 19); assert.equal(s.completed, 0);
+assert.equal(s.mode, 'experiment'); assert.equal(s.total, 33); assert.equal(s.completed, 0);
 // Rendered sizes equal physical mm × scale, for every object on the first screen.
 const objects = await page.$$eval('#stage .object', els => els.map(e => ({w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height, wmm: +e.dataset.widthMm, hmm: +e.dataset.heightMm, label: e.querySelector('.label').textContent})));
 assert.equal(objects.length, 3);
@@ -187,7 +188,7 @@ const sequenceBefore = saved.sequence.map(p => p.trial_id + p.side_assignment).j
 await page.goto(exp1);
 assert.equal((await state()).mode, 'information');
 assert.ok(!(await page.isHidden('#resume-notice')));
-assert.ok((await page.textContent('#resume-notice')).includes('3 of 19'));
+assert.ok((await page.textContent('#resume-notice')).includes('3 of 33'));
 await page.click('#begin');
 assert.equal((await state()).mode, 'calibration', 'consent and demographics are not asked again on resume');
 await page.evaluate(w => { const r = document.getElementById('card-size'); r.value = w; r.dispatchEvent(new Event('input')); }, 85.6 * target);
@@ -233,7 +234,7 @@ await page.waitForFunction(() => lineSimilarityState().ready && lineSimilaritySt
 assert.ok((await state()).attempts >= 2);
 assert.equal(await page.textContent('#trial-notice'), '');
 // Answer the remaining questions, screenshotting a few.
-for (let i = 4; i < 19; i++) {
+for (let i = 4; i < 33; i++) {
   await page.waitForFunction(n => lineSimilarityState().ready && lineSimilarityState().completed === n, i);
   if (shots && (i === 5 || i === 10 || i === 15)) await page.screenshot({path: path.join(shots, `trial-${i + 1}.png`)});
   await page.keyboard.press(i % 2 ? 'ArrowRight' : 'ArrowLeft');
@@ -241,7 +242,7 @@ for (let i = 4; i < 19; i++) {
 await page.waitForFunction(() => lineSimilarityState().mode === 'complete');
 await page.waitForFunction(() => /saved|could not/.test(document.getElementById('submit-status').textContent));
 saved = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), 'line-similarity:session:v1');
-assert.equal(saved.completion_status, 'complete'); assert.equal(saved.trials.length, 19);
+assert.equal(saved.completion_status, 'complete'); assert.equal(saved.trials.length, 33);
 assert.deepEqual(saved.trials.map(t => t.trial_id).sort(), saved.sequence.map(p => p.trial_id).sort());
 assert.deepEqual(saved.trials[3].interruptions.map(i => i.type), ['insufficient-space', 'screen-change']);
 assert.equal(saved.trials[3].attempts, 3);
@@ -251,22 +252,22 @@ assert.ok(saved.ended_at && saved.environment_at_end && saved.environment_at_end
 assert.ok(saved.events.some(e => e.type === 'resumed') && saved.events.some(e => e.type === 'consented'));
 // Supabase: keepalive inserts when the page was left mid-session (an
 // 'abandoned' session row and 3 essential trial rows), then the completion
-// inserts (a 'complete' session row and all 19 full trial rows).
+// inserts (a 'complete' session row and all 33 full trial rows).
 const sb = table => sbPosts.filter(p => p.table === table);
 assert.equal(posts.length, 0, 'nothing went to Netlify');
 assert.equal(sbPosts.length, 4, JSON.stringify(sbPosts.map(p => [p.table, p.rows.length])) + ' submissions: ' + JSON.stringify(saved.submissions));
 for (const p of sbPosts) { assert.equal(p.apikey, 'test-anon-key'); assert.equal(p.auth, undefined, 'a non-JWT key is sent as apikey only'); assert.ok(Array.isArray(p.rows) && p.rows.length > 0); }
 const [abandonedRow, completeRow] = sb('lines_with_edges_sessions').map(p => p.rows[0]);
 assert.equal(abandonedRow.submitted_status, 'abandoned'); assert.equal(abandonedRow.trials_completed, 3); assert.equal(abandonedRow.attempt, 1); assert.ok(abandonedRow.record.compact);
-assert.equal(completeRow.submitted_status, 'complete'); assert.equal(completeRow.completion_status, 'complete'); assert.equal(completeRow.trials_completed, 19); assert.equal(completeRow.attempt, 2);
+assert.equal(completeRow.submitted_status, 'complete'); assert.equal(completeRow.completion_status, 'complete'); assert.equal(completeRow.trials_completed, 33); assert.equal(completeRow.attempt, 2);
 assert.equal(completeRow.experiment_id, 'exp1-lines-with-edges'); assert.equal(completeRow.experiment_name, 'Lines with edges'); assert.equal(completeRow.participant_id, 'TEST-001');
-assert.equal(completeRow.session_id, saved.session_id); assert.equal(completeRow.pixels_per_mm, saved.calibration.pixels_per_mm); assert.equal(completeRow.record.trials.length, 19); assert.ok(completeRow.design.seed !== undefined);
+assert.equal(completeRow.session_id, saved.session_id); assert.equal(completeRow.pixels_per_mm, saved.calibration.pixels_per_mm); assert.equal(completeRow.record.trials.length, 33); assert.ok(completeRow.design.seed !== undefined);
 assert.equal(completeRow.age, 34); assert.equal(completeRow.gender, 'female'); assert.deepEqual([abandonedRow.age, abandonedRow.gender], [34, 'female']);
 assert.ok(saved.consented_at && saved.demographics.at && saved.events.some(e => e.type === 'demographics'));
 const [partialTrials, fullTrials] = sb('lines_with_edges_trials').map(p => p.rows);
 assert.equal(partialTrials.length, 3); assert.ok(!('viewport' in partialTrials[0]) && partialTrials[0].reaction_time_ms > 0 && partialTrials[0].trial_id);
-assert.equal(fullTrials.length, 19);
-assert.deepEqual(fullTrials.map(r => r.presentation_index), [...Array(19).keys()]);
+assert.equal(fullTrials.length, 33);
+assert.deepEqual(fullTrials.map(r => r.presentation_index), [...Array(33).keys()]);
 assert.ok(fullTrials.every(r => r.session_id === saved.session_id && r.experiment_id === 'exp1-lines-with-edges' && r.reaction_time_ms > 0 && r.viewport && r.chosen_condition && r.left_condition !== r.right_condition && r.stimulus_onset_at && r.response_at));
 assert.deepEqual(saved.submissions.map(s => s.status_sent), ['abandoned', 'complete']);
 assert.equal(saved.submissions[0].status, 'keepalive-compact'); assert.equal(saved.submissions[0].ok, true); assert.equal(saved.submissions[0].unconfirmed, true);
@@ -310,12 +311,12 @@ await intro(page2);
 await page2.evaluate(w => { const r = document.getElementById('card-size'); r.value = w; r.dispatchEvent(new Event('input')); }, 85.6 * target);
 await page2.click('#confirm-card');
 await page2.waitForSelector('#start:not([disabled])'); await page2.click('#start');
-for (let i = 0; i < 19; i++) { await page2.waitForFunction(n => lineSimilarityState().ready && lineSimilarityState().completed === n, i); await page2.keyboard.press('b'); }
+for (let i = 0; i < 33; i++) { await page2.waitForFunction(n => lineSimilarityState().ready && lineSimilarityState().completed === n, i); await page2.keyboard.press('b'); }
 await page2.waitForFunction(() => /could not be sent/.test(document.getElementById('submit-status').textContent));
 assert.ok(await page2.isVisible('#retry-submit') && await page2.isVisible('#download-json'));
 const [downloadEvent] = await Promise.all([page2.waitForEvent('download'), page2.click('#download-csv')]);
 const csvText = fs.readFileSync(await downloadEvent.path(), 'utf8');
-assert.equal(csvText.trim().split('\n').length, 20);
+assert.equal(csvText.trim().split('\n').length, 34);
 assert.ok(csvText.startsWith('experiment_id,session_id,participant_id'));
 const saved2 = await page2.evaluate(k => JSON.parse(localStorage.getItem(k)), 'line-similarity:session:v1');
 assert.ok(saved2.trials.every(t => t.chosen_side === 'left' && t.response_method === 'keyboard'));
@@ -339,14 +340,14 @@ await page3.evaluate(w => { const r = document.getElementById('card-size'); r.va
 await page3.click('#confirm-card');
 assert.equal((await page3.evaluate(() => lineSimilarityState())).mode, 'instructions');
 await page3.waitForSelector('#start:not([disabled])'); await page3.click('#start');
-for (let i = 0; i < 19; i++) { await page3.waitForFunction(n => lineSimilarityState().ready && lineSimilarityState().completed === n, i); await page3.keyboard.press('ArrowRight'); }
+for (let i = 0; i < 33; i++) { await page3.waitForFunction(n => lineSimilarityState().ready && lineSimilarityState().completed === n, i); await page3.keyboard.press('ArrowRight'); }
 await page3.waitForFunction(() => lineSimilarityState().mode === 'complete' && lineSimilarityState().submitted);
-assert.equal((await page3.evaluate(() => document.getElementById('complete').innerText)).replace(/\s+/g, ' ').trim(), 'FINISHED Thank you for taking part in the experiment and helping us in our study. For questions, you can email Amit.Gur@UAntwerpen.be. Please remain on this screen — in a few seconds you will be redirected to Prolific.', 'a successful save shows the thank-you text and the Prolific note');
+assert.equal((await page3.evaluate(() => document.getElementById('complete').innerText)).replace(/\s+/g, ' ').trim(), 'FINISHED The study is now completed. Thank you very much for your participation, which will contribute to enhancing our understanding of how similarity works. For questions, you can email Amit.Gur@UAntwerpen.be. Please remain on this screen — in a few seconds you will be redirected to Prolific.', 'a successful save shows the thank-you text and the Prolific note');
 assert.ok(await page3.isHidden('#completion-code') && await page3.isHidden('#download-csv'));
 const pilotSaved = await page3.evaluate(k => JSON.parse(localStorage.getItem(k)), 'line-similarity:session:v1');
-assert.equal(pilotSaved.experiment_id, 'exp1-lines-with-edges'); assert.equal(pilotSaved.trials.length, 19);
+assert.equal(pilotSaved.experiment_id, 'exp1-lines-with-edges'); assert.equal(pilotSaved.trials.length, 33);
 assert.equal(pilotSaved.participant_id ?? null, null);
-assert.deepEqual(sbPosts.slice(before).map(p => [p.table, p.rows.length]), [['lines_with_edges_sessions', 1], ['lines_with_edges_trials', 19]], 'the deployed config records the run');
+assert.deepEqual(sbPosts.slice(before).map(p => [p.table, p.rows.length]), [['lines_with_edges_sessions', 1], ['lines_with_edges_trials', 33]], 'the deployed config records the run');
 assert.equal(sbPosts[before].rows[0].participant_id, null); assert.deepEqual([sbPosts[before].rows[0].age, sbPosts[before].rows[0].gender], [null, null], 'deployed: no age or gender page');
 await page3.goto(exp1);
 assert.equal(sbPosts.length, before + 2, 'a confirmed save is not re-sent on the next visit');
@@ -447,7 +448,7 @@ await page6.click('#confirm-card');
 await page6.waitForSelector('#start:not([disabled])'); await page6.click('#start');
 await page6.waitForFunction(() => lineSimilarityState().ready);
 const s6 = await page6.evaluate(() => lineSimilarityState());
-assert.equal(s6.total, 19); assert.equal(s6.participant_id, 'BUILT2');
+assert.equal(s6.total, 33); assert.equal(s6.participant_id, 'BUILT2');
 const srcs6 = await page6.$$eval('#stage img', els => els.map(e => new URL(e.currentSrc).pathname));
 assert.ok(srcs6.length === 3 && srcs6.every(p => /^\/assets\/\d-[A-Z]\.svg$/.test(p)), 'built study 1 serves its assets at the root: ' + srcs6.join());
 server1.close(); fs.rmSync(built1, {recursive: true, force: true});

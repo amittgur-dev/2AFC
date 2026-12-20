@@ -12,6 +12,8 @@ if (!DATA) throw new Error('experiment must be 1 or 2');
 const SITE = path.join(ROOT, 'site', exp);
 const {assets, trials} = await import(path.join(SITE, 'stimuli.js'));
 const {STAGE, LABEL} = await import(path.join(ROOT, 'site/shared/geometry.js'));
+const {config} = await import(path.join(SITE, 'config.js'));
+const POS = {...STAGE.positions, ...(config.layout?.positions ?? {})};
 let notation, dims;
 if (exp === '1') {
   const rows = fs.readFileSync(path.join(ROOT, 'data/stimuli-notation.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(','));
@@ -26,9 +28,9 @@ if (exp === '1') {
 }
 const out = process.argv[3] ?? path.join(ROOT, DATA, 'questions-by-reference.pdf');
 const svg = id => 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(SITE, assets[id].src)).toString('base64');
-const obj = (id, label) => { const a = assets[id]; const [x, y] = STAGE.positions[label]; return `<div class="o" style="left:${x - a.widthMm / 2}mm;top:${y - a.heightMm / 2}mm;width:${a.widthMm}mm;height:${a.heightMm}mm"><span style="top:-${LABEL.offsetAboveMm}mm;font-size:${LABEL.fontSizeMm}mm">${label}</span><img src="${svg(id)}"></div>`; };
+const obj = (id, label) => { const a = assets[id]; const [x, y] = POS[label]; return `<div class="o" style="left:${x - a.widthMm / 2}mm;top:${y - a.heightMm / 2}mm;width:${a.widthMm}mm;height:${a.heightMm}mm"><span style="top:-${LABEL.offsetAboveMm}mm;font-size:${LABEL.fontSizeMm}mm">${label}</span><img src="${svg(id)}"></div>`; };
 // Caption under a comparison object (other experiments): what it is, minimal.
-const caption = (id, label) => { const a = assets[id]; const [x, y] = STAGE.positions[label]; return `<div class="c" style="left:${x}mm;top:${y + a.heightMm / 2 + 3}mm">${notation[id]}</div>`; };
+const caption = (id, label) => { const a = assets[id]; const [x, y] = POS[label]; return `<div class="c" style="left:${x}mm;top:${y + a.heightMm / 2 + 3}mm">${notation[id]}</div>`; };
 const pages = trials.map((t, i) => { const A = `${t.family}-A`, B = `${t.family}-${t.left}`, C = `${t.family}-${t.right}`; return exp === '1' ? `<section>
 <header><div class="q">Question ${i + 1} of ${trials.length} &middot; trial ${t.id}</div><div class="t">${t.name} (${t.group})</div><div class="n"><b>Object A</b> = ${notation[A]} &nbsp;&middot;&nbsp; <b>Object B</b> = ${notation[B]} &nbsp;&middot;&nbsp; <b>Object C</b> = ${notation[C]}</div></header>
 <h1>Which is more similar to A?</h1>

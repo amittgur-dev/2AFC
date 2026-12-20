@@ -7,7 +7,7 @@ confirm them with the researcher.
 ## Unit of analysis
 
 One response per participant per screen (question). In experiment 1 every
-participant answers each of the 19 questions once; in experiment 2 each of the
+participant answers each of the 33 questions once; in experiment 2 each of the
 48. The dependent variable is `chosen_condition` (which transformation of the
 reference was judged more similar), with `reaction_time_ms` as a secondary
 measure. Responses are binary per screen; proportions arise across
@@ -15,47 +15,43 @@ participants. `pair_type` (from the loader or query 3) names the comparison.
 
 ## Experiment 1: Lines with edges
 
-Each comparison asks whether similarity to the reference is preserved better
-by one transformation than another:
+Each screen asks whether similarity to the reference survives one
+transformation better than another. With the conditions L (length doubled),
+P (everything doubled), T (thickness doubled) and, for the three figures with
+edge objects, E (edges doubled), the pair types are:
 
-| Pair | Contrast | A natural coding |
+| Pair | Contrast | Figures |
 |---|---|---|
-| L vs P (all nine families) | extension of the body only (`Bext E`) against proportional enlargement of everything (`Benl Eenl`) | `chose_P` = 1 if `chosen_condition = 'P'` |
-| E vs L (families 1 to 5) | edge-only change against body extension | `chose_L` |
-| E vs P (families 1 to 5) | edge-only change against proportional enlargement | `chose_P` |
+| L vs P | extension of the body against proportional enlargement | all eight |
+| L vs T | extension against thickening at the same length | all eight |
+| P vs T | proportional enlargement against thickening only | all eight |
+| E vs L, E vs P, E vs T | an edge-only change against each body change | arrow, vertical end lines, snake |
 
 Suggested analyses:
 
 1. **Per question**: proportion choosing each condition with a binomial
    confidence interval and a test against 0.5 (query 3 gives the counts).
-2. **Per family, scaling**: families 1 to 5 have all three pairs of E, L and
-   P, a complete paired-comparison design. A Bradley-Terry or Thurstone Case V
-   model gives each condition a position on a "similarity to A" scale per
-   family, and the group-level transitivity can be checked (if L beats E and
-   P beats L, does P beat E?).
-3. **Across families**: does the L vs P preference differ between the control
-   (no edges), the bi-directional families (edges at both ends), the
-   uni-directional abstract family 5 and the familiar objects (snake, train,
-   lamp)? A mixed-effects logistic regression of `chose_P` with a random
-   intercept per participant and family as a fixed or random effect is the
-   standard tool; with few participants, report proportions per family with
-   intervals.
-4. **Edge type**: among families 1 to 5, the E condition enlarges the edges in
-   three families (arrow, circles, abstract endpoint: `B Eenl`) and lengthens
-   them in two (red segments, vertical end lines: `B Eext`); the
-   `chosen_notation` / `left_notation` / `right_notation` columns from
-   `assets.csv` carry that distinction.
-5. **Reaction time**: median per participant and pair type (log RT for
-   models); compare pair types and families; relate to choice (faster
-   responses for stronger preferences). Exclude interrupted screens and
-   consider trimming extreme values (for example below 200 ms or above 10 s),
-   stating the rule.
-6. **Controls**: side bias (`chosen_side`, expected 0.5), effect of
-   `response_method`, order effects (`presentation_index`), and whether the
-   control question behaves as expected.
+2. **Per figure, scaling**: every figure has all pairs of its three or four
+   conditions, a complete paired-comparison design. A Bradley-Terry or
+   Thurstone Case V model gives each condition a position on a "similarity to
+   A" scale per figure, and group-level transitivity can be checked.
+3. **Across figures**: the four plain lines differ only in thickness (1, 2,
+   16, 32 mm; aspect ratios 1:40 to 1:1.25), so the L/P/T preferences can be
+   related to the reference's thickness-to-length ratio; the three figures
+   with edge objects (abstract arrowheads and bars, the snake's head) show
+   whether edges change the picture; the curve tests the same contrasts on a
+   bent body. A mixed-effects logistic regression with a random intercept per
+   participant is the standard tool; with few participants, report
+   proportions per figure with intervals.
+4. **Reaction time**: median per participant and pair type (log RT for
+   models); compare pair types and figures; relate to choice. Exclude
+   interrupted screens and consider trimming extreme values (for example
+   below 200 ms or above 10 s), stating the rule.
+5. **Controls**: side bias (`chosen_side`, expected 0.5), effect of
+   `response_method`, order effects (`presentation_index`).
 
-Demographics (`age`, `gender`) are available for every experiment 1
-participant.
+Demographics were asked only in the pilot run of experiment 1 (the Prolific
+runs have none; Prolific supplies them).
 
 ## Experiment 2: Similarity with rotation
 

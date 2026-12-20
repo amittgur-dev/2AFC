@@ -1,115 +1,101 @@
 [
   {
-    "id": 0,
-    "name": "Plain line",
-    "previous_measured_figure": "\u2014",
-    "group": "Control",
-    "display_scale_from_measured_master": 1,
-    "variants": [
-      "A",
-      "L",
-      "P"
-    ]
-  },
-  {
     "id": 1,
-    "name": "Double-headed arrow",
-    "previous_measured_figure": "1",
-    "group": "Bi-directional",
-    "display_scale_from_measured_master": 1,
+    "name": "Plain line 1 mm",
+    "group": "plain line",
+    "figure": "1.1",
     "variants": [
       "A",
-      "E",
       "L",
-      "P"
+      "P",
+      "T"
     ]
   },
   {
     "id": 2,
-    "name": "Circles at both ends",
-    "previous_measured_figure": "4",
-    "group": "Bi-directional",
-    "display_scale_from_measured_master": 1,
+    "name": "Plain line 2 mm",
+    "group": "plain line",
+    "figure": "1.2",
     "variants": [
       "A",
-      "E",
       "L",
-      "P"
+      "P",
+      "T"
     ]
   },
   {
     "id": 3,
-    "name": "Colored end segments",
-    "previous_measured_figure": "5",
-    "group": "Bi-directional",
-    "display_scale_from_measured_master": 1,
+    "name": "Plain line 16 mm",
+    "group": "plain line",
+    "figure": "1.3",
     "variants": [
       "A",
-      "E",
       "L",
-      "P"
+      "P",
+      "T"
     ]
   },
   {
     "id": 4,
-    "name": "Short vertical end lines",
-    "previous_measured_figure": "6",
-    "group": "Bi-directional",
-    "display_scale_from_measured_master": 1,
+    "name": "Plain line 32 mm",
+    "group": "plain line",
+    "figure": "1.4",
     "variants": [
       "A",
-      "E",
       "L",
-      "P"
+      "P",
+      "T"
     ]
   },
   {
     "id": 5,
-    "name": "One abstract right end",
-    "previous_measured_figure": "3",
-    "group": "Uni-directional",
-    "display_scale_from_measured_master": 1,
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "figure": "2",
     "variants": [
       "A",
       "E",
       "L",
-      "P"
+      "P",
+      "T"
     ]
   },
   {
     "id": 6,
-    "name": "Snake",
-    "previous_measured_figure": "7.1",
-    "group": "Uni-directional",
-    "display_scale_from_measured_master": 1,
+    "name": "Vertical end lines",
+    "group": "line with edges",
+    "figure": "3",
     "variants": [
       "A",
+      "E",
       "L",
-      "P"
+      "P",
+      "T"
     ]
   },
   {
     "id": 7,
-    "name": "Train",
-    "previous_measured_figure": "7.2",
-    "group": "Uni-directional",
-    "display_scale_from_measured_master": 0.6,
+    "name": "Snake",
+    "group": "snake",
+    "figure": "4",
     "variants": [
       "A",
+      "E",
       "L",
-      "P"
+      "P",
+      "T"
     ]
   },
   {
     "id": 8,
-    "name": "Lamp",
-    "previous_measured_figure": "7.3",
-    "group": "Uni-directional",
-    "display_scale_from_measured_master": 0.75,
+    "name": "Curve",
+    "group": "curve",
+    "figure": "5",
     "variants": [
       "A",
       "L",
-      "P"
+      "P",
+      "T"
     ]
   }
 ]

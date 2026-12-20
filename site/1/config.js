@@ -11,7 +11,7 @@ export const config = {
   // protocolVersion, stimulusSetVersion, layoutVersion and the whole `design`
   // block match; otherwise a fresh session starts.
   protocolVersion: '2026-10-06-v1',
-  stimulusSetVersion: '2026-10-07-unit-lines-v2',
+  stimulusSetVersion: '2026-10-22-figures-v3',
   layoutVersion: '2026-10-07-unit-lines-v2',
 
   study: {
@@ -32,35 +32,40 @@ export const config = {
     consentText: [
       'Dear participant,',
       'You wish to participate in a scientific study of visual perception, on how people judge the similarity of simple figures, carried out by Amit Gur (University of Antwerp) and Ivana Bianchi (University of Macerata) under the leadership of Amit Gur.',
-      'In a moment, we will present you a short computer task. First you match an outline on the screen to an ID card, so that the figures appear at their true size. Then you see 19 screens, each showing a reference object (A) and two comparison objects (B and C), and on each screen you indicate with the arrow keys or the mouse which of the two comparison objects looks more similar to the reference. There are no right or wrong answers. This will take about 5 minutes.',
+      'In a moment, we will present you a short computer task. First you match an outline on the screen to an ID card, so that the figures appear at their true size. Then you see 33 screens, each showing a reference object (A) and two comparison objects (B and C), and on each screen you indicate with the arrow keys or the mouse which of the two comparison objects looks more similar to the reference. There are no right or wrong answers. This will take about 5 minutes.',
       'This is an anonymous study: we do not collect your name, e-mail address or IP address, and you are not recognizable to the researchers at any time, nor in the data we collect. Your responses are stored together with your Prolific participant number, which only Prolific can link to you and which we remove from the dataset before publication. All data from this study are stored digitally, in a secure, password-protected database, for up to 10 years after the end of the study.',
       'You have the right to refuse to participate or stop participating in the study at any time, by closing this window. You do not have to explain this and this will not bring any disadvantage or loss of benefits. Data that has already been collected can be used for data analysis.',
       'The researchers of this study have the right to share anonymous data files with (inter)national colleagues in the context of scientific research. These databases are not accessible to other parties, including yourself or companies/organizations that are not part of scientific research institutions. The results are published in scientific journals and presentations in a form in which no participant is recognizable.',
-      {text: 'This study has been approved by the Ethics Committee for the Social Sciences and Humanities of the University of Antwerp (PENDING APPROVAL – reference number and date will be added later).', highlight: '(PENDING APPROVAL – reference number and date will be added later)'},
+      'This study has been approved by the Ethics Committee for the Social Sciences and Humanities of the University of Antwerp (reference SHW_2026_207, 14 December 2026).',
       'If you have any further questions or comments, please contact Amit Gur, Amit.Gur@UAntwerpen.be.',
     ],
     // Age and gender come from Prolific, so the page is off.
     demographics: false,
     minAge: 18,
     maxAge: 120,
-    consentVersion: '2026-11-23-v4',
+    consentVersion: '2026-12-20-v5',
   },
 
+  // Object centres on the 220 x 120 mm stage. B and C sit 5 mm lower than the
+  // shared layout (77 mm) so that the thickest plain lines (up to 64 mm tall)
+  // clear the reference.
+  layout: {positions: {A: [110, 30], B: [55, 82], C: [165, 82]}},
+
   design: {
-    // DECISION: where the plain-line control (trial 0.1) is presented.
-    // 'random' mixes it in with every other question (researcher's choice:
-    // all 2AFC questions interleaved); 'first' opens with it; 'excluded' drops it.
+    // DECISION: where a control family (family 0) would be presented; this
+    // set has none, so the setting is moot. 'random' mixes it in with every
+    // other question; 'first' opens with it; 'excluded' drops it.
     controlPosition: 'random',
     // DECISION: shuffle all presentations per participant (seeded, recorded),
-    // so families and pair types (E/L, E/P, L/P) are fully interleaved rather
+    // so figures and pair types (E/L/P/T) are fully interleaved rather
     // than grouped by object.
     randomizeTrialOrder: true,
     // Reject shuffles where two consecutive screens show the same object family.
     avoidConsecutiveSameFamily: true,
     // DECISION: left/right assignment of the two comparison conditions.
-    // 'random'  - a recorded coin flip per presentation (19 presentations)
-    // 'fixed'   - the canonical order from data/trials.json (19 presentations)
-    // 'both'    - every pair in both orders (38 presentations). The interim
+    // 'random'  - a recorded coin flip per presentation (33 presentations)
+    // 'fixed'   - the canonical order from data/trials.json (33 presentations)
+    // 'both'    - every pair in both orders (66 presentations). The interim
     //             record sent on leaving is then too large for the browser's
     //             64 KiB beacon limit, so a compact version is sent (a minimal
     //             one from about 70 answered screens); see EXPERIMENT_DATA.md.

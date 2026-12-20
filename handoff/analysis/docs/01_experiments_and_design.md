@@ -13,58 +13,56 @@ Everything is drawn at a known physical size. Before the task the participant
 drags a slider until an outline matches a bank card (85.60 mm wide); the app
 derives CSS pixels per millimetre (`pixels_per_mm = card_width_px / 85.60`)
 and renders a 220 x 120 mm stage with A centred at (110, 30) mm, B at
-(55, 77) mm and C at (165, 77) mm; labels sit 8 mm above each object. Objects
+(55, 77) mm and C at (165, 77) mm (experiment 1 places B and C at y = 82 mm so
+that its 64 mm tall lines clear the reference; `stage_mm.positions` in the
+record gives the positions in force); labels sit 8 mm above each object. Objects
 are never scaled to fit: if the window is too small the screen is blocked
 until it fits. A zoom or screen change forces recalibration.
 
 ## Experiment 1: Lines with edges
 
-`experiment_id = 'exp1-lines-with-edges'`, 19 screens, stimulus set
-`2026-10-07-unit-lines-v2`.
+`experiment_id = 'exp1-lines-with-edges'`, 33 screens, stimulus set
+`2026-10-22-figures-v3` (the pilot ran a 19-screen set with nine families,
+`2026-10-07-unit-lines-v2`; tell them apart by `stimulus_set_version`).
 
-Nine object families. In each, the reference A is a line-like body with (in
-families 1 to 8) edge components at its end(s). The comparisons modify the
-body and/or the edges:
+Eight figures. In each, the reference A is a line-like body, in three of them
+with edge objects at its ends. The comparisons change the body and/or the
+edges:
 
-| Code | Name | Researcher's notation | Body (main part) | Edges |
+| Code | Name | Researcher's notation | Body (main part) | Edge objects |
 |---|---|---|---|---|
-| A | reference | `B E` (control: `B`) | 40 mm long, 1 mm thick | as drawn |
-| E | edge-only modification | `B Eenl` (families 1, 2, 5) or `B Eext` (families 3, 4) | unchanged | enlarged (every dimension doubled) or, for the red segments and vertical end lines, lengthened at unchanged thickness |
-| L | extension | `Bext E` | 80 mm long, 1 mm thick (length doubled) | unchanged |
-| P | proportional enlargement | `Benl Eenl` | 80 mm long, 2 mm thick (everything doubled) | enlarged |
+| A | reference | `B E` (no edges: `B`) | as measured | as measured |
+| E | edges enlarged | `B Eenl` | unchanged | every dimension doubled |
+| L | extension | `Bext E` | length doubled, thickness unchanged | unchanged |
+| P | proportional enlargement | `Benl Eenl` | length and thickness doubled | every dimension doubled |
+| T | thickness only | `Bthk E` | thickness doubled, length unchanged | unchanged |
 
-`B` = body, `E` = edges, `ext` = extension (length doubled, thickness
-unchanged), `enl` = enlargement (every dimension doubled). The snake, train and
-lamp follow the same logic with their own sizes (snake body 40 x 2 mm; train
-carriage 42 x 4.2 mm; lamp pole 30 x 0.75 mm, vertical); the exact dimensions
-of every object are in `stimuli/exp1_lines_with_edges/assets.csv` and
-`STIMULUS_SPECIFICATION.md`.
+| Family | Figure | Object | Body A (length x thickness, mm) | Edge objects A | Screens (pairs compared) |
+|---|---|---|---|---|---|
+| 1 | 1.1 | Plain line 1 mm | 40 x 1 | none | L vs P, L vs T, P vs T |
+| 2 | 1.2 | Plain line 2 mm | 40 x 2 | none | L vs P, L vs T, P vs T |
+| 3 | 1.3 | Plain line 16 mm | 40 x 16 | none | L vs P, L vs T, P vs T |
+| 4 | 1.4 | Plain line 32 mm | 40 x 32 | none | L vs P, L vs T, P vs T |
+| 5 | 2 | Double-headed arrow | 36 x 0.9 | two triangular heads 4.5 x 4.5 | E vs L, E vs P, E vs T, L vs P, L vs T, P vs T |
+| 6 | 3 | Vertical end lines | 36 x 0.9 | two bars 0.9 x 7.2 | the same six |
+| 7 | 4 | Snake | 36 x 1.8 | head 7.92 x 5.94 | the same six |
+| 8 | 5 | Curve (one period of a sine wave) | centreline arc 40 x 1 | none | L vs P, L vs T, P vs T |
 
-| Family | Object | Group | Screens (pairs compared) |
-|---|---|---|---|
-| 0 | Plain line (no edges) | Control | L vs P |
-| 1 | Double-headed arrow | Bi-directional | E vs L, E vs P, L vs P |
-| 2 | Circles at both ends | Bi-directional | E vs L, E vs P, L vs P |
-| 3 | Colored (red) end segments | Bi-directional | E vs L, E vs P, L vs P |
-| 4 | Short vertical end lines | Bi-directional | E vs L, E vs P, L vs P |
-| 5 | One abstract right endpoint | Uni-directional | E vs L, E vs P, L vs P |
-| 6 | Snake | Uni-directional | L vs P |
-| 7 | Train | Uni-directional | L vs P |
-| 8 | Lamp (vertical) | Uni-directional | L vs P |
+`group_name` is `plain line`, `line with edges`, `snake` or `curve`. Question
+ids (`trial_id`) are `family.pair` in the order above (`5.1` = arrow E vs L,
+`5.6` = arrow P vs T, `8.1` = curve L vs P); the full list with the canonical
+left/right order is `stimuli/exp1_lines_with_edges/comparisons.csv`. Asset
+ids are `family-condition` (`5-A`, `5-E`, `5-L`, `5-P`, `5-T`), matching the
+SVG file names; every object's size is in `assets.csv`.
 
-Question ids (`trial_id`) are `family.pair`: `1.1` = arrow E vs L, `1.2` =
-arrow E vs P, `1.3` = arrow L vs P, `6.1` = snake L vs P, and so on; the full
-list with the canonical left/right order is
-`stimuli/exp1_lines_with_edges/comparisons.csv`. Asset ids are
-`family-condition` (`3-A`, `3-E`, `3-L`, `3-P`), matching the SVG file names.
+Within a figure the screens cover every pair of its comparisons, so each
+figure is a complete paired-comparison design of three (plain lines, curve)
+or four (arrow, vertical end lines, snake) conditions. There is no control
+family in this set.
 
-Families 1 to 5 each contribute all three pairs of E, L and P, so within a
-family the data form a complete paired-comparison design of the three
-conditions. The control family has no edges and only L vs P.
-
-Participant flow: first page (task description, 8-digit code), consent page
-(checkbox), age and gender page, calibration, instructions in large type, the
-19 screens, "Finished. Thank you." Duration 1 to 3 minutes.
+Participant flow: welcome page, consent page (checkbox), calibration,
+instructions in large type, the 33 screens, the final page with the Prolific
+return. Duration 3 to 5 minutes. (The pilot also asked age and gender.)
 
 ## Experiment 2: Similarity with rotation
 

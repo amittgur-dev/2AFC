@@ -9,7 +9,6 @@
     "test": "node --check site/shared/app.js && node tests/test.mjs",
     "test:browser": "node tests/browser-test.mjs",
     "check:data": "python3 -I tools/check_data.py",
-    "build:sheet": "python3 tools/build_notation_sheet.py",
     "build:pdf": "node tools/build_questions_pdf.mjs 1",
     "build:pdf:rotation": "node tools/build_questions_pdf.mjs 2",
     "build": "node tools/build_site.mjs",
@@ -21,6 +20,7 @@
     "methodology:pdf": "python3 tools/build_methodology_pdf.py methodology-screens",
     "test:preview": "node tests/preview-test.mjs",
     "build:variation": "python3 tools/build_variation.py",
-    "build:pages": "node tools/build_pages.mjs"
+    "build:pages": "node tools/build_pages.mjs",
+    "build:lines": "python3 tools/build_lines_stimuli.py"
   }
 }

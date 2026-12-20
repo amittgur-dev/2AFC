@@ -13,12 +13,12 @@ participant matches a bank card to an on-screen outline.
 | `docs/`, `data/`, `tools/`, `tests/` | Researcher materials: data dictionary, stimulus specification, data files and the stimulus spreadsheet, data-check/export tools, Node and real-browser tests. |
 
 The app was built from the ChatGPT handoff of 2026-10-05 (`data/handoff-manifest.json`
-lists that package's checksums). The accepted artwork and the 220 × 120 mm
-triangle layout are unchanged. On 2026-10-07 the line families (1–6) were
-rescaled to full master size so that every thin line is 1 mm × 40 mm like the
-control; see the note at the top of `docs/STIMULUS_SPECIFICATION.md`. The
-historical `legacy-workspace/` of that package (5 MB of PDF build scripts and
-QA renders) is not in this repository; keep the original zip if you need it.
+lists that package's checksums); the 220 × 120 mm triangle layout and the
+runner are unchanged since. Experiment 1's stimuli were replaced on
+2026-12-20 by the researcher's figures of 22 October 2026 (eight figures, 33
+screens, with a thickness-only comparison), generated from their measurements
+by `tools/build_lines_stimuli.py`; see `docs/STIMULUS_SPECIFICATION.md`. The
+pilot ran the earlier nine-family set (`2026-10-07-unit-lines-v2`).
 
 ## Deployment: GitHub Pages
 
@@ -52,8 +52,8 @@ npm test             # Node checks: geometry, bounds, sequence construction, exp
 PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs npm run test:browser
                      # real Chromium flow test; set SCREENSHOTS=dir to save screenshots
 npm run check:data   # data/ matches site/1/stimuli.js and the SVGs
-npm run build:sheet  # rebuilds data/stimuli-notation.xlsx and the CSV copies (needs openpyxl: pip install -r requirements-optional.txt)
-npm run build:pdf    # rebuilds data/questions-by-reference.pdf, all 19 questions at physical size grouped by reference (needs Playwright)
+npm run build:pdf    # rebuilds data/questions-by-reference.pdf, all 33 questions at physical size grouped by reference (needs Playwright)
+npm run build:lines  # regenerates experiment 1's drawings, stimuli.js and data files from the measurements (tools/build_lines_stimuli.py)
 ```
 
 The browser test needs Playwright with Chromium (`npm i -D playwright &&
@@ -157,14 +157,14 @@ mixed together is reflected in the first three rows.
 
 | Decision | Default | Alternatives in `config.js` |
 |---|---|---|
-| Trial order | Fully interleaved: all 19 questions shuffled per participant with a recorded seed, and no two consecutive screens from the same object family. | `randomizeTrialOrder: false` (fixed order from `data/trials.json`); `avoidConsecutiveSameFamily: false`. |
+| Trial order | Fully interleaved: all 33 questions shuffled per participant with a recorded seed, and no two consecutive screens from the same figure. | `randomizeTrialOrder: false` (fixed order from `data/trials.json`); `avoidConsecutiveSameFamily: false`. |
 | Control placement | Mixed in with the other questions. | `controlPosition: 'first'` or `'excluded'`. |
-| Left/right placement | Random per presentation (recorded coin flip), 19 screens. | `sideAssignment: 'fixed'` (canonical order) or `'both'` (every pair in both orders, 38 screens). |
+| Left/right placement | Random per presentation (recorded coin flip), 33 screens. | `sideAssignment: 'fixed'` (canonical order) or `'both'` (every pair in both orders, 66 screens). |
 | Repetitions | 1 | `repetitions: 2` presents the whole set twice (interleaving applied within each pass). |
 | Practice trials | None. | Not implemented; the control can serve as a warm-up by setting `controlPosition: 'first'`. |
 | Timing | No response deadline; 500 ms blank between screens; RT from onset. | `interTrialIntervalMs`. |
 | Response input | Click/tap or keyboard; method recorded. | `design.keys`. |
-| Breaks | None (19 screens, a few minutes). | — |
+| Breaks | None (33 screens, a few minutes). | — |
 | Consent / instructions | Study 1: consent page with form text and checkbox, age and gender page, long instructions in large type. Study 2: minimal text only. | `study.consentPage`, `study.consentText`, `study.demographics`, `study.minAge`; instruction text in each study's `index.html`. |
 | Session memory | Off for the pilot: every visit is a new session. | `participant.rememberSession: true` for real data collection. |
 | Participant ID | From `?pid=`, `?PROLIFIC_PID=` or `?participant=`; otherwise an 8-digit number the participant makes up on the first page. `STUDY_ID`, `SESSION_ID`, `source` pass through. A stored session is resumed only for the same participant id. | `participant.idParams`, `participant.requireCode`, `participant.codePattern`, `participant.passthroughParams`. |
@@ -251,16 +251,16 @@ deduplication procedure in `docs/EXPERIMENT_DATA.md`.
 ## Stimulus notation spreadsheet
 
 `data/stimuli-notation.xlsx` (and the `stimuli-notation.csv` /
-`comparisons-notation.csv` copies) describe every object and comparison in
-the researcher's notation: **B** = body (main part), **E** = edges (endpoint
-components), **ext** = extension (length doubled, thickness unchanged),
-**enl** = enlargement (every dimension doubled). The reference is `B E`; the
-comparison conditions are `Bext E` (L), `Benl Eenl` (P) and, for the
-endpoint-only condition, `B Eenl` for the arrow, circles and abstract
-endpoint but `B Eext` for the red segments and the vertical end lines, where
-the specification says the edge is lengthened at unchanged thickness. The
-control has no edges (`B`, `Bext`, `Benl`). Dimensions come from
-`data/measurements.csv`.
+`comparisons-notation.csv` copies, all written by
+`tools/build_lines_stimuli.py`) describe every object and comparison of
+experiment 1 in the researcher's notation: **B** = body (main part), **E** =
+edges (edge objects), **ext** = extension (length doubled, thickness
+unchanged), **enl** = enlargement (every dimension doubled), **thk** =
+thickened (thickness doubled, length unchanged). The reference is `B E`; the
+comparisons are `B Eenl` (E, edges enlarged), `Bext E` (L), `Benl Eenl` (P)
+and `Bthk E` (T). Figures without edge objects (the plain lines and the
+curve) drop the `E`. Dimensions come from `data/measurements.csv`; the
+figures are specified in `docs/STIMULUS_SPECIFICATION.md`.
 
 ## Previews for colleagues (`site/preview/`)
 
@@ -309,7 +309,7 @@ cross-browser validation has been performed.
 - Data collection is on (`storage.mode: 'supabase'`). Consider
   `participant.rememberSession: true` for real participants and
   `completion.showCode` if a platform needs a code.
-- Inspect every stimulus (19 screens; use `?reset=1` to repeat).
+- Inspect every stimulus (33 screens; use `?reset=1` to repeat).
 - Exercise browser zoom (including Safari), full screen, window resizing,
   tab switching and monitor switching; confirm recalibration prompts, the
   fit block, and that a trial interrupted by a tab switch is drawn again.
@@ -326,14 +326,14 @@ cross-browser validation has been performed.
 ## Files
 
 - `site/shared/` — the runner: `app.js` flow, `design.js` sequence construction, `storage.js` persistence/submission/CSV, `geometry.js` physical layout, `style.css`.
-- `site/` root — experiment 1: `index.html`, `main.js`, `config.js` settings, `stimuli.js` asset dimensions and the 19 questions, `assets/`.
+- `site/` root — experiment 1: `index.html`, `main.js`, `config.js` settings, `stimuli.js` asset dimensions and the 33 questions, `assets/` (generated by `tools/build_lines_stimuli.py`).
 - `tools/new_experiment.mjs` — scaffolds another experiment folder.
 - `docs/STIMULUS_SPECIFICATION.md` — transformations and dimensions (authoritative).
 - `docs/EXPERIMENT_DATA.md` — data dictionary of the records produced.
 - `docs/PROVENANCE.md` — revision history of the artwork.
-- `data/trials.json`, `trials.csv` — the 19 questions in canonical order with condition codes.
+- `data/trials.json`, `trials.csv` — the 33 questions in canonical order with condition codes.
 - `data/assets.json`, `measurements.csv` — physical dimensions per SVG (total bounds and main-part dimensions separately).
 - `data/families.json`, `layout.json` — family metadata and the stage layout.
-- `data/pdf-source-crop-map.json` + `pdf-history/stimuli-2afc-review.pdf` — source of the non-control SVGs; `tools/export_stimuli.py` regenerates them (needs PyMuPDF).
+- `pdf-history/` — the earlier stimulus PDFs (the pilot set's artwork came from `stimuli-2afc-review.pdf`); kept for provenance only.
 - `previews/` — offline renders of the train and lamp layout from the handoff, plus headless-Chromium screenshots of the control and train screens from the browser test.
 - `tests/` — `test.mjs` (Node) and `browser-test.mjs` (Playwright).
