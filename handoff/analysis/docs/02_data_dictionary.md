@@ -5,9 +5,9 @@ have identical columns. Replace the prefix for experiment 2.
 
 | Object | One row per | Notes |
 |---|---|---|
-| `lines_with_edges_sessions` | send (`session_id` + `attempt`) | append-only; a session sent twice has two rows |
-| `lines_with_edges_trials` | answered screen (`session_id` + `presentation_index`) | unique; a row that already exists is never replaced |
-| `lines_with_edges_latest_sessions` (view) | session | the row with the highest `attempt` per `session_id` |
+| `lines_with_edges_prolific_sessions` | send (`session_id` + `attempt`) | append-only; a session sent twice has two rows |
+| `lines_with_edges_prolific_trials` | answered screen (`session_id` + `presentation_index`) | unique; a row that already exists is never replaced |
+| `lines_with_edges_prolific_latest_sessions` (view) | session | the row with the highest `attempt` per `session_id` |
 
 The browser inserts through one database function, `record_rows(table, rows)`
 (see `supabase/schema.sql`); duplicates are silently ignored (`on conflict do

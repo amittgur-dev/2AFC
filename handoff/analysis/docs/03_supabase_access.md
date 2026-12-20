@@ -5,8 +5,8 @@ https://supabase.com/dashboard/project/yrgwlvqkqgqxcfcyxkta). Schema `public`.
 
 | Experiment | Tables | View |
 |---|---|---|
-| 1, Lines with edges | `lines_with_edges_sessions`, `lines_with_edges_trials` | `lines_with_edges_latest_sessions` |
-| 2, Similarity with rotation | `similarity_with_rotation_sessions`, `similarity_with_rotation_trials` | `similarity_with_rotation_latest_sessions` |
+| 1, Lines with edges | `lines_with_edges_prolific_sessions`, `lines_with_edges_prolific_trials` | `lines_with_edges_prolific_latest_sessions` |
+| 2, Similarity with rotation | `similarity_with_rotation_prolific_sessions`, `similarity_with_rotation_prolific_trials` | `similarity_with_rotation_prolific_latest_sessions` |
 
 Who can read them: anyone logged into the project's dashboard, and any
 program holding the project's **secret key** (`sb_secret_...`) or legacy
@@ -19,12 +19,12 @@ export made from the dashboard, or the secret key.
 ## Option A: export files from the dashboard (no key needed)
 
 1. Dashboard -> **Table Editor** -> open a table (for example
-   `lines_with_edges_trials`). Use the grid's export option (labelled
+   `lines_with_edges_prolific_trials`). Use the grid's export option (labelled
    "Export" / "Download as CSV" in the current dashboard) to download the whole
    table. Repeat for the four tables (the two views are optional: the loader
    derives them).
 2. Or Dashboard -> **SQL Editor** -> New query -> paste one statement from
-   `supabase/queries.sql` (or simply `select * from lines_with_edges_trials
+   `supabase/queries.sql` (or simply `select * from lines_with_edges_prolific_trials
    order by id;`) -> Run -> download the result as CSV. Statements 1 and 2 of
    `queries.sql` give analysis-ready clean sessions and clean trials
    directly. If the editor caps the number of rows it shows or downloads, use
@@ -67,11 +67,11 @@ audit of every send, and the reconstruction of trial rows from `record`.
 
 ```sh
 cd python
-python3 load_data.py --exp 1 --sessions ../export/lines_with_edges_sessions.csv \
-    --trials ../export/lines_with_edges_trials.csv \
+python3 load_data.py --exp 1 --sessions ../export/lines_with_edges_prolific_sessions.csv \
+    --trials ../export/lines_with_edges_prolific_trials.csv \
     --stimuli ../stimuli/exp1_lines_with_edges --out ../clean/exp1
-python3 load_data.py --exp 2 --sessions ../export/similarity_with_rotation_sessions.csv \
-    --trials ../export/similarity_with_rotation_trials.csv \
+python3 load_data.py --exp 2 --sessions ../export/similarity_with_rotation_prolific_sessions.csv \
+    --trials ../export/similarity_with_rotation_prolific_trials.csv \
     --stimuli ../stimuli/exp2_similarity_with_rotation --out ../clean/exp2
 ```
 

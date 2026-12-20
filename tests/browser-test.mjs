@@ -269,7 +269,7 @@ const sb = table => sbPosts.filter(p => p.table === table);
 assert.equal(posts.length, 0, 'nothing went to Netlify');
 assert.equal(sbPosts.length, 4, JSON.stringify(sbPosts.map(p => [p.table, p.rows.length])) + ' submissions: ' + JSON.stringify(saved.submissions));
 for (const p of sbPosts) { assert.equal(p.apikey, 'test-anon-key'); assert.equal(p.auth, undefined, 'a non-JWT key is sent as apikey only'); assert.ok(Array.isArray(p.rows) && p.rows.length > 0); }
-const [abandonedRow, completeRow] = sb('lines_with_edges_sessions').map(p => p.rows[0]);
+const [abandonedRow, completeRow] = sb('lines_with_edges_prolific_sessions').map(p => p.rows[0]);
 assert.equal(abandonedRow.submitted_status, 'abandoned'); assert.equal(abandonedRow.trials_completed, 3); assert.equal(abandonedRow.attempt, 1); assert.ok(abandonedRow.record.compact);
 assert.equal(completeRow.submitted_status, 'complete'); assert.equal(completeRow.completion_status, 'complete'); assert.equal(completeRow.trials_completed, 33); assert.equal(completeRow.attempt, 2);
 assert.equal(completeRow.experiment_id, 'exp1-lines-with-edges'); assert.equal(completeRow.experiment_name, 'Lines with edges'); assert.equal(completeRow.participant_id, 'TEST-001');
@@ -278,7 +278,7 @@ assert.equal(completeRow.age, 34); assert.equal(completeRow.gender, 'female');
 assert.equal(completeRow.ai_check_answer, 'Lines and simple figures'); assert.equal(completeRow.hidden_field_value, ''); assert.equal(completeRow.auto_webdriver, true, 'headless automation announces itself');
 assert.ok(Number.isInteger(completeRow.pointer_moves) && Number.isInteger(completeRow.untrusted_events) && completeRow.pointer_clicks >= 1, 'behaviour counters: ' + JSON.stringify([completeRow.pointer_moves, completeRow.pointer_clicks, completeRow.untrusted_events])); assert.deepEqual([abandonedRow.age, abandonedRow.gender], [34, 'female']);
 assert.ok(saved.consented_at && saved.demographics.at && saved.events.some(e => e.type === 'demographics'));
-const [partialTrials, fullTrials] = sb('lines_with_edges_trials').map(p => p.rows);
+const [partialTrials, fullTrials] = sb('lines_with_edges_prolific_trials').map(p => p.rows);
 assert.equal(partialTrials.length, 3); assert.ok(!('viewport' in partialTrials[0]) && partialTrials[0].reaction_time_ms > 0 && partialTrials[0].trial_id);
 assert.equal(fullTrials.length, 33);
 assert.deepEqual(fullTrials.map(r => r.presentation_index), [...Array(33).keys()]);
@@ -368,7 +368,7 @@ assert.ok(await page3.isHidden('#completion-code') && await page3.isHidden('#dow
 const pilotSaved = await page3.evaluate(k => JSON.parse(localStorage.getItem(k)), 'line-similarity:session:v1');
 assert.equal(pilotSaved.experiment_id, 'exp1-lines-with-edges'); assert.equal(pilotSaved.trials.length, 33);
 assert.equal(pilotSaved.participant_id ?? null, null);
-assert.deepEqual(sbPosts.slice(before).map(p => [p.table, p.rows.length]), [['lines_with_edges_sessions', 1], ['lines_with_edges_trials', 33]], 'the deployed config records the run');
+assert.deepEqual(sbPosts.slice(before).map(p => [p.table, p.rows.length]), [['lines_with_edges_prolific_sessions', 1], ['lines_with_edges_prolific_trials', 33]], 'the deployed config records the run');
 assert.equal(sbPosts[before].rows[0].participant_id, null); assert.deepEqual([sbPosts[before].rows[0].age, sbPosts[before].rows[0].gender], [null, null], 'deployed: no age or gender page');
 await page3.goto(exp1);
 assert.equal(sbPosts.length, before + 2, 'a confirmed save is not re-sent on the next visit');
@@ -414,7 +414,7 @@ const rotSaved = await page4.evaluate(() => JSON.parse(localStorage.getItem('lin
 assert.equal(rotSaved.experiment_id, 'exp2-similarity-with-rotation'); assert.equal(rotSaved.experiment_name, 'Similarity with rotation'); assert.equal(rotSaved.trials.length, 24);
 assert.equal(rotSaved.submissions.at(-1).status, 'supabase'); assert.equal(rotSaved.submissions.at(-1).ok, true);
 const rotPosts = sbPosts.slice(sbBefore);
-assert.deepEqual(rotPosts.map(p => p.table), ['similarity_with_rotation_sessions', 'similarity_with_rotation_trials'], 'study 2 writes to its own tables');
+assert.deepEqual(rotPosts.map(p => p.table), ['similarity_with_rotation_prolific_sessions', 'similarity_with_rotation_prolific_trials'], 'study 2 writes to its own tables');
 assert.equal(rotPosts[0].rows[0].ai_check_answer, 'Figures made of small squares');
 assert.equal(rotPosts[0].rows[0].submitted_status, 'complete'); assert.equal(rotPosts[0].rows[0].trials_completed, 24); assert.equal(rotPosts[0].rows[0].experiment_name, 'Similarity with rotation'); assert.equal(rotPosts[0].rows[0].participant_id, '12345678');
 assert.equal(rotPosts[1].rows.length, 24);

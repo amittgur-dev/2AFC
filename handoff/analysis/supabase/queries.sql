@@ -1,7 +1,9 @@
 -- Analysis queries for the two 2AFC experiments. Each statement stands on its
 -- own: paste one into the Supabase SQL Editor (Dashboard -> SQL Editor -> New
--- query), run it, and download the result as CSV. Replace the prefix
--- lines_with_edges with similarity_with_rotation for the second experiment;
+-- query), run it, and download the result as CSV. The queries name the
+-- Prolific tables (lines_with_edges_prolific_*); replace the prefix with
+-- similarity_with_rotation_prolific for the second experiment, or drop
+-- '_prolific' for the pilot tables;
 -- the two experiments have identical columns. Validated against the schema in
 -- schema.sql on PostgreSQL 16.
 --
@@ -31,7 +33,7 @@ select distinct on (participant_id)
   coalesce((record->>'compact')::boolean, false) as compact_record,
   coalesce((record->>'minimal')::boolean, false) as minimal_record,
   protocol_version, stimulus_set_version, created_at
-from lines_with_edges_latest_sessions
+from lines_with_edges_prolific_latest_sessions
 where submitted_status = 'complete' and completion_status = 'complete'
   and trials_completed = trials_total
 order by participant_id, started_at;
@@ -41,7 +43,7 @@ order by participant_id, started_at;
 --    Keep the flag in the output and decide the exclusion rule in the analysis.
 with clean_sessions as (
   select distinct on (participant_id) session_id, participant_id, started_at, age, gender
-  from lines_with_edges_latest_sessions
+  from lines_with_edges_prolific_latest_sessions
   where submitted_status = 'complete' and completion_status = 'complete' and trials_completed = trials_total
   order by participant_id, started_at
 )
@@ -57,7 +59,7 @@ select
   t.attempts, t.interruptions,
   (coalesce(t.attempts, 1) > 1 or coalesce(jsonb_array_length(t.interruptions), 0) > 0) as interrupted,
   t.pixels_per_mm
-from lines_with_edges_trials t
+from lines_with_edges_prolific_trials t
 join clean_sessions s using (session_id)
 order by t.participant_id, t.session_id, t.presentation_index;
 
@@ -65,7 +67,7 @@ order by t.participant_id, t.session_id, t.presentation_index;
 --    screens): how often each condition was chosen as more similar.
 with clean_sessions as (
   select distinct on (participant_id) session_id
-  from lines_with_edges_latest_sessions
+  from lines_with_edges_prolific_latest_sessions
   where submitted_status = 'complete' and completion_status = 'complete' and trials_completed = trials_total
   order by participant_id, started_at
 )
@@ -76,7 +78,7 @@ select trial_id, family_name, group_name,
   round(avg((chosen_condition = greatest(left_condition, right_condition))::int)::numeric, 3) as p_chose_second,
   greatest(left_condition, right_condition) as second_condition,
   round(percentile_cont(0.5) within group (order by reaction_time_ms)::numeric, 1) as median_rt_ms
-from lines_with_edges_trials
+from lines_with_edges_prolific_trials
 where session_id in (select session_id from clean_sessions)
   and coalesce(attempts, 1) = 1 and coalesce(jsonb_array_length(interruptions), 0) = 0
 group by trial_id, family_name, group_name, least(left_condition, right_condition), greatest(left_condition, right_condition)
@@ -92,7 +94,7 @@ select participant_id, session_id,
   round(percentile_cont(0.5) within group (order by reaction_time_ms)::numeric, 1) as median_rt_ms,
   min(reaction_time_ms) as min_rt_ms, max(reaction_time_ms) as max_rt_ms,
   sum((coalesce(attempts, 1) > 1)::int) as n_interrupted
-from lines_with_edges_trials
+from lines_with_edges_prolific_trials
 group by participant_id, session_id
 order by participant_id, session_id;
 
@@ -103,14 +105,14 @@ select session_id, attempt, participant_id, submitted_status, completion_status,
   coalesce((record->>'compact')::boolean, false) as compact_record,
   coalesce((record->>'minimal')::boolean, false) as minimal_record,
   jsonb_array_length(coalesce(record->'submissions', '[]'::jsonb)) as earlier_submissions
-from lines_with_edges_sessions
+from lines_with_edges_prolific_sessions
 order by participant_id, started_at, attempt;
 
 -- 6. Trial rows that were first delivered by the leaving-page send: they lack
 --    viewport and the *_mm columns (a later full send cannot replace them).
 --    The full trial objects are in record->'trials' of the session row.
 select session_id, participant_id, count(*) as n_rows_without_viewport
-from lines_with_edges_trials
+from lines_with_edges_prolific_trials
 where viewport is null
 group by session_id, participant_id
 order by participant_id;
@@ -126,6 +128,6 @@ select s.session_id, s.participant_id,
   (t->>'reaction_time_ms')::double precision as reaction_time_ms, t->>'response_method' as response_method,
   (t->>'attempts')::int as attempts, t->'interruptions' as interruptions,
   t->'viewport' as viewport
-from lines_with_edges_latest_sessions s, jsonb_array_elements(s.record->'trials') as t
+from lines_with_edges_prolific_latest_sessions s, jsonb_array_elements(s.record->'trials') as t
 where s.submitted_status = 'complete'
 order by s.participant_id, s.session_id, presentation_index;

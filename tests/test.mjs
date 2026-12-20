@@ -255,7 +255,11 @@ for (const [label, c] of [['study 1', config], ['study 2', rotConfig]]) {
   assert.ok(!/service_role|sb_secret_/.test(c.storage.supabase.anonKey), label + ' never ships a secret key');
 }
 assert.deepEqual([config.storage.supabase.sessionsTable, config.storage.supabase.trialsTable, rotConfig.storage.supabase.sessionsTable, rotConfig.storage.supabase.trialsTable],
-  ['lines_with_edges_sessions', 'lines_with_edges_trials', 'similarity_with_rotation_sessions', 'similarity_with_rotation_trials']);
+  ['lines_with_edges_prolific_sessions', 'lines_with_edges_prolific_trials', 'similarity_with_rotation_prolific_sessions', 'similarity_with_rotation_prolific_trials'], 'the Prolific runs record to their own tables');
+{ const sql3 = fs.readFileSync(path.join(APP, '../supabase/migrations/0003_prolific_tables.sql'), 'utf8');
+  for (const tbl of ['lines_with_edges_prolific_sessions', 'lines_with_edges_prolific_trials', 'similarity_with_rotation_prolific_sessions', 'similarity_with_rotation_prolific_trials']) assert.ok(sql3.includes(`'${tbl}'`), 'record_rows accepts ' + tbl);
+  for (const col of ['ai_check_answer text', 'ai_check text', 'hidden_field_filled boolean', 'auto_webdriver boolean', 'untrusted_events integer', 'pointer_moves integer', 'pointer_clicks integer']) assert.ok(sql3.includes(col), 'Prolific tables have ' + col);
+  assert.ok(sql3.includes("array['lines_with_edges_prolific', 'similarity_with_rotation_prolific']") && sql3.includes('create trigger classify_checks before insert') && sql3.includes('revoke all on %I from anon, authenticated')); }
 const sRow = sessionRow({...bigSession, submissions: [], completion_status: 'complete', experiment_id: 'e', experiment_name: 'E', design: {seed: 1}}, 'complete');
 const generated = new Set(['id', 'created_at', 'ai_check', 'hidden_field_filled']); // ai_check and hidden_field_filled are set by the database trigger (migration 0002)
 assert.deepEqual(Object.keys(sRow).filter(k => !sessionCols.includes(k)), [], 'session row keys exist as columns');

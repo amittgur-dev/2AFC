@@ -10,12 +10,14 @@ be read, changed or deleted with it.
 
 1. In the Supabase dashboard open **SQL Editor → New query**, paste the whole
    of `migrations/0001_experiment_tables.sql` and run it, then do the same
-   with `migrations/0002_bot_checks.sql` (the final-question and automation
-   flags; the server classifies the answer). It creates, for each
+   with `migrations/0003_prolific_tables.sql`, which creates the tables of the
+   Prolific runs (`*_prolific_*`, with the final-question and automation
+   flags classified on the server) and lets the browser write to them.
+   `0002_bot_checks.sql` adds the same flags to the pilot tables (optional). It creates, for each
    experiment, a `*_sessions` and a `*_trials` table and a `*_latest_sessions`
    view:
-   - `lines_with_edges_sessions`, `lines_with_edges_trials`, `lines_with_edges_latest_sessions`
-   - `similarity_with_rotation_sessions`, `similarity_with_rotation_trials`, `similarity_with_rotation_latest_sessions`
+   - `lines_with_edges_prolific_sessions`, `lines_with_edges_prolific_trials`, `lines_with_edges_prolific_latest_sessions`
+   - `similarity_with_rotation_prolific_sessions`, `similarity_with_rotation_prolific_trials`, `similarity_with_rotation_prolific_latest_sessions`
 
    It is safe to run again, and must be run again after an update that adds
    columns (such as `age` and `gender`); rows sent before that lack those
@@ -50,12 +52,12 @@ rows are append-only. See `../docs/EXPERIMENT_DATA.md` for every field.
 
 ```sql
 -- choices per question, experiment 1
-select trial_id, chosen_condition, count(*) from lines_with_edges_trials group by 1, 2 order by 1, 2;
+select trial_id, chosen_condition, count(*) from lines_with_edges_prolific_trials group by 1, 2 order by 1, 2;
 
 -- median reaction time per relation, experiment 2
 select chosen_condition, percentile_cont(0.5) within group (order by reaction_time_ms) as median_rt_ms
-from similarity_with_rotation_trials group by 1;
+from similarity_with_rotation_prolific_trials group by 1;
 
 -- completed sessions only
-select * from lines_with_edges_latest_sessions where submitted_status = 'complete';
+select * from lines_with_edges_prolific_latest_sessions where submitted_status = 'complete';
 ```
