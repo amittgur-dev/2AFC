@@ -10,6 +10,7 @@ const KEY = config.storage.localKey;
 const SECTIONS = ['information', 'consent-page', 'demographics', 'calibration', 'instructions', 'experiment', 'complete'];
 // Object centres on the stage, in mm: the shared layout unless the study's config.layout.positions overrides them.
 const positions = () => ({...STAGE.positions, ...(config.layout?.positions ?? {})});
+const stageSize = () => ({width: config.layout?.stage?.width ?? STAGE.width, height: config.layout?.stage?.height ?? STAGE.height});
 const now = () => new Date().toISOString();
 const perf = () => (globalThis.performance?.now ? performance.now() : Date.now());
 const DECODE_TIMEOUT_MS = 8000;  // a decode that never settles after the image has loaded is treated as a failure
@@ -64,7 +65,7 @@ function newSession() {
     protocol_version: config.protocolVersion, stimulus_set_version: config.stimulusSetVersion, layout_version: config.layoutVersion,
     consent_version: config.study.consentVersion,
     design: {...config.design, seed, interleaved: built.interleaved}, sequence: built.sequence,
-    stage_mm: {...STAGE, positions: positions()}, label_mm: LABEL, card_mm: CARD,
+    stage_mm: {...STAGE, ...stageSize(), positions: positions()}, label_mm: LABEL, card_mm: CARD,
     started_at: now(), consented_at: null, ended_at: null, completion_status: 'in_progress',
     storage_available: storageAvailable(),
     calibration: null, calibration_history: [], environment_at_start: environment(),
@@ -137,12 +138,12 @@ function confirmCard() {
   else { show('instructions'); preload(); }
 }
 function describeFit() {
-  const need = requiredPixels(scale);
+  const need = requiredPixels(scale, stageSize());
   return 'Available space: ' + Math.floor(innerWidth) + ' × ' + Math.floor(innerHeight) + ' pixels. At your calibration the study needs ' + need.width + ' × ' + need.height + '.';
 }
 function checkFit() {
   const blockedBefore = !$('fit-overlay').hidden;
-  const blocked = mode === 'experiment' && !fits(scale, innerWidth, innerHeight);
+  const blocked = mode === 'experiment' && !fits(scale, innerWidth, innerHeight, stageSize());
   $('fit-overlay').hidden = !blocked;
   $('experiment').inert = blocked;
   if (blocked) {
@@ -151,7 +152,7 @@ function checkFit() {
   } else if (blockedBefore && mode === 'experiment' && current) {
     represent();
   }
-  if (mode === 'instructions') $('instructions-notice').textContent = scale && !fits(scale, innerWidth, innerHeight) ? describeFit() + ' Use full screen or a larger window before starting; the objects are never shrunk to fit.' : '';
+  if (mode === 'instructions') $('instructions-notice').textContent = scale && !fits(scale, innerWidth, innerHeight, stageSize()) ? describeFit() + ' Use full screen or a larger window before starting; the objects are never shrunk to fit.' : '';
   document.querySelectorAll('.fullscreen').forEach(b => { b.disabled = !!document.fullscreenElement; b.textContent = document.fullscreenElement ? 'Already full screen' : 'Full screen'; });
 }
 async function fullscreen() {
@@ -265,7 +266,7 @@ async function present() {
   const stage = $('stage');
   stage.replaceChildren();
   stage.classList.add('blank');
-  stage.style.width = STAGE.width * scale + 'px'; stage.style.height = STAGE.height * scale + 'px';
+  stage.style.width = stageSize().width * scale + 'px'; stage.style.height = stageSize().height * scale + 'px';
   const nodes = [object(p.reference_asset_id, 'A'), object(p.left_asset_id, 'B'), object(p.right_asset_id, 'C')];
   stage.append(...nodes);
   $('progress').textContent = `${index + 1} / ${session.sequence.length}`;

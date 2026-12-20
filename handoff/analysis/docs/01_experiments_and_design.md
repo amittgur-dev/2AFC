@@ -14,9 +14,9 @@ Everything is drawn at a known physical size. Before the task the participant
 drags a slider until an outline matches a bank card (85.60 mm wide); the app
 derives CSS pixels per millimetre (`pixels_per_mm = card_width_px / 85.60`)
 and renders a 220 x 120 mm stage with A centred at (110, 30) mm, B at
-(55, 77) mm and C at (165, 77) mm (experiment 1 places B and C at y = 82 mm so
-that its 64 mm tall lines clear the reference; `stage_mm.positions` in the
-record gives the positions in force); labels sit 8 mm above each object. Objects
+(55, 77) mm and C at (165, 77) mm (experiment 1 uses a 240 mm wide stage with A at (120, 30), B at (55, 82)
+and C at (185, 82) so that its wide and tall figures are well apart;
+`stage_mm` in the record gives the size and positions in force); labels sit 8 mm above each object. Objects
 are never scaled to fit: if the window is too small the screen is blocked
 until it fits. A zoom or screen change forces recalibration.
 

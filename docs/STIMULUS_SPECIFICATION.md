@@ -50,11 +50,14 @@ stroked with butt ends; its centreline arc length is 40 mm (A, T) or 80 mm
 
 ## Layout
 
-The stage is 220 x 120 mm. For this study the object centres are A (110, 30),
-B (55, 82) and C (165, 82) (`config.layout.positions`), 5 mm lower for B and C
-than the shared layout so that the 64 mm tall plain lines clear the
-reference. Labels sit 8 mm above each object. The widest pair (arrow P, 90 mm,
-beside any other arrow) leaves 20 mm between B and C. Calibration: CSS
+This study's stage is 240 x 120 mm (`config.layout.stage`; the shared
+layout is 220 wide) with the object centres at A (120, 30), B (55, 82) and
+C (185, 82) (`config.layout.positions`): B and C further apart than in the
+shared layout, as in the figures, and 5 mm lower so that the 64 mm tall plain
+lines clear the reference. Labels sit 8 mm above each object. The widest
+pair (arrow P, 90 mm, beside any other arrow) leaves 40 mm between B and C;
+most pairs leave 60 mm or more. At 5.11 CSS px/mm the stage needs 1259 x 704
+CSS px, which a 13-inch laptop provides. Calibration: CSS
 pixels per mm = matched card width in CSS pixels / 85.60.
 
 ## Earlier sets

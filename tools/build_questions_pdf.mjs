@@ -14,6 +14,7 @@ const {assets, trials} = await import(path.join(SITE, 'stimuli.js'));
 const {STAGE, LABEL} = await import(path.join(ROOT, 'site/shared/geometry.js'));
 const {config} = await import(path.join(SITE, 'config.js'));
 const POS = {...STAGE.positions, ...(config.layout?.positions ?? {})};
+const SIZE = {width: config.layout?.stage?.width ?? STAGE.width, height: config.layout?.stage?.height ?? STAGE.height};
 let notation, dims;
 if (exp === '1') {
   const rows = fs.readFileSync(path.join(ROOT, 'data/stimuli-notation.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(','));
@@ -45,7 +46,7 @@ section{width:297mm;height:210mm;page-break-after:always;position:relative;paddi
 header{position:absolute;top:6mm;left:12mm;right:12mm}
 header .q{font-size:3mm;color:#444}header .t{font-size:5.5mm;margin-top:1.5mm}header .n{font-size:4.5mm;margin-top:1.5mm}
 h1{font-size:6mm;font-weight:500;text-align:center;margin:22mm 0 6mm}
-.stage{position:relative;width:${STAGE.width}mm;height:${STAGE.height}mm;margin:0 auto}
+.stage{position:relative;width:${SIZE.width}mm;height:${SIZE.height}mm;margin:0 auto}
 .o{position:absolute}.o span{position:absolute;left:50%;transform:translateX(-50%);line-height:1}.o img{display:block;width:100%;height:100%}
 .c{position:absolute;transform:translateX(-50%);font-size:4mm;white-space:nowrap}
 footer{position:absolute;bottom:6mm;left:12mm;right:12mm;font-size:3.6mm;line-height:1.5}

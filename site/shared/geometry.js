@@ -15,11 +15,12 @@ export function pixelsPerMm(cardWidthPx) {
 export function dimensions(asset, scale) {
   return {width: asset.widthMm * scale, height: asset.heightMm * scale};
 }
-export function fits(scale, width, height) {
-  return STAGE.width * scale <= width - CHROME.width && STAGE.height * scale <= height - CHROME.height;
+// A study may use a different stage size (config.layout.stage); pass it as `stage`.
+export function fits(scale, width, height, stage = STAGE) {
+  return stage.width * scale <= width - CHROME.width && stage.height * scale <= height - CHROME.height;
 }
-export function requiredPixels(scale) {
-  return {width: Math.ceil(STAGE.width * scale + CHROME.width), height: Math.ceil(STAGE.height * scale + CHROME.height)};
+export function requiredPixels(scale, stage = STAGE) {
+  return {width: Math.ceil(stage.width * scale + CHROME.width), height: Math.ceil(stage.height * scale + CHROME.height)};
 }
 // Reported screen properties that invalidate a calibration when they change.
 // A screen switch with identical reported properties cannot be detected this way.

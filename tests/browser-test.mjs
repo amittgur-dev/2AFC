@@ -31,7 +31,7 @@ const configFor2 = () => { const c = configSource2.replace(/supabase: \{url: '[^
 // (Netlify Forms mode, for the failure path), 'deployed' (exactly the
 // deployed config, only pointed at the fake Supabase).
 let configVariant = 'supabase';
-const fakeSupabase = c => c.replace(/supabase: \{url: '[^']*', anonKey: '[^']*'/, `supabase: {url: '${base}supabase/', anonKey: 'test-anon-key'`);
+const fakeSupabase = c => c.replace(/supabase: \{url: '[^']*', anonKey: '[^']*'/, `supabase: {url: '${base}supabase/', anonKey: 'test-anon-key'`).replace(/redirectUrl: '[^']*'/, "redirectUrl: ''"); // no Prolific redirect in the test runs
 const configFor = variant => {
   let c = configSource;
   if (variant === 'deployed') c = fakeSupabase(c);
@@ -146,7 +146,7 @@ assert.equal(objects.length, 3);
 for (const o of objects) { assert.ok(Math.abs(o.w - o.wmm * ppmm) < .05 && Math.abs(o.h - o.hmm * ppmm) < .05, 'calibrated size for ' + o.label); }
 assert.deepEqual(objects.map(o => o.label), ['A', 'B', 'C']);
 const stage = await page.$eval('#stage', e => e.getBoundingClientRect());
-assert.ok(Math.abs(stage.width - 220 * ppmm) < .05 && Math.abs(stage.height - 120 * ppmm) < .05);
+assert.ok(Math.abs(stage.width - 240 * ppmm) < .05 && Math.abs(stage.height - 120 * ppmm) < .05);
 if (shots) await page.screenshot({path: path.join(shots, 'trial-1.png')});
 // Hiding the tab interrupts the trial; showing it again re-presents it and responses work.
 await page.evaluate(() => { Object.defineProperty(document, 'hidden', {get: () => true, configurable: true}); Object.defineProperty(document, 'visibilityState', {get: () => 'hidden', configurable: true}); document.dispatchEvent(new Event('visibilitychange')); });
@@ -203,7 +203,7 @@ assert.equal(saved.calibration_history.length, 2);
 // Too little space: responses are blocked and the trial restarts when space returns.
 await page.setViewportSize({width: 900, height: 820});
 await page.waitForSelector('#fit-overlay:not([hidden])');
-assert.ok((await page.textContent('#fit-message')).includes('1157 × 704'));
+assert.ok((await page.textContent('#fit-message')).includes('1259 × 704'));
 await page.keyboard.press('ArrowLeft');
 assert.equal((await state()).completed, 3, 'blocked screen accepts no response');
 await page.setViewportSize({width: 1300, height: 820});

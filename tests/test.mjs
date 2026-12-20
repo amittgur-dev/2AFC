@@ -47,6 +47,7 @@ for (const ppmm of [2, 3.78, 4, 5, 6]) {
 }
 // Every unordered pair, in both left/right orders, fits the stage without overlap.
 const POS1 = {...STAGE.positions, ...(config.layout?.positions ?? {})};
+const STAGE1 = {width: config.layout?.stage?.width ?? STAGE.width, height: config.layout?.stage?.height ?? STAGE.height};
 const boxFor = (assetId, label) => {
   const a = assets[assetId]; const [x, y] = POS1[label];
   return {x0: x - a.widthMm / 2, x1: x + a.widthMm / 2, y0: y - a.heightMm / 2, y1: y + a.heightMm / 2};
@@ -55,14 +56,16 @@ const disjoint = (a, b) => a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 
 for (const t of trials) for (const reversed of [false, true]) {
   const left = reversed ? t.right : t.left, right = reversed ? t.left : t.right;
   const boxes = [boxFor(`${t.family}-A`, 'A'), boxFor(`${t.family}-${left}`, 'B'), boxFor(`${t.family}-${right}`, 'C')];
-  for (const b of boxes) assert.ok(b.x0 > 0 && b.x1 < STAGE.width && b.y0 - LABEL.offsetAboveMm > 0 && b.y1 < STAGE.height, `${t.id} inside stage`);
-  assert.ok(boxes[2].x0 - boxes[1].x1 >= 13.4 - 1e-6, `${t.id} minimum gap`);
+  for (const b of boxes) assert.ok(b.x0 > 0 && b.x1 < STAGE1.width && b.y0 - LABEL.offsetAboveMm > 0 && b.y1 < STAGE1.height, `${t.id} inside stage`);
+  assert.ok(boxes[2].x0 - boxes[1].x1 >= 40 - 1e-6, `${t.id} at least 40 mm between B and C`);
   const labels = boxes.map(b => ({x0: (b.x0 + b.x1) / 2 - 4, x1: (b.x0 + b.x1) / 2 + 4, y0: b.y0 - LABEL.offsetAboveMm, y1: b.y0 - LABEL.offsetAboveMm + LABEL.fontSizeMm}));
   const all = [...boxes, ...labels];
   for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) assert.ok(disjoint(all[i], all[j]), `${t.id} no overlap`);
 }
 assert.ok(fits(5.11, 1164, 712) && fits(5.11, 1440, 900) && fits(3.78, 1200, 800) && !fits(3.78, 800, 600));
 assert.deepEqual(requiredPixels(5), {width: 1132, height: 690});
+assert.deepEqual(requiredPixels(5, STAGE1), {width: 1232, height: 690});
+assert.ok(fits(5.11, 1366, 768, STAGE1) && fits(5.11, 1280, 720, STAGE1) && fits(4.35, 1280, 720, STAGE1) && !fits(5.11, 1200, 720, STAGE1), 'study 1 fits a 13-inch laptop at common scalings');
 const baseline = {dpr: 1, screenWidth: 1920, screenHeight: 1080, visualScale: 1};
 assert.ok(!changedScreen(baseline, {...baseline}));
 for (const key of Object.keys(baseline)) assert.ok(changedScreen(baseline, {...baseline, [key]: baseline[key] * 1.25}));
@@ -222,6 +225,7 @@ for (const [label, cfg, t] of [['lines with edges', config, trials], ['similarit
   assert.ok(orders.size === 50 && sides.size === 50, label + ': different participants get different orders and sides');
 }
 assert.deepEqual([config.experiment.id, config.experiment.name, rotConfig.experiment.id, rotConfig.experiment.name], ['exp1-lines-with-edges', 'Lines with edges', 'exp2-similarity-with-rotation', 'Similarity with rotation']);
+assert.ok(/^https:\/\/app\.prolific\.com\/submissions\/complete\?cc=[A-Z0-9]+$/.test(config.completion.redirectUrl) && config.completion.redirectDelayMs === 5000, 'Lines returns to Prolific after 5 s');
 assert.ok(!config.participant.requireCode && !rotConfig.participant.requireCode, 'both studies are recruited through Prolific: no code is asked for');
 for (const good of ['12345678', '00000000']) assert.ok(new RegExp(config.participant.codePattern).test(good), good);
 for (const bad of ['', '1234567', '123456789', 'K7P3QM', '1234 5678', '=1234567']) assert.ok(!new RegExp(config.participant.codePattern).test(bad), 'rejects ' + JSON.stringify(bad));

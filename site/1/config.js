@@ -46,10 +46,12 @@ export const config = {
     consentVersion: '2026-12-20-v5',
   },
 
-  // Object centres on the 220 x 120 mm stage. B and C sit 5 mm lower than the
-  // shared layout (77 mm) so that the thickest plain lines (up to 64 mm tall)
-  // clear the reference.
-  layout: {positions: {A: [110, 30], B: [55, 82], C: [165, 82]}},
+  // This study's stage is 240 x 120 mm (the shared layout is 220 wide) so
+  // that B and C are further apart, as in the figures, while a 13-inch laptop
+  // still fits it (1259 CSS px at 5.11 px/mm). B and C sit 5 mm lower than
+  // the shared layout so that the 64 mm tall plain lines clear the reference.
+  // The widest pair (two 90 mm arrows) leaves 40 mm between B and C.
+  layout: {stage: {width: 240, height: 120}, positions: {A: [120, 30], B: [55, 82], C: [185, 82]}},
 
   design: {
     // DECISION: where a control family (family 0) would be presented; this
@@ -144,7 +146,7 @@ export const config = {
     // Prolific completion URL, e.g. 'https://app.prolific.com/submissions/complete?cc=XXXXXXXX'
     // (the completion code from the Prolific study page). The final page
     // redirects there after redirectDelayMs once the responses are saved.
-    redirectUrl: '',
+    redirectUrl: 'https://app.prolific.com/submissions/complete?cc=C130AK86',
     redirectDelayMs: 5000,
   },
 };
