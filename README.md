@@ -1,6 +1,6 @@
 # Line-similarity 2AFC experiment
 
-A calibrated, browser-based two-alternative forced-choice study, deployed as its own static Netlify site. On each
+A calibrated, browser-based two-alternative forced-choice study, published as static pages on GitHub Pages. On each
 screen a reference object **A** appears above two comparison objects **B**
 (left) and **C** (right); the participant chooses the one that looks more
 similar to A. Objects are rendered at fixed physical sizes after the
@@ -8,7 +8,7 @@ participant matches a bank card to an on-screen outline.
 
 | Where | What |
 |---|---|
-| `site/` | The source of both studies. `site/shared/` is the runner (app, design, storage, geometry, styles); `site/1/` is Lines with edges and `site/2/` is Similarity with rotation. Each study is deployed as its own Netlify project with its own address; `tools/build_site.mjs` assembles one study plus the runner into `dist/`. No dependencies. |
+| `site/` | The source of both studies. `site/shared/` is the runner (app, design, storage, geometry, styles); `site/1/` is Lines with edges and `site/2/` is Similarity with rotation. `tools/build_pages.mjs` assembles both studies, the preview and the runner for GitHub Pages; `tools/build_site.mjs` assembles one study for a single-site host. No dependencies. |
 | `site/1/config.js`, `site/2/config.js` | Every study setting a researcher changes: protocol version, design (order, counterbalancing, repetitions), participant-ID parameters, storage destination, completion code/redirect, study text fields. |
 | `docs/`, `data/`, `tools/`, `tests/` | Researcher materials: data dictionary, stimulus specification, data files and the stimulus spreadsheet, data-check/export tools, Node and real-browser tests. |
 
@@ -20,43 +20,34 @@ control; see the note at the top of `docs/STIMULUS_SPECIFICATION.md`. The
 historical `legacy-workspace/` of that package (5 MB of PDF build scripts and
 QA renders) is not in this repository; keep the original zip if you need it.
 
-## Deploy on Netlify: one project per study
+## Deployment: GitHub Pages
 
-The two studies are separate links built from the same repository. Each
-Netlify project runs `node tools/build_site.mjs` (from `netlify.toml`), which
-copies one study folder plus `site/shared/` into `dist/` and publishes that,
-so each study sits at the root of its own address, with nothing nested under
-the other. The projects are named `2AFC-STUDY-1` and `2AFC-STUDY-2`:
+Every push to `main` publishes the repository to GitHub Pages through
+`.github/workflows/pages.yml` (repository setting Pages → Source: GitHub
+Actions). `tools/build_pages.mjs` assembles the whole site into
+`dist-pages/`: each study is the same single-site build that
+`tools/build_site.mjs` makes, plus the colleagues' preview and a blank root
+page.
 
-| Study | Netlify project | Address |
-|---|---|---|
-| Lines with edges | `2AFC-STUDY-1` | <https://2afc-study-1.netlify.app/> |
-| Similarity with rotation | `2AFC-STUDY-2` | <https://2afc-study-2.netlify.app/> |
+| Study | Address |
+|---|---|
+| Lines with edges | <https://amittgur-dev.github.io/2afc/1/> |
+| Similarity with rotation | <https://amittgur-dev.github.io/2afc/2/> |
+| Previews for colleagues | <https://amittgur-dev.github.io/2afc/preview/> |
 
-A personal link adds the participant code: `https://2afc-study-2.netlify.app/?pid=CODE`. Which study a project builds comes from
-the environment variable `STUDY` (`1` by default, `2` for the rotation study).
-Every push to the default branch redeploys both projects.
-
-- **Study 1 (Lines with edges):** the existing project needs no change
-  beyond a neutral name, since `STUDY` defaults to 1.
-- **Study 2 (Similarity with rotation):** Netlify → **Add new project →
-  Import an existing project → GitHub → this repository**. On the configure
-  page open **Add environment variables** and add `STUDY` = `2`; the build
-  command and publish directory come from `netlify.toml`. Deploy.
-- Give both projects neutral names, since the name is the domain participants
-  see: Project configuration → General → Project details → Change project
-  name. (Older Netlify docs say "site" where the dashboard now says
-  "project".)
-
-For a quick check without Git, build locally (`npm run build` or
-`npm run build:study2`) and drag the resulting `dist` folder onto
-<https://app.netlify.com/drop>.
+A Prolific link adds the participant id:
+`https://amittgur-dev.github.io/2afc/1/?PROLIFIC_PID={{%PROLIFIC_PID%}}`; a
+personal link uses `?pid=CODE`. Pages caches files for about ten minutes, so
+a pushed change appears with a short delay. Each study can still be
+deployed on its own static host with `node tools/build_site.mjs <study>`
+(`netlify.toml` is kept for that: one Netlify project per study, the second
+with the environment variable `STUDY=2`).
 
 ## Run and test
 
 ```sh
 npm run serve        # http://localhost:8000/1/ and /2/ from the source tree (any static server works; file:// does not)
-npm run build        # assemble study 1 into dist/ as Netlify deploys it (npm run build:study2 for study 2)
+npm run build:pages  # assemble everything GitHub Pages serves into dist-pages/ (npm run build for one study into dist/)
 npm test             # Node checks: geometry, bounds, sequence construction, export
 PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs npm run test:browser
                      # real Chromium flow test; set SCREENSHOTS=dir to save screenshots
@@ -81,7 +72,7 @@ shared code in `site/shared/`. Each experiment is a numbered folder with four
 small files and its artwork: `index.html`, `main.js`, `config.js` (names the
 experiment via `experiment.id`; every session and submission carries it),
 `stimuli.js` (asset sizes and the questions) and `assets/`. Folders are
-numbered rather than named, and each study is deployed as its own Netlify
+numbered rather than named, and each study is served at its own path on GitHub Pages (or as its own Netlify
 project (see below), so a link says nothing about the study. To scaffold a
 third:
 
@@ -199,8 +190,8 @@ python3 tools/make_participant_links.py names.txt --out participants-private.xls
 ```
 
 `names.txt` has one name (or email) per line. The output lists, per person, a
-six-character code and two links (`https://2afc-study-1.netlify.app/?pid=CODE`
-for Lines with edges, `https://2afc-study-2.netlify.app/?pid=CODE` for
+six-character code and two links (`https://amittgur-dev.github.io/2afc/1/?pid=CODE`
+for Lines with edges, `https://amittgur-dev.github.io/2afc/2/?pid=CODE` for
 Similarity with rotation; `--site1`/`--site2` for other addresses), both
 carrying the same code so the two data sets can be joined on
 `participant_id`. The file is
@@ -273,9 +264,9 @@ control has no edges (`B`, `Bext`, `Benl`). Dimensions come from
 
 ## Previews for colleagues (`site/preview/`)
 
-A module for trying variations of the experiment, served from the rotation
-study's site at `https://2afc-study-2.netlify.app/preview/` (the study 2
-build copies it; nothing links to it from the study). It lists the
+A module for trying variations of the experiment, served at
+`https://amittgur-dev.github.io/2afc/preview/` (nothing links to it from the
+studies). It lists the
 variations in `site/preview/variations.js`; each runs through the shared
 runner with no consent, no demographics and no recording (`storage.mode:
 'local'`), and returns to the list at the end. The card match is remembered

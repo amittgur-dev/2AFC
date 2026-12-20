@@ -339,3 +339,13 @@ console.log('Passed: experiment 1 (32 assets, 19 questions) and experiment 2 (8 
   assert.throws(() => buildDesign({...base, order: 'by-colour'}, 1, trials), /design.order/);
   assert.ok(Object.keys(assets).length === 32);
 }
+
+// The GitHub Pages build: both studies, the preview and the shared runner.
+{
+  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pages-'));
+  execFileSync('node', [path.join(APP, '../tools/build_pages.mjs'), outDir]);
+  for (const f of ['1/index.html', '1/shared/app.js', '1/assets/0-A.svg', '2/index.html', '2/assets/S001.svg', 'preview/index.html', 'preview/variations/squares-diamonds/stimuli.js', 'shared/app.js', 'shared/style.css', '.nojekyll', 'index.html']) assert.ok(fs.existsSync(path.join(outDir, f)), 'pages build has ' + f);
+  assert.ok(!fs.existsSync(path.join(outDir, '2/preview')), 'the preview is served at /preview/ only');
+  assert.ok(fs.readFileSync(path.join(outDir, 'preview/index.html'), 'utf8').includes('../shared/style.css'), 'preview resolves the runner at /shared/');
+  fs.rmSync(outDir, {recursive: true, force: true});
+}
