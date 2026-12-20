@@ -31,9 +31,9 @@ import sys
 import pandas as pd
 
 JSON_COLUMNS = {'url_parameters', 'design', 'calibration', 'environment_at_start', 'environment_at_end', 'record', 'interruptions', 'viewport'}
-BOOL_COLUMNS = {'storage_available'}
+BOOL_COLUMNS = {'storage_available', 'hidden_field_filled', 'auto_webdriver'}
 TIME_COLUMNS = {'created_at', 'started_at', 'consented_at', 'first_trial_at', 'ended_at', 'stimulus_onset_at', 'response_at'}
-INT_COLUMNS = {'attempt', 'trials_completed', 'trials_total', 'age', 'presentation_index', 'family_id', 'repetition_index', 'attempts'}
+INT_COLUMNS = {'attempt', 'trials_completed', 'trials_total', 'age', 'presentation_index', 'family_id', 'repetition_index', 'attempts', 'untrusted_events', 'pointer_moves', 'pointer_clicks'}
 FLOAT_COLUMNS = {'pixels_per_mm', 'card_width_px', 'reaction_time_ms', 'reference_width_mm', 'reference_height_mm',
                  'left_width_mm', 'left_height_mm', 'right_width_mm', 'right_height_mm'}
 

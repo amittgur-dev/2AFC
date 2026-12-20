@@ -95,9 +95,17 @@ differently. Report the overlap.
 - Device: `max_touch_points > 1` with a Macintosh user agent is an iPad;
   `response_method` distinguishes taps/clicks from keys.
 - Very fast responses (well under 200 ms) are unlikely to be judgments.
-- There are no attention checks or repeated screens, so consistency cannot be
-  measured within a participant; reaction time and side bias are the
-  available quality signals.
+- Automation and attention flags (sessions table, from December 2026):
+  `ai_check = 'trap'` is strong evidence of an automated agent, because a
+  person cannot see the note that names that option; `ai_check = 'other'`
+  is a wrong answer without the trap and points to inattention, not a bot;
+  `hidden_field_filled = true` is weak on its own (browser autofill can fill
+  it); the counters (`auto_webdriver`, `untrusted_events`, `pointer_moves`,
+  `pointer_clicks`) mean something only in combination, for example zero
+  pointer moves on a desktop together with another flag. Decide the exclusion
+  rule before looking at the choices and report how many sessions it removes.
+- There are no repeated screens, so consistency cannot be measured within a
+  participant; reaction time and side bias are the other quality signals.
 
 ## Reporting
 

@@ -74,6 +74,9 @@ for (let i = 0; i < n; i++) {
   await page.keyboard.press(i % 2 ? 'ArrowRight' : 'ArrowLeft');
   if (i === 0) { await page.waitForTimeout(120); await shot(page, '06b-between-trials'); }
 }
+await page.waitForFunction(() => lineSimilarityState().mode === 'check');
+await shot(page, '06c-final-question');
+{ const options = await page.$$eval('#check-options input', es => es.map(e => e.value)); await page.click(`#check-options input[value="${options.find(o => !['Short videos', 'Written stories', 'Maths problems'].includes(o))}"]`); await page.click('#check-continue'); }
 await page.waitForFunction(() => lineSimilarityState().mode === 'complete' && lineSimilarityState().submitted, null, {timeout: 60000});
 await shot(page, '07-finished');
 await page.close();

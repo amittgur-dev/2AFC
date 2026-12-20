@@ -83,6 +83,11 @@ async function hideAndShow(page) {
   await page.waitForFunction(() => lineSimilarityState().ready);
 }
 async function finish(page, label) {
+  await page.waitForFunction(() => lineSimilarityState().mode === 'check', null, {timeout: 30000});
+  await page.waitForTimeout(rand(400, 900));
+  const options = await page.$$eval('#check-options input', es => es.map(e => e.value));
+  await page.click(`#check-options input[value="${options.find(o => !['Short videos', 'Written stories', 'Maths problems'].includes(o))}"]`);
+  await page.click('#check-continue');
   await page.waitForFunction(() => lineSimilarityState().mode === 'complete' && lineSimilarityState().submitted, null, {timeout: 90000})
     .catch(async e => { throw new Error(label + ': completion wait failed: ' + JSON.stringify(await state(page)) + ' ' + e.message); });
 }

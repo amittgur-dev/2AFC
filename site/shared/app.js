@@ -1,15 +1,30 @@
 // Shared experiment runner. An experiment folder calls run() with its own
 // config, assets and trials (see site/1/main.js).
 import {CARD, STAGE, LABEL, pixelsPerMm, dimensions, fits, requiredPixels, changedScreen, zoomSuspected} from './geometry.js';
-import {buildDesign, allAssetIds} from './design.js';
+import {buildDesign, allAssetIds, shuffle} from './design.js';
 import {loadSession, saveSession, clearSession, storageAvailable, randomId, trialsToCsv, submitSession, beaconSession, download} from './storage.js';
 
 export function run({config, assets, trials}) {
 const $ = id => document.getElementById(id);
 const KEY = config.storage.localKey;
-const SECTIONS = ['information', 'consent-page', 'demographics', 'calibration', 'instructions', 'experiment', 'complete'];
+const SECTIONS = ['information', 'consent-page', 'demographics', 'calibration', 'instructions', 'experiment', 'check', 'complete'];
 // Object centres on the stage, in mm: the shared layout unless the study's config.layout.positions overrides them.
 const positions = () => ({...STAGE.positions, ...(config.layout?.positions ?? {})});
+// ---------- attention / automation signals (recorded only; nothing is blocked) ----------
+// Counted from page load: trusted pointer moves and presses, synthetic
+// (untrusted) input events, and whether the browser announces automation.
+const behaviour = {auto_webdriver: navigator.webdriver === true, untrusted_events: 0, pointer_moves: 0, pointer_clicks: 0};
+let lastTrustedPress = -Infinity;
+for (const type of ['pointerdown', 'keydown', 'input', 'click', 'pointermove']) {
+  window.addEventListener(type, e => {
+    if (e.isTrusted) {
+      if (type === 'pointermove') behaviour.pointer_moves++;
+      else if (type === 'pointerdown') { behaviour.pointer_clicks++; lastTrustedPress = performance.now(); }
+      else if (type === 'keydown') lastTrustedPress = performance.now();
+    } else if (type === 'click') { if (performance.now() - lastTrustedPress > 1000) behaviour.untrusted_events++; }
+    else if (type !== 'pointermove') behaviour.untrusted_events++;
+  }, true);
+}
 const stageSize = () => ({width: config.layout?.stage?.width ?? STAGE.width, height: config.layout?.stage?.height ?? STAGE.height});
 const now = () => new Date().toISOString();
 const perf = () => (globalThis.performance?.now ? performance.now() : Date.now());
@@ -69,7 +84,7 @@ function newSession() {
     started_at: now(), consented_at: null, ended_at: null, completion_status: 'in_progress',
     storage_available: storageAvailable(),
     calibration: null, calibration_history: [], environment_at_start: environment(),
-    trials: [], events: [], submissions: [],
+    trials: [], events: [], submissions: [], behaviour, check: null,
   };
 }
 // A stored session may be continued only if it was produced by this exact
@@ -258,7 +273,7 @@ function interrupt(type) {
 async function present() {
   clearTimeout(itiTimer);
   const index = session.trials.length;
-  if (index >= session.sequence.length) return finish();
+  if (index >= session.sequence.length) return config.check?.enabled && !session.check ? showCheck() : finish();
   const p = session.sequence[index];
   if (!current || current.index !== index) current = {index, attempts: 0, interruptions: [], ready: false};
   current.attempts++; current.ready = false;
@@ -338,6 +353,30 @@ function markComplete() {
   if (session.completion_status === 'complete') return;
   session.completion_status = 'complete'; session.ended_at = now(); session.environment_at_end = environment();
 }
+// The final question (a check that a person did the study: one trivial
+// multiple-choice question, options in random order, plus a field no person
+// sees). The answer is only recorded; the server classifies it.
+function showCheck() {
+  current = null;
+  const c = config.check;
+  $('check-question').textContent = c.question;
+  const options = shuffle([...c.options], Math.random);
+  $('check-options').replaceChildren(...options.map(o => {
+    const l = document.createElement('label'); l.className = 'choice';
+    const i = document.createElement('input'); i.type = 'radio'; i.name = 'ai-check'; i.value = o;
+    l.append(i, ' ' + o); return l;
+  }));
+  $('check-continue').disabled = true;
+  show('check');
+}
+$('check-options').addEventListener('change', () => { $('check-continue').disabled = !$('check-options').querySelector('input:checked'); });
+$('check-continue').onclick = () => {
+  const chosen = $('check-options').querySelector('input:checked');
+  if (!chosen) return;
+  session.check = {answer: chosen.value, hidden_field_value: String($('check-hidden').value ?? '').slice(0, 50), options_shown: [...$('check-options').querySelectorAll('input')].map(i => i.value), at: now()};
+  logEvent('check'); persist();
+  finish();
+};
 async function finish() {
   current = null;
   markComplete(); persist();
@@ -402,6 +441,7 @@ function init() {
   if (resumable(existing)) {
     session = existing;
     session.storage_available = storageAvailable();
+    session.behaviour = behaviour; // counters start again after a reload
     if (session.completion_status === 'complete') {
       show('complete');
       if (confirmedSend()) showSaved(true); else submit('complete');

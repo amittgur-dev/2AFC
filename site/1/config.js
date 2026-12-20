@@ -135,6 +135,11 @@ export const config = {
     localKey: 'line-similarity:session:v1', // keep distinct per experiment
   },
 
+  // Final question (a check that a person did the study). The options are
+  // shown in random order; which one is right is decided on the server
+  // (supabase/migrations/0002_bot_checks.sql), not here. Only recorded.
+  check: {enabled: true, question: 'Finally, which of these appeared in this study?', options: ['Lines and simple figures', 'Short videos', 'Written stories', 'Maths problems']},
+
   completion: {
     // Show a completion code on the final page (config.completion.code, or
     // the session id when that is empty). Off for the pilot.

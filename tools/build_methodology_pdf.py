@@ -56,7 +56,10 @@ PAGES = [
      f'One of the {n_screens} screens, which are presented in random order. The participant chooses B or C with the left or right arrow key. '
      'There is no time limit and no feedback.',
      shot(f'06-trial-*-{example_trial}-*.png')),
-    ('6. End', None, shot('07-finished.png')),
+    ('6. Final question',
+     'One multiple-choice question about the study, shown after the last screen; the options appear in random order. It serves to tell people from automated agents and does not affect the data recorded.',
+     shot('06c-final-question.png')),
+    ('7. End', None, shot('07-finished.png')),
 ]
 
 c = canvas.Canvas(out, pagesize=PAGE)
@@ -77,7 +80,7 @@ c.setFillColor(INK)
 body = ParagraphStyle('body', fontName='Sans', fontSize=11, leading=16, textColor=INK)
 intro = Paragraph('This document shows every page a participant sees, in the order in which the pages appear. '
                   'The experiment runs in the participant\'s own web browser and takes 1 to 3 minutes. '
-                  f'Pages 1 to 4 are shown once; page 5 is repeated for each of the {n_screens} questions.', body)
+                  f'Pages 1 to 4 and 6 to 7 are shown once; page 5 is repeated for each of the {n_screens} questions.', body)
 w, h = intro.wrap(W - 2 * M - 200, H)
 intro.drawOn(c, M, H - 200 - h)
 y = H - 215 - h

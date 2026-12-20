@@ -65,6 +65,12 @@ read, changed or deleted from the participant side.
 | `storage_available` | boolean | whether the browser allowed localStorage (false: the participant was warned not to reload) |
 | `age` | integer | experiment 1 only, 18 to 120; null in experiment 2 |
 | `gender` | text | experiment 1 only: `male`, `female`, `non-binary`; null in experiment 2 |
+| `ai_check_answer` | text | the option chosen on the final question ("Finally, which of these appeared in this study?"); null if the participant never reached it |
+| `ai_check` | text | set by the database from the answer: `correct` (the study's true option), `trap` ("Written stories", the option named in a note only a machine reading the page would follow), `other` (a wrong answer without the trap, which points to inattention rather than automation) |
+| `hidden_field_filled` | boolean | whether a text field that no person can see or reach had content; weak on its own, since browser autofill can occasionally fill it |
+| `auto_webdriver` | boolean | the browser announced automation (`navigator.webdriver`) |
+| `untrusted_events` | integer | synthetic (scripted) input events seen during the session |
+| `pointer_moves`, `pointer_clicks` | integer | trusted pointer moves and presses during the session; with keyboard-only responses these can be low for real people, so read them only together with another flag |
 | `record` | jsonb | the session record (below): full in a completion send, compact in a leaving-page send |
 
 ### Environment snapshot (`environment_at_start`, `environment_at_end`, `calibration.environment`)
@@ -88,7 +94,9 @@ to tell them apart. Phones cannot run the study (the stage does not fit).
 | `sequence` | the assigned order: one object per screen with `presentation_index`, `trial_id`, `family_id`, `family_name`, `group`, `repetition_index`, `reference_asset_id`, `left_asset_id`, `right_asset_id`, `left_condition`, `right_condition`, `side_assignment` |
 | `stage_mm`, `label_mm`, `card_mm` | layout constants (220 x 120 mm stage, label offset and font size, card 85.60 x 53.98 mm) |
 | `started_at`, `consented_at`, `first_trial_at`, `ended_at`, `completion_status`, `storage_available` | as the columns |
-| `demographics` | experiment 1: `{age, gender, at}`; absent or null in experiment 2 |
+| `demographics` | experiment 1 pilot: `{age, gender, at}`; null in the Prolific runs |
+| `check` | the final question: `{answer, hidden_field_value, options_shown, at}` |
+| `behaviour` | the automation counters as sent (`auto_webdriver`, `untrusted_events`, `pointer_moves`, `pointer_clicks`) |
 | `calibration`, `calibration_history` | latest calibration and every calibration performed (recalibrations after a zoom or screen change add entries) |
 | `environment_at_start`, `environment_at_end` | as the columns |
 | `trials` | one object per answered screen: the sequence fields above plus the trial fields below, with `interruptions` as objects `{type, at, after_onset_ms}`, `viewport {inner_width, inner_height, fullscreen}` and the six `*_mm` sizes; timestamps are named `stimulus_onset_iso` and `response_iso` here |

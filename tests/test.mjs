@@ -220,6 +220,8 @@ assert.ok(rotHtml.includes('../shared/style.css') && rotHtml.includes('main.js')
 for (const [label, cfg, t] of [['lines with edges', config, trials], ['similarity with rotation', rotConfig, rot.trials]]) {
   assert.ok(cfg.design.randomizeTrialOrder && cfg.design.sideAssignment === 'random' && cfg.design.controlPosition === 'random', label + ' randomised');
   assert.deepEqual(cfg.design.responseMethods, ['keyboard'], label + ': arrow keys only');
+  assert.ok(cfg.check.enabled && cfg.check.options.length === 4 && cfg.check.options.includes('Written stories') && cfg.check.options.includes(cfg === config ? 'Lines and simple figures' : 'Figures made of small squares') && cfg.check.options.some(o => fs.readFileSync(path.join(APP, '../supabase/migrations/0002_bot_checks.sql'), 'utf8').includes(`then '${o}'`)), label + ': final question with the server-side correct option');
+  assert.ok(!/correct|trap/.test(JSON.stringify(cfg.check)), label + ': the page code does not say which option is right');
   const orders = new Set(), sides = new Set();
   for (let seed = 0; seed < 50; seed++) { const s = buildSequence(cfg.design, seed, t); orders.add(s.map(p => p.trial_id).join()); sides.add(s.map(p => p.side_assignment[0]).join('')); }
   assert.ok(orders.size === 50 && sides.size === 50, label + ': different participants get different orders and sides');
@@ -236,7 +238,11 @@ assert.ok(rotHtml.includes('id="participant-code"') && fs.readFileSync(path.join
 // Supabase rows match the migration's columns exactly, for both experiments.
 const sql = fs.readFileSync(path.join(APP, '../supabase/migrations/0001_experiment_tables.sql'), 'utf8');
 const columnsOf = suffix => { const block = sql.split(`p || '${suffix}')`)[0].split('create table if not exists %I (').pop(); return block.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('unique') && !l.startsWith(')')).map(l => l.split(/\s+/)[0]); };
-const sessionCols = columnsOf('_sessions'), trialCols = columnsOf('_trials');
+const sql2 = fs.readFileSync(path.join(APP, '../supabase/migrations/0002_bot_checks.sql'), 'utf8');
+const addedCols = [...sql2.matchAll(/add column if not exists (\w+) /g)].map(m => m[1]);
+const sessionCols = [...columnsOf('_sessions'), ...addedCols], trialCols = columnsOf('_trials');
+assert.deepEqual(addedCols, ['ai_check_answer', 'ai_check', 'hidden_field_value', 'hidden_field_filled', 'auto_webdriver', 'untrusted_events', 'pointer_moves', 'pointer_clicks']);
+assert.ok(sql2.includes("'Written stories' then 'trap'") && sql2.includes('new.hidden_field_value := null') && sql2.includes('create trigger classify_checks before insert'), 'the server classifies the check');
 assert.ok(sessionCols.includes('record') && trialCols.includes('reaction_time_ms') && sessionCols.length > 20 && trialCols.length > 25);
 for (const prefix of ['lines_with_edges', 'similarity_with_rotation']) assert.ok(sql.includes(`'${prefix}'`), 'migration creates ' + prefix);
 assert.ok(sql.includes('create or replace function public.record_rows(p_table text, p_rows jsonb)') && sql.includes('security definer') && sql.includes('on conflict do nothing'), 'inserts go through record_rows');
@@ -251,7 +257,7 @@ for (const [label, c] of [['study 1', config], ['study 2', rotConfig]]) {
 assert.deepEqual([config.storage.supabase.sessionsTable, config.storage.supabase.trialsTable, rotConfig.storage.supabase.sessionsTable, rotConfig.storage.supabase.trialsTable],
   ['lines_with_edges_sessions', 'lines_with_edges_trials', 'similarity_with_rotation_sessions', 'similarity_with_rotation_trials']);
 const sRow = sessionRow({...bigSession, submissions: [], completion_status: 'complete', experiment_id: 'e', experiment_name: 'E', design: {seed: 1}}, 'complete');
-const generated = new Set(['id', 'created_at']);
+const generated = new Set(['id', 'created_at', 'ai_check', 'hidden_field_filled']); // ai_check and hidden_field_filled are set by the database trigger (migration 0002)
 assert.deepEqual(Object.keys(sRow).filter(k => !sessionCols.includes(k)), [], 'session row keys exist as columns');
 assert.deepEqual(sessionCols.filter(k => !generated.has(k) && !(k in sRow)), [], 'every session column is written');
 const tRow = trialRows({...bigSession, experiment_id: 'e'})[0];

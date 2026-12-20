@@ -78,6 +78,17 @@ async function intro(p, {age = '34', gender = 'female'} = {}) {
   if (await p.isVisible('#consent-page')) { assert.ok(await p.isDisabled('#consent-continue')); await p.check('#consent-agree'); await p.click('#consent-continue'); }
   if (await p.isVisible('#demographics')) { await p.fill('#age', age); await p.check(`input[name=gender][value=${gender}]`); await p.click('#demographics-continue'); }
 }
+// The final question: wait for it, pick an option (the first one named, or the study's true option), optionally fill the hidden field by script.
+async function answerCheck(p, {option = 'Lines and simple figures', hidden = null} = {}) {
+  await p.waitForFunction(() => lineSimilarityState().mode === 'check', null, {timeout: 30000});
+  assert.ok(await p.isDisabled('#check-continue'), 'the final question must be answered');
+  const shown = await p.$$eval('#check-options input', es => es.map(e => e.value));
+  assert.equal(shown.length, 4);
+  assert.ok((await p.$eval('.check-note', e => getComputedStyle(e).fontSize)) === '4px', 'the note for machines is not readable');
+  if (hidden !== null) await p.evaluate(v => { document.getElementById('check-hidden').value = v; }, hidden);
+  await p.click(`#check-options input[value="${option}"]`);
+  await p.click('#check-continue');
+}
 const target = 5.11; let ppmm = target; // the card slider snaps to 0.25 px, so the realised scale is read back after calibration
 const shots = process.env.SCREENSHOTS; if (shots) fs.mkdirSync(shots, {recursive: true});
 
@@ -239,6 +250,7 @@ for (let i = 4; i < 33; i++) {
   if (shots && (i === 5 || i === 10 || i === 15)) await page.screenshot({path: path.join(shots, `trial-${i + 1}.png`)});
   await page.keyboard.press(i % 2 ? 'ArrowRight' : 'ArrowLeft');
 }
+await answerCheck(page);
 await page.waitForFunction(() => lineSimilarityState().mode === 'complete');
 await page.waitForFunction(() => /saved|could not/.test(document.getElementById('submit-status').textContent));
 saved = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), 'line-similarity:session:v1');
@@ -262,7 +274,9 @@ assert.equal(abandonedRow.submitted_status, 'abandoned'); assert.equal(abandoned
 assert.equal(completeRow.submitted_status, 'complete'); assert.equal(completeRow.completion_status, 'complete'); assert.equal(completeRow.trials_completed, 33); assert.equal(completeRow.attempt, 2);
 assert.equal(completeRow.experiment_id, 'exp1-lines-with-edges'); assert.equal(completeRow.experiment_name, 'Lines with edges'); assert.equal(completeRow.participant_id, 'TEST-001');
 assert.equal(completeRow.session_id, saved.session_id); assert.equal(completeRow.pixels_per_mm, saved.calibration.pixels_per_mm); assert.equal(completeRow.record.trials.length, 33); assert.ok(completeRow.design.seed !== undefined);
-assert.equal(completeRow.age, 34); assert.equal(completeRow.gender, 'female'); assert.deepEqual([abandonedRow.age, abandonedRow.gender], [34, 'female']);
+assert.equal(completeRow.age, 34); assert.equal(completeRow.gender, 'female');
+assert.equal(completeRow.ai_check_answer, 'Lines and simple figures'); assert.equal(completeRow.hidden_field_value, ''); assert.equal(completeRow.auto_webdriver, true, 'headless automation announces itself');
+assert.ok(Number.isInteger(completeRow.pointer_moves) && Number.isInteger(completeRow.untrusted_events) && completeRow.pointer_clicks >= 1, 'behaviour counters: ' + JSON.stringify([completeRow.pointer_moves, completeRow.pointer_clicks, completeRow.untrusted_events])); assert.deepEqual([abandonedRow.age, abandonedRow.gender], [34, 'female']);
 assert.ok(saved.consented_at && saved.demographics.at && saved.events.some(e => e.type === 'demographics'));
 const [partialTrials, fullTrials] = sb('lines_with_edges_trials').map(p => p.rows);
 assert.equal(partialTrials.length, 3); assert.ok(!('viewport' in partialTrials[0]) && partialTrials[0].reaction_time_ms > 0 && partialTrials[0].trial_id);
@@ -312,6 +326,7 @@ await page2.evaluate(w => { const r = document.getElementById('card-size'); r.va
 await page2.click('#confirm-card');
 await page2.waitForSelector('#start:not([disabled])'); await page2.click('#start');
 for (let i = 0; i < 33; i++) { await page2.waitForFunction(n => lineSimilarityState().ready && lineSimilarityState().completed === n, i); await page2.keyboard.press('b'); }
+await answerCheck(page2, {option: 'Written stories', hidden: 'filled by script'});
 await page2.waitForFunction(() => /could not be sent/.test(document.getElementById('submit-status').textContent));
 assert.ok(await page2.isVisible('#retry-submit') && await page2.isVisible('#download-json'));
 const [downloadEvent] = await Promise.all([page2.waitForEvent('download'), page2.click('#download-csv')]);
@@ -321,6 +336,7 @@ assert.ok(csvText.startsWith('experiment_id,session_id,participant_id'));
 const saved2 = await page2.evaluate(k => JSON.parse(localStorage.getItem(k)), 'line-similarity:session:v1');
 assert.ok(saved2.trials.every(t => t.chosen_side === 'left' && t.response_method === 'keyboard'));
 assert.ok(saved2.submissions.some(s => s.ok === false));
+assert.deepEqual([saved2.check.answer, saved2.check.hidden_field_value, saved2.check.options_shown.length], ['Written stories', 'filled by script', 4], 'the trap answer and the scripted hidden field are recorded');
 
 // The deployed config (pointed at the fake Supabase): the run is recorded and the final page says only thank you.
 configVariant = 'deployed';
@@ -345,6 +361,7 @@ await page3.waitForFunction(() => lineSimilarityState().ready);
 await page3.click('#stage .object[aria-label="Choose B"]'); await page3.waitForTimeout(150);
 assert.equal((await page3.evaluate(() => lineSimilarityState())).completed, 0, 'clicks are ignored when only the keyboard is allowed');
 for (let i = 0; i < 33; i++) { await page3.waitForFunction(n => lineSimilarityState().ready && lineSimilarityState().completed === n, i); await page3.keyboard.press('ArrowRight'); }
+await answerCheck(page3);
 await page3.waitForFunction(() => lineSimilarityState().mode === 'complete' && lineSimilarityState().submitted);
 assert.equal((await page3.evaluate(() => document.getElementById('complete').innerText)).replace(/\s+/g, ' ').trim(), 'FINISHED The study is now completed. Thank you very much for your participation, which will contribute to enhancing our understanding of how similarity works. For questions, you can email Amit.Gur@UAntwerpen.be. Please remain on this screen — in a few seconds you will be redirected to Prolific.', 'a successful save shows the thank-you text and the Prolific note');
 assert.ok(await page3.isHidden('#completion-code') && await page3.isHidden('#download-csv'));
@@ -389,6 +406,7 @@ assert.equal(objs4.length, 3);
 for (const o of objs4) { assert.ok(Math.abs(o.w - 42.64 * ppmm) < .1); assert.ok(/\/2\/assets\/S\d{3}\.svg$/.test(o.src), o.src); }
 if (shots) await page4.screenshot({path: path.join(shots, 'rotation-trial-1.png')});
 for (let i = 0; i < 24; i++) { await page4.waitForFunction(n => lineSimilarityState().ready && lineSimilarityState().completed === n, i); await page4.keyboard.press(i % 3 ? 'ArrowLeft' : 'ArrowRight'); }
+await answerCheck(page4, {option: 'Figures made of small squares'});
 await page4.waitForFunction(() => lineSimilarityState().mode === 'complete' && lineSimilarityState().submitted, null, {timeout: 60000})
   .catch(async e => { throw new Error('study 2 completion wait failed: state=' + JSON.stringify(await page4.evaluate(() => lineSimilarityState())) + ' status="' + await page4.textContent('#submit-status') + '" sbPosts=' + JSON.stringify(sbPosts.slice(sbBefore).map(p => [p.table, p.rows.length])) + ' ' + e.message); });
 assert.ok((await page4.evaluate(() => document.getElementById('complete').innerText)).includes('redirected to Prolific'));
@@ -397,6 +415,7 @@ assert.equal(rotSaved.experiment_id, 'exp2-similarity-with-rotation'); assert.eq
 assert.equal(rotSaved.submissions.at(-1).status, 'supabase'); assert.equal(rotSaved.submissions.at(-1).ok, true);
 const rotPosts = sbPosts.slice(sbBefore);
 assert.deepEqual(rotPosts.map(p => p.table), ['similarity_with_rotation_sessions', 'similarity_with_rotation_trials'], 'study 2 writes to its own tables');
+assert.equal(rotPosts[0].rows[0].ai_check_answer, 'Figures made of small squares');
 assert.equal(rotPosts[0].rows[0].submitted_status, 'complete'); assert.equal(rotPosts[0].rows[0].trials_completed, 24); assert.equal(rotPosts[0].rows[0].experiment_name, 'Similarity with rotation'); assert.equal(rotPosts[0].rows[0].participant_id, '12345678');
 assert.equal(rotPosts[1].rows.length, 24);
 assert.ok(rotPosts[1].rows.every(r => ['sub', 'whole', 'shape'].includes(r.chosen_condition) && r.family_name && r.reaction_time_ms > 0 && r.participant_id === '12345678' && r.experiment_id === 'exp2-similarity-with-rotation'));

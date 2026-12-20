@@ -26,6 +26,7 @@ select distinct on (participant_id)
   (environment_at_start->>'screen_width')::int as screen_width,
   (environment_at_start->>'screen_height')::int as screen_height,
   (environment_at_start->>'max_touch_points')::int as max_touch_points,
+  ai_check, hidden_field_filled, auto_webdriver, untrusted_events, pointer_moves, pointer_clicks,
   record->>'participant_id_source' as participant_id_source,
   coalesce((record->>'compact')::boolean, false) as compact_record,
   coalesce((record->>'minimal')::boolean, false) as minimal_record,

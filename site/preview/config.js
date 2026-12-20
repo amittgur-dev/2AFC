@@ -119,6 +119,8 @@ export const config = {
   // The card match is shared between the variations (see app.js).
   calibration: {shared: true},
 
+  check: {enabled: false}, // previews ask no final question
+
   completion: {
     // Show a completion code on the final page (config.completion.code, or
     // the session id when that is empty). Off for the pilot.

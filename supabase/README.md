@@ -9,7 +9,9 @@ be read, changed or deleted with it.
 ## One-time setup
 
 1. In the Supabase dashboard open **SQL Editor → New query**, paste the whole
-   of `migrations/0001_experiment_tables.sql` and run it. It creates, for each
+   of `migrations/0001_experiment_tables.sql` and run it, then do the same
+   with `migrations/0002_bot_checks.sql` (the final-question and automation
+   flags; the server classifies the answer). It creates, for each
    experiment, a `*_sessions` and a `*_trials` table and a `*_latest_sessions`
    view:
    - `lines_with_edges_sessions`, `lines_with_edges_trials`, `lines_with_edges_latest_sessions`

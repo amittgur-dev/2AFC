@@ -102,6 +102,9 @@ previews/                       screenshots of the first page, calibration, inst
   screen; 500 ms blank between screens.
 - **Interrupted screens were re-presented** (`attempts > 1`, `interruptions`
   non-empty) with timing restarted; decide whether to keep them.
+- **Automation flags** on every session row (`ai_check`, `hidden_field_filled`,
+  `auto_webdriver`, the pointer counters) are recorded, never enforced; see
+  docs 02 and 04 for how to read them.
 - **Age and gender** were asked only in experiment 1's pilot (`age`, `gender`); the
   Prolific runs of both experiments do not ask them (Prolific supplies them).
 - Rows created before the study links were sent to colleagues (14 October

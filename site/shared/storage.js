@@ -111,6 +111,12 @@ export function sessionRow(session, status, record = {...session, completion_sta
     environment_at_start: session.environment_at_start ?? null, environment_at_end: session.environment_at_end ?? null,
     storage_available: session.storage_available ?? null,
     age: session.demographics?.age ?? null, gender: session.demographics?.gender ?? null,
+    // Attention / automation checks (classified on the server, see migrations/0002).
+    ai_check_answer: session.check?.answer ?? null, hidden_field_value: session.check?.hidden_field_value ?? null,
+    auto_webdriver: session.behaviour?.auto_webdriver ?? null,
+    untrusted_events: Number.isInteger(session.behaviour?.untrusted_events) ? session.behaviour.untrusted_events : null,
+    pointer_moves: Number.isInteger(session.behaviour?.pointer_moves) ? session.behaviour.pointer_moves : null,
+    pointer_clicks: Number.isInteger(session.behaviour?.pointer_clicks) ? session.behaviour.pointer_clicks : null,
     record,
   };
 }
