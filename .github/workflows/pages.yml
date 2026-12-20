@@ -1,7 +1,7 @@
 # Publishes the studies to GitHub Pages on every push to main:
-#   https://amittgur-dev.github.io/2afc/1/        Lines with edges
-#   https://amittgur-dev.github.io/2afc/2/        Similarity with rotation
-#   https://amittgur-dev.github.io/2afc/preview/  colleagues' preview
+#   https://amittgur-dev.github.io/2AFC/1/        Lines with edges
+#   https://amittgur-dev.github.io/2AFC/2/        Similarity with rotation
+#   https://amittgur-dev.github.io/2AFC/preview/  colleagues' preview
 # Requires the repository setting Pages -> Source: GitHub Actions.
 name: Publish to GitHub Pages
 on:

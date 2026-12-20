@@ -15,7 +15,7 @@ the `examples/` rows were produced by an automated browser.
 |---|---|---|
 | Name (internal) | Lines with edges | Similarity with rotation |
 | `experiment_id` in the data | `exp1-lines-with-edges` | `exp2-similarity-with-rotation` |
-| Study site | https://amittgur-dev.github.io/2afc/1/ | https://amittgur-dev.github.io/2afc/2/ |
+| Study site | https://amittgur-dev.github.io/2AFC/1/ | https://amittgur-dev.github.io/2AFC/2/ |
 | Screens per participant | 19 | 24 |
 | Supabase tables | `lines_with_edges_sessions`, `lines_with_edges_trials` (view `lines_with_edges_latest_sessions`) | `similarity_with_rotation_sessions`, `similarity_with_rotation_trials` (view `similarity_with_rotation_latest_sessions`) |
 | Extra pages | consent, instructions | consent, instructions |

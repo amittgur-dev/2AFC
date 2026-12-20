@@ -31,12 +31,12 @@ page.
 
 | Study | Address |
 |---|---|
-| Lines with edges | <https://amittgur-dev.github.io/2afc/1/> |
-| Similarity with rotation | <https://amittgur-dev.github.io/2afc/2/> |
-| Previews for colleagues | <https://amittgur-dev.github.io/2afc/preview/> |
+| Lines with edges | <https://amittgur-dev.github.io/2AFC/1/> |
+| Similarity with rotation | <https://amittgur-dev.github.io/2AFC/2/> |
+| Previews for colleagues | <https://amittgur-dev.github.io/2AFC/preview/> |
 
 A Prolific link adds the participant id:
-`https://amittgur-dev.github.io/2afc/1/?PROLIFIC_PID={{%PROLIFIC_PID%}}`; a
+`https://amittgur-dev.github.io/2AFC/1/?PROLIFIC_PID={{%PROLIFIC_PID%}}`; a
 personal link uses `?pid=CODE`. Pages caches files for about ten minutes, so
 a pushed change appears with a short delay. Each study can still be
 deployed on its own static host with `node tools/build_site.mjs <study>`
@@ -190,8 +190,8 @@ python3 tools/make_participant_links.py names.txt --out participants-private.xls
 ```
 
 `names.txt` has one name (or email) per line. The output lists, per person, a
-six-character code and two links (`https://amittgur-dev.github.io/2afc/1/?pid=CODE`
-for Lines with edges, `https://amittgur-dev.github.io/2afc/2/?pid=CODE` for
+six-character code and two links (`https://amittgur-dev.github.io/2AFC/1/?pid=CODE`
+for Lines with edges, `https://amittgur-dev.github.io/2AFC/2/?pid=CODE` for
 Similarity with rotation; `--site1`/`--site2` for other addresses), both
 carrying the same code so the two data sets can be joined on
 `participant_id`. The file is
@@ -265,7 +265,7 @@ control has no edges (`B`, `Bext`, `Benl`). Dimensions come from
 ## Previews for colleagues (`site/preview/`)
 
 A module for trying variations of the experiment, served at
-`https://amittgur-dev.github.io/2afc/preview/` (nothing links to it from the
+`https://amittgur-dev.github.io/2AFC/preview/` (nothing links to it from the
 studies). It lists the
 variations in `site/preview/variations.js`; each runs through the shared
 runner with no consent, no demographics and no recording (`storage.mode:
