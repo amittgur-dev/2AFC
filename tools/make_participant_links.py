@@ -27,8 +27,8 @@ def make_code(n=8):
 
 ap = argparse.ArgumentParser()
 ap.add_argument('names', nargs='?', help='text file with one name per line')
-ap.add_argument('--site1', default='https://2afc-study-1.netlify.app', help='address of the Lines with edges project (default: the 2AFC-STUDY-1 Netlify project)')
-ap.add_argument('--site2', default='https://2afc-study-2.netlify.app', help='address of the Similarity with rotation project (default: the 2AFC-STUDY-2 Netlify project)')
+ap.add_argument('--site1', default='https://amittgur-dev.github.io/2afc/1', help='address of the Lines with edges study')
+ap.add_argument('--site2', default='https://amittgur-dev.github.io/2afc/2', help='address of the Similarity with rotation study')
 ap.add_argument('--out', default='participants-private.csv', help='.csv or .xlsx (default participants-private.csv)')
 ap.add_argument('--existing', help='previous output file; its codes are kept')
 ap.add_argument('--codes-only', type=int, default=0, help='make this many codes without names')
