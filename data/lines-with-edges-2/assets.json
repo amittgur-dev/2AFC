@@ -1,0 +1,202 @@
+{
+  "9-A": {
+    "src": "assets/9-A.svg",
+    "widthMm": 40,
+    "heightMm": 4.0
+  },
+  "9-L": {
+    "src": "assets/9-L.svg",
+    "widthMm": 80,
+    "heightMm": 4.0
+  },
+  "9-P": {
+    "src": "assets/9-P.svg",
+    "widthMm": 80,
+    "heightMm": 8.0
+  },
+  "9-T": {
+    "src": "assets/9-T.svg",
+    "widthMm": 40,
+    "heightMm": 8.0
+  },
+  "10-A": {
+    "src": "assets/10-A.svg",
+    "widthMm": 40,
+    "heightMm": 5.66
+  },
+  "10-L": {
+    "src": "assets/10-L.svg",
+    "widthMm": 80,
+    "heightMm": 5.66
+  },
+  "10-P": {
+    "src": "assets/10-P.svg",
+    "widthMm": 80,
+    "heightMm": 11.31
+  },
+  "10-T": {
+    "src": "assets/10-T.svg",
+    "widthMm": 40,
+    "heightMm": 11.31
+  },
+  "11-A": {
+    "src": "assets/11-A.svg",
+    "widthMm": 40,
+    "heightMm": 8.0
+  },
+  "11-L": {
+    "src": "assets/11-L.svg",
+    "widthMm": 80,
+    "heightMm": 8.0
+  },
+  "11-P": {
+    "src": "assets/11-P.svg",
+    "widthMm": 80,
+    "heightMm": 16.0
+  },
+  "11-T": {
+    "src": "assets/11-T.svg",
+    "widthMm": 40,
+    "heightMm": 16.0
+  },
+  "12-A": {
+    "src": "assets/12-A.svg",
+    "widthMm": 40,
+    "heightMm": 11.31
+  },
+  "12-L": {
+    "src": "assets/12-L.svg",
+    "widthMm": 80,
+    "heightMm": 11.31
+  },
+  "12-P": {
+    "src": "assets/12-P.svg",
+    "widthMm": 80,
+    "heightMm": 22.63
+  },
+  "12-T": {
+    "src": "assets/12-T.svg",
+    "widthMm": 40,
+    "heightMm": 22.63
+  },
+  "13-A": {
+    "src": "assets/13-A.svg",
+    "widthMm": 40,
+    "heightMm": 22.63
+  },
+  "13-L": {
+    "src": "assets/13-L.svg",
+    "widthMm": 80,
+    "heightMm": 22.63
+  },
+  "13-P": {
+    "src": "assets/13-P.svg",
+    "widthMm": 80,
+    "heightMm": 45.25
+  },
+  "13-T": {
+    "src": "assets/13-T.svg",
+    "widthMm": 40,
+    "heightMm": 45.25
+  },
+  "14-A": {
+    "src": "assets/14-A.svg",
+    "widthMm": 36,
+    "heightMm": 4.5
+  },
+  "14-E": {
+    "src": "assets/14-E.svg",
+    "widthMm": 36,
+    "heightMm": 9
+  },
+  "14-L": {
+    "src": "assets/14-L.svg",
+    "widthMm": 72,
+    "heightMm": 4.5
+  },
+  "14-P": {
+    "src": "assets/14-P.svg",
+    "widthMm": 72,
+    "heightMm": 9
+  },
+  "14-T": {
+    "src": "assets/14-T.svg",
+    "widthMm": 36,
+    "heightMm": 4.5
+  },
+  "15-A": {
+    "src": "assets/15-A.svg",
+    "widthMm": 36,
+    "heightMm": 5.94
+  },
+  "15-E": {
+    "src": "assets/15-E.svg",
+    "widthMm": 36,
+    "heightMm": 11.88
+  },
+  "15-L": {
+    "src": "assets/15-L.svg",
+    "widthMm": 72,
+    "heightMm": 5.94
+  },
+  "15-P": {
+    "src": "assets/15-P.svg",
+    "widthMm": 72,
+    "heightMm": 11.88
+  },
+  "15-T": {
+    "src": "assets/15-T.svg",
+    "widthMm": 36,
+    "heightMm": 5.94
+  },
+  "16-A": {
+    "src": "assets/16-A.svg",
+    "widthMm": 36,
+    "heightMm": 13.5
+  },
+  "16-E": {
+    "src": "assets/16-E.svg",
+    "widthMm": 36,
+    "heightMm": 15.75
+  },
+  "16-L": {
+    "src": "assets/16-L.svg",
+    "widthMm": 72,
+    "heightMm": 13.5
+  },
+  "16-P": {
+    "src": "assets/16-P.svg",
+    "widthMm": 72,
+    "heightMm": 27.0
+  },
+  "16-T": {
+    "src": "assets/16-T.svg",
+    "widthMm": 36,
+    "heightMm": 13.95
+  },
+  "17-A": {
+    "src": "assets/17-A.svg",
+    "widthMm": 36,
+    "heightMm": 14.67
+  },
+  "17-E": {
+    "src": "assets/17-E.svg",
+    "widthMm": 36,
+    "heightMm": 17.64
+  },
+  "17-L": {
+    "src": "assets/17-L.svg",
+    "widthMm": 72,
+    "heightMm": 14.67
+  },
+  "17-P": {
+    "src": "assets/17-P.svg",
+    "widthMm": 72,
+    "heightMm": 29.34
+  },
+  "17-T": {
+    "src": "assets/17-T.svg",
+    "widthMm": 36,
+    "heightMm": 15.57
+  }
+}

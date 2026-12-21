@@ -1,0 +1,114 @@
+[
+  {
+    "id": 9,
+    "name": "Plain line 1:10",
+    "group": "plain line",
+    "figure": "6",
+    "variants": [
+      "A",
+      "L",
+      "P",
+      "T"
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Plain line 1:7.07",
+    "group": "plain line",
+    "figure": "7",
+    "variants": [
+      "A",
+      "L",
+      "P",
+      "T"
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Plain line 1:5",
+    "group": "plain line",
+    "figure": "8",
+    "variants": [
+      "A",
+      "L",
+      "P",
+      "T"
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Plain line 1:3.54",
+    "group": "plain line",
+    "figure": "9",
+    "variants": [
+      "A",
+      "L",
+      "P",
+      "T"
+    ]
+  },
+  {
+    "id": 13,
+    "name": "Plain line 1:1.77",
+    "group": "plain line",
+    "figure": "10",
+    "variants": [
+      "A",
+      "L",
+      "P",
+      "T"
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Double-headed arrow, heads in the middle of the line",
+    "group": "objects in the middle",
+    "figure": "11",
+    "variants": [
+      "A",
+      "E",
+      "L",
+      "P",
+      "T"
+    ]
+  },
+  {
+    "id": 15,
+    "name": "Snake, head in the middle of the body",
+    "group": "objects in the middle",
+    "figure": "12",
+    "variants": [
+      "A",
+      "E",
+      "L",
+      "P",
+      "T"
+    ]
+  },
+  {
+    "id": 16,
+    "name": "Double-headed arrow, heads above the line",
+    "group": "objects above the line",
+    "figure": "13",
+    "variants": [
+      "A",
+      "E",
+      "L",
+      "P",
+      "T"
+    ]
+  },
+  {
+    "id": 17,
+    "name": "Snake, head above the body",
+    "group": "objects above the line",
+    "figure": "14",
+    "variants": [
+      "A",
+      "E",
+      "L",
+      "P",
+      "T"
+    ]
+  }
+]

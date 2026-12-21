@@ -1,6 +1,6 @@
-# Analysis handoff: two online 2AFC similarity experiments
+# Analysis handoff: three online 2AFC similarity experiments
 
-Prepared 14 October 2026 for the analysis of the data collected by the two
+Prepared 14 October 2026 (study 3 added 21 December 2026) for the analysis of the data collected by the three
 online experiments built in this repository (`amittgur-dev/2afc`). It is
 written so that an analysis session (for example with Claude) can work from
 this folder alone: what was shown, how the data were recorded, how to get the
@@ -9,19 +9,23 @@ tables out of Supabase, and how to read them.
 Researcher: Amit Gur (Amit.Gur@UAntwerpen.be). No participant data is included;
 the `examples/` rows were produced by an automated browser.
 
-## The two experiments
+## The three experiments
 
-| | Experiment 1 | Experiment 2 |
-|---|---|---|
-| Name (internal) | Lines with edges | Similarity with rotation |
-| `experiment_id` in the data | `exp1-lines-with-edges` | `exp2-similarity-with-rotation` |
-| Study site | https://amittgur-dev.github.io/2AFC/1/ | https://amittgur-dev.github.io/2AFC/2/ |
-| Screens per participant | 33 | 24 |
-| Supabase tables (Prolific runs) | `lines_with_edges_prolific_sessions`, `lines_with_edges_prolific_trials` (view `lines_with_edges_prolific_latest_sessions`) | `similarity_with_rotation_prolific_sessions`, `similarity_with_rotation_prolific_trials` (view `similarity_with_rotation_prolific_latest_sessions`) |
-| Pilot tables (earlier stimulus sets) | `lines_with_edges_sessions`, `lines_with_edges_trials` | `similarity_with_rotation_sessions`, `similarity_with_rotation_trials` |
-| Extra pages | consent, instructions | consent, instructions |
+| | Experiment 1 | Experiment 2 | Experiment 3 |
+|---|---|---|---|
+| Name (internal) | Lines with edges | Similarity with rotation | Lines with edges 2 |
+| `experiment_id` in the data | `exp1-lines-with-edges` | `exp2-similarity-with-rotation` | `exp2-lines-with-edges` |
+| Study site | https://amittgur-dev.github.io/2AFC/1/ | https://amittgur-dev.github.io/2AFC/2/ | https://amittgur-dev.github.io/2AFC/3/ |
+| Screens per participant | 33 | 24 | 39 |
+| Supabase tables (Prolific runs) | `lines_with_edges_prolific_sessions`, `lines_with_edges_prolific_trials` (view `lines_with_edges_prolific_latest_sessions`) | `similarity_with_rotation_prolific_sessions`, `similarity_with_rotation_prolific_trials` (view `similarity_with_rotation_prolific_latest_sessions`) | `lines_with_edges_study_2_prolific_sessions`, `lines_with_edges_study_2_prolific_trials` (view `lines_with_edges_study_2_prolific_latest_sessions`) |
+| Pilot tables (earlier stimulus sets) | `lines_with_edges_sessions`, `lines_with_edges_trials` | `similarity_with_rotation_sessions`, `similarity_with_rotation_trials` | none |
+| Extra pages | consent, instructions | consent, instructions | consent, instructions |
 
-Both are two-alternative forced-choice (2AFC) similarity tasks: a reference
+Experiment 3 continues experiment 1 with new figures (families 9 to 17; the
+same condition codes, layout and procedure), so the two can be analysed
+together; its `experiment_id` is the one the researcher's handoff asked for.
+
+All are two-alternative forced-choice (2AFC) similarity tasks: a reference
 object A at the top of the screen, two comparison objects B (left) and C
 (right) below it, and the question "Which is more similar to A?". Objects are
 drawn at their true physical size after the participant calibrates the screen
@@ -58,6 +62,11 @@ stimuli/
                                 trials.csv (the 33 questions), measurements.csv, families.json,
                                 layout.json, stimuli-notation.xlsx, questions-by-reference.pdf,
                                 STIMULUS_SPECIFICATION.md
+  exp3_lines_with_edges_2/     40 SVGs (assets/), assets.csv, comparisons.csv and trials.csv (the 39
+                                questions), measurements.csv, families.json, layout.json,
+                                stimuli-notation.xlsx, questions-by-reference.pdf, the researcher's
+                                handoff (designer-README.md, designer-assets.csv, designer-trials.csv,
+                                Examples_new_trials.pdf)
   exp2_similarity_with_rotation/ 57 SVGs (assets/), assets.csv (one row per object as used in a
                                 question: asset_id, stimulus file, rotations), stimuli.csv,
                                 comparisons.csv (the 48 questions), the designer's manifest and

@@ -1,6 +1,6 @@
 # Supabase storage
 
-Both experiments record to Supabase through the project's REST API, directly
+All studies record to Supabase through the project's REST API, directly
 from the participant's browser with the anon (publishable) key. That key has
 no access to the tables themselves; it can only call the database function
 `record_rows(table, rows)`, which inserts and ignores duplicates. Nothing can
@@ -13,19 +13,21 @@ be read, changed or deleted with it.
    with `migrations/0003_prolific_tables.sql`, which creates the tables of the
    Prolific runs (`*_prolific_*`, with the final-question and automation
    flags classified on the server) and lets the browser write to them.
-   `0002_bot_checks.sql` adds the same flags to the pilot tables (optional). It creates, for each
-   experiment, a `*_sessions` and a `*_trials` table and a `*_latest_sessions`
-   view:
+   `0002_bot_checks.sql` adds the same flags to the pilot tables (optional).
+   Then run `migrations/0004_lines_with_edges_study_2_tables.sql` for study 3
+   (Lines with edges 2). Each creates, for its experiment, a `*_sessions`
+   and a `*_trials` table and a `*_latest_sessions` view:
    - `lines_with_edges_prolific_sessions`, `lines_with_edges_prolific_trials`, `lines_with_edges_prolific_latest_sessions`
    - `similarity_with_rotation_prolific_sessions`, `similarity_with_rotation_prolific_trials`, `similarity_with_rotation_prolific_latest_sessions`
+   - `lines_with_edges_study_2_prolific_sessions`, `lines_with_edges_study_2_prolific_trials`, `lines_with_edges_study_2_prolific_latest_sessions` (0004)
 
    It is safe to run again, and must be run again after an update that adds
    columns (such as `age` and `gender`); rows sent before that lack those
    columns but keep the values inside `record`.
-2. The project URL and publishable (anon) key are in `site/1/config.js` and
-   `site/2/config.js` (`storage.supabase.url`, `storage.supabase.anonKey`)
+2. The project URL and publishable (anon) key are in `site/1/config.js`,
+   `site/2/config.js` and `site/3/config.js` (`storage.supabase.url`, `storage.supabase.anonKey`)
    with `storage.mode: 'supabase'`. If the key is ever rotated, update both
-   files and push; Netlify redeploys.
+   files and push; GitHub Pages redeploys.
 3. Run through each experiment once and check **Table Editor** for the rows.
 
 ## What is stored

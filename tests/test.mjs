@@ -53,15 +53,20 @@ const boxFor = (assetId, label) => {
   return {x0: x - a.widthMm / 2, x1: x + a.widthMm / 2, y0: y - a.heightMm / 2, y1: y + a.heightMm / 2};
 };
 const disjoint = (a, b) => a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0;
-for (const t of trials) for (const reversed of [false, true]) {
-  const left = reversed ? t.right : t.left, right = reversed ? t.left : t.right;
-  const boxes = [boxFor(`${t.family}-A`, 'A'), boxFor(`${t.family}-${left}`, 'B'), boxFor(`${t.family}-${right}`, 'C')];
-  for (const b of boxes) assert.ok(b.x0 > 0 && b.x1 < STAGE1.width && b.y0 - LABEL.offsetAboveMm > 0 && b.y1 < STAGE1.height, `${t.id} inside stage`);
-  assert.ok(boxes[2].x0 - boxes[1].x1 >= 40 - 1e-6, `${t.id} at least 40 mm between B and C`);
-  const labels = boxes.map(b => ({x0: (b.x0 + b.x1) / 2 - 4, x1: (b.x0 + b.x1) / 2 + 4, y0: b.y0 - LABEL.offsetAboveMm, y1: b.y0 - LABEL.offsetAboveMm + LABEL.fontSizeMm}));
-  const all = [...boxes, ...labels];
-  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) assert.ok(disjoint(all[i], all[j]), `${t.id} no overlap`);
-}
+// (The same check serves study 3, which uses study 1's layout.)
+const checkBounds = (trialsX, assetsX, POS, SIZE, label) => {
+  const box = (assetId, l) => { const a = assetsX[assetId]; const [x, y] = POS[l]; return {x0: x - a.widthMm / 2, x1: x + a.widthMm / 2, y0: y - a.heightMm / 2, y1: y + a.heightMm / 2}; };
+  for (const t of trialsX) for (const reversed of [false, true]) {
+    const left = reversed ? t.right : t.left, right = reversed ? t.left : t.right;
+    const boxes = [box(`${t.family}-A`, 'A'), box(`${t.family}-${left}`, 'B'), box(`${t.family}-${right}`, 'C')];
+    for (const b of boxes) assert.ok(b.x0 > 0 && b.x1 < SIZE.width && b.y0 - LABEL.offsetAboveMm > 0 && b.y1 < SIZE.height, `${label} ${t.id} inside stage`);
+    assert.ok(boxes[2].x0 - boxes[1].x1 >= 40 - 1e-6, `${label} ${t.id} at least 40 mm between B and C`);
+    const labels = boxes.map(b => ({x0: (b.x0 + b.x1) / 2 - 4, x1: (b.x0 + b.x1) / 2 + 4, y0: b.y0 - LABEL.offsetAboveMm, y1: b.y0 - LABEL.offsetAboveMm + LABEL.fontSizeMm}));
+    const all = [...boxes, ...labels];
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) assert.ok(disjoint(all[i], all[j]), `${label} ${t.id} no overlap`);
+  }
+};
+checkBounds(trials, assets, POS1, STAGE1, 'study 1');
 assert.ok(fits(5.11, 1164, 712) && fits(5.11, 1440, 900) && fits(3.78, 1200, 800) && !fits(3.78, 800, 600));
 assert.deepEqual(requiredPixels(5), {width: 1132, height: 690});
 assert.deepEqual(requiredPixels(5, STAGE1), {width: 1232, height: 690});
@@ -196,6 +201,33 @@ for (let q = 1; q <= 8; q++) {
 }
 assert.equal(new Set(Object.values(rot.assets).map(a => a.src)).size, 8, 'eight distinct drawings shared between questions');
 assert.ok(!Object.values(rot.assets).some(a => fs.readFileSync(path.join(APP, '2', a.src), 'utf8').includes('#111')), 'pure black artwork');
+// Experiment 3: Lines with edges 2, the researcher's handoff of 21 December
+// 2026 (data/lines-with-edges-2/handoff): families 9-17, 40 drawings, 39
+// screens, drawn by tools/build_lines_stimuli.py to the handoff's sizes.
+const s3 = await import(path.join(APP, '3/stimuli.js'));
+assert.equal(s3.trials.length, 39);
+assert.equal(Object.keys(s3.assets).length, 40);
+const handoffRows = fs.readFileSync(path.join(APP, '../data/lines-with-edges-2/handoff/assets.csv'), 'utf8').trim().split('\n').slice(1)
+  .map(l => l.match(/("[^"]*"|[^,]*)(,|$)/g).map(c => c.replace(/,$/, '').replace(/^"|"$/g, '')));
+assert.equal(handoffRows.length, 40);
+for (const [id, family, name, group, , , w, h] of handoffRows) {
+  const a = s3.assets[id];
+  assert.ok(a && Math.abs(a.widthMm - +w) <= 0.01 && Math.abs(a.heightMm - +h) <= 0.01, `${id}: ${a?.widthMm} x ${a?.heightMm} mm, handoff ${w} x ${h}`);
+  assert.ok(fs.existsSync(path.join(APP, '3', a.src)) && fs.readFileSync(path.join(APP, '3', a.src), 'utf8').includes('<svg'), id + ' drawing exists');
+  const t = s3.trials.find(t => t.family === +family);
+  assert.ok(t && t.name === name && t.group === group, `${id}: family ${family} named "${name}" (${group})`);
+}
+for (const f of [9, 10, 11, 12, 13]) assert.deepEqual(s3.trials.filter(t => t.family === f).map(t => t.id + ':' + t.left + t.right), [`${f}.1:LP`, `${f}.2:LT`, `${f}.3:PT`], `family ${f}: three screens`);
+for (const f of [14, 15, 16, 17]) assert.deepEqual(s3.trials.filter(t => t.family === f).map(t => t.id + ':' + t.left + t.right), [`${f}.1:EL`, `${f}.2:EP`, `${f}.3:ET`, `${f}.4:LP`, `${f}.5:LT`, `${f}.6:PT`], `family ${f}: six screens`);
+assert.deepEqual(s3.trials.map(t => t.source), [...Array(15).fill(0).map((_, i) => `figure ${6 + Math.floor(i / 3)}`), ...Array(24).fill(0).map((_, i) => `figure ${11 + Math.floor(i / 6)}`)]);
+const m3 = fs.readFileSync(path.join(APP, '../data/lines-with-edges-2/measurements.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.match(/("[^"]*"|[^,]*)(,|$)/g).map(c => c.replace(/,$/, '').replace(/^"|"$/g, '')));
+assert.equal(m3.length, 40);
+for (const [id, family, , variant, , , , length, thickness] of m3) {
+  const base = {9: [40, 4], 10: [40, 2 ** 2.5], 11: [40, 8], 12: [40, 2 ** 3.5], 13: [40, 2 ** 4.5], 14: [36, .9], 15: [36, 1.8], 16: [36, .9], 17: [36, 1.8]}[family]; // thickness 2^(k/2), written to 3 decimals
+  assert.ok(Math.abs(+length - (variant === 'L' || variant === 'P' ? base[0] * 2 : base[0])) < 1e-9, id + ' body length');
+  assert.ok(Math.abs(+thickness - (variant === 'P' || variant === 'T' ? base[1] * 2 : base[1])) < 1e-3, id + ' body thickness');
+}
+checkBounds(s3.trials, s3.assets, POS1, STAGE1, 'study 3');
 const expectedNames = ['Square of squares (texture)', 'Square of diamonds (texture)', 'Diamond of squares (texture)', 'Diamond of diamonds (texture)',
   'Square of squares (four figurative parts)', 'Square of diamonds (four figurative parts)', 'Diamond of squares (four figurative parts)', 'Diamond of diamonds (four figurative parts)'];
 assert.deepEqual(rot.trials.filter(t => t.id.endsWith('.1')).map(t => t.name), expectedNames);
@@ -260,6 +292,11 @@ assert.deepEqual([config.storage.supabase.sessionsTable, config.storage.supabase
   for (const tbl of ['lines_with_edges_prolific_sessions', 'lines_with_edges_prolific_trials', 'similarity_with_rotation_prolific_sessions', 'similarity_with_rotation_prolific_trials']) assert.ok(sql3.includes(`'${tbl}'`), 'record_rows accepts ' + tbl);
   for (const col of ['ai_check_answer text', 'ai_check text', 'hidden_field_filled boolean', 'auto_webdriver boolean', 'untrusted_events integer', 'pointer_moves integer', 'pointer_clicks integer']) assert.ok(sql3.includes(col), 'Prolific tables have ' + col);
   assert.ok(sql3.includes("array['lines_with_edges_prolific', 'similarity_with_rotation_prolific']") && sql3.includes('create trigger classify_checks before insert') && sql3.includes('revoke all on %I from anon, authenticated')); }
+{ const sql4 = fs.readFileSync(path.join(APP, '../supabase/migrations/0004_lines_with_edges_study_2_tables.sql'), 'utf8');
+  assert.ok(sql4.includes("array['lines_with_edges_study_2_prolific']") && sql4.includes('create trigger classify_checks before insert') && sql4.includes('revoke all on %I from anon, authenticated'), 'study 3 gets its own tables, trigger and no anon privileges');
+  for (const tbl of ['lines_with_edges_prolific_sessions', 'lines_with_edges_prolific_trials', 'similarity_with_rotation_prolific_sessions', 'similarity_with_rotation_prolific_trials', 'lines_with_edges_study_2_prolific_sessions', 'lines_with_edges_study_2_prolific_trials', 'lines_with_edges_sessions', 'lines_with_edges_trials', 'similarity_with_rotation_sessions', 'similarity_with_rotation_trials']) assert.ok(sql4.includes(`'${tbl}'`), 'record_rows (0004) accepts ' + tbl);
+  assert.ok(/when TG_TABLE_NAME in \([^)]*'lines_with_edges_study_2_prolific_sessions'[^)]*\) then 'Lines and simple figures'/.test(sql4), 'the trigger knows study 3\'s correct option');
+  for (const col of [...sessionCols, ...trialCols]) assert.ok(sql4.includes('\n        ' + col + ' '), '0004 has column ' + col); }
 const sRow = sessionRow({...bigSession, submissions: [], completion_status: 'complete', experiment_id: 'e', experiment_name: 'E', design: {seed: 1}}, 'complete');
 const generated = new Set(['id', 'created_at', 'ai_check', 'hidden_field_filled']); // ai_check and hidden_field_filled are set by the database trigger (migration 0002)
 assert.deepEqual(Object.keys(sRow).filter(k => !sessionCols.includes(k)), [], 'session row keys exist as columns');
@@ -283,7 +320,7 @@ assert.ok(!fs.existsSync(path.join(APP, 'index.html')) && !fs.existsSync(path.jo
 // Each study builds into its own publish folder with the shared runner beside it.
 const {execFileSync} = await import('node:child_process');
 const os = await import('node:os');
-for (const [study, nAssets] of [['1', 35], ['2', 8]]) {
+for (const [study, nAssets] of [['1', 35], ['2', 8], ['3', 40]]) {
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'study-'));
   execFileSync('node', [path.join(APP, '../tools/build_site.mjs'), study, outDir]);
   for (const f of ['index.html', 'main.js', 'config.js', 'stimuli.js', 'shared/app.js', 'shared/design.js', 'shared/storage.js', 'shared/geometry.js', 'shared/style.css']) assert.ok(fs.existsSync(path.join(outDir, f)), `study ${study} build has ${f}`);
@@ -292,6 +329,12 @@ for (const [study, nAssets] of [['1', 35], ['2', 8]]) {
   assert.ok(built.includes('./shared/style.css') && built.includes('./shared/app.js') && !built.includes('../shared/'), `study ${study} build references shared/ at its root`);
   fs.rmSync(outDir, {recursive: true, force: true});
 }
+// The GitHub Pages build serves every study and the preview from one folder.
+{ const pagesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pages-'));
+  execFileSync('node', [path.join(APP, '../tools/build_pages.mjs'), pagesDir]);
+  for (const f of ['1/index.html', '1/assets/1-A.svg', '2/index.html', '3/index.html', '3/assets/9-A.svg', '3/assets/13-P.svg', '3/shared/app.js', 'preview/index.html', '.nojekyll']) assert.ok(fs.existsSync(path.join(pagesDir, f)), 'Pages build has ' + f);
+  assert.equal(fs.readdirSync(path.join(pagesDir, '3/assets')).length, 40);
+  fs.rmSync(pagesDir, {recursive: true, force: true}); }
 const toml = fs.readFileSync(path.join(APP, '../netlify.toml'), 'utf8');
 assert.ok(toml.includes('command = "node tools/build_site.mjs"') && toml.includes('publish = "dist"'), 'Netlify builds one study per project');
 assert.throws(() => design.buildDesign(config.design, 1, []), /trials/);
@@ -313,6 +356,24 @@ for (const [label, cfg] of [['study 1', config], ['study 2', rotConfig]]) {
   assert.equal(cfg.study.contactEmail, 'Amit.Gur@UAntwerpen.be');
 }
 assert.ok(consentWords(config).includes('33 screens') && consentWords(rotConfig).includes('24 screens'));
+// Study 3 is study 1's configuration with its own identity, tables and screen count.
+const config3 = (await import(path.join(APP, '3/config.js'))).config;
+assert.equal(config3.experiment.id, 'exp2-lines-with-edges'); assert.equal(config3.experiment.name, 'Lines with edges 2');
+assert.deepEqual([config3.storage.supabase.sessionsTable, config3.storage.supabase.trialsTable], ['lines_with_edges_study_2_prolific_sessions', 'lines_with_edges_study_2_prolific_trials']);
+assert.equal(config3.storage.supabase.url, config.storage.supabase.url); assert.equal(config3.storage.mode, 'supabase');
+assert.ok(config3.storage.localKey !== config.storage.localKey && config3.storage.localKey !== rotConfig.storage.localKey, 'study 3 does not resume another study\'s stored session');
+assert.notEqual(config3.stimulusSetVersion, config.stimulusSetVersion);
+assert.deepEqual(config3.layout, config.layout, 'same stage and positions as study 1');
+assert.deepEqual(config3.design, config.design, 'same design (order, sides, keys, check question) as study 1');
+assert.deepEqual(config3.participant, config.participant);
+assert.deepEqual([config3.completion.redirectUrl, config3.completion.redirectDelayMs], ['https://app.prolific.com/submissions/complete?cc=C130AK86', 5000], 'the duplicated Prolific study carries the same completion code; final page shown 5 s before the redirect');
+assert.doesNotThrow(() => validateDesign(config3.design));
+assert.ok(fits(5.11, 1366, 768, {width: config3.layout.stage.width, height: config3.layout.stage.height}));
+assert.deepEqual(config3.study.consentText.map(t => t.replace('39 screens', '33 screens')), config.study.consentText, 'consent text as study 1 except the screen count');
+assert.ok(consentWords(config3).includes('39 screens') && !consentWords(config3).includes('33 screens'));
+assert.ok(config3.study.consentPage && !config3.study.demographics && !config3.participant.requireCode);
+const html3 = fs.readFileSync(path.join(APP, '3/index.html'), 'utf8');
+assert.equal(html3, fs.readFileSync(path.join(APP, '1/index.html'), 'utf8'), 'study 3 page identical to study 1');
 assert.ok(config.study.minAge === 18 && config.study.consentVersion !== rotConfig.study.consentVersion || true);
 assert.ok(config.experiment.id && config.storage.localKey, 'experiment identified');
 console.log('Passed: experiment 1 (35 drawings, 33 questions) and experiment 2 (8 drawings, 24 questions, relations verified), randomisation in both, Supabase rows vs migration columns, physical bounds in both left/right orders, interleaved sequences over 300 seeds (also across repetitions), design validation, zoom detection, CSV export and neutralisation, compact beacon record, Netlify form fields.');

@@ -1,0 +1,353 @@
+[
+  {
+    "id": "9.1",
+    "family": 9,
+    "name": "Plain line 1:10",
+    "group": "plain line",
+    "source": "figure 6",
+    "left": "L",
+    "right": "P"
+  },
+  {
+    "id": "9.2",
+    "family": 9,
+    "name": "Plain line 1:10",
+    "group": "plain line",
+    "source": "figure 6",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "9.3",
+    "family": 9,
+    "name": "Plain line 1:10",
+    "group": "plain line",
+    "source": "figure 6",
+    "left": "P",
+    "right": "T"
+  },
+  {
+    "id": "10.1",
+    "family": 10,
+    "name": "Plain line 1:7.07",
+    "group": "plain line",
+    "source": "figure 7",
+    "left": "L",
+    "right": "P"
+  },
+  {
+    "id": "10.2",
+    "family": 10,
+    "name": "Plain line 1:7.07",
+    "group": "plain line",
+    "source": "figure 7",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "10.3",
+    "family": 10,
+    "name": "Plain line 1:7.07",
+    "group": "plain line",
+    "source": "figure 7",
+    "left": "P",
+    "right": "T"
+  },
+  {
+    "id": "11.1",
+    "family": 11,
+    "name": "Plain line 1:5",
+    "group": "plain line",
+    "source": "figure 8",
+    "left": "L",
+    "right": "P"
+  },
+  {
+    "id": "11.2",
+    "family": 11,
+    "name": "Plain line 1:5",
+    "group": "plain line",
+    "source": "figure 8",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "11.3",
+    "family": 11,
+    "name": "Plain line 1:5",
+    "group": "plain line",
+    "source": "figure 8",
+    "left": "P",
+    "right": "T"
+  },
+  {
+    "id": "12.1",
+    "family": 12,
+    "name": "Plain line 1:3.54",
+    "group": "plain line",
+    "source": "figure 9",
+    "left": "L",
+    "right": "P"
+  },
+  {
+    "id": "12.2",
+    "family": 12,
+    "name": "Plain line 1:3.54",
+    "group": "plain line",
+    "source": "figure 9",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "12.3",
+    "family": 12,
+    "name": "Plain line 1:3.54",
+    "group": "plain line",
+    "source": "figure 9",
+    "left": "P",
+    "right": "T"
+  },
+  {
+    "id": "13.1",
+    "family": 13,
+    "name": "Plain line 1:1.77",
+    "group": "plain line",
+    "source": "figure 10",
+    "left": "L",
+    "right": "P"
+  },
+  {
+    "id": "13.2",
+    "family": 13,
+    "name": "Plain line 1:1.77",
+    "group": "plain line",
+    "source": "figure 10",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "13.3",
+    "family": 13,
+    "name": "Plain line 1:1.77",
+    "group": "plain line",
+    "source": "figure 10",
+    "left": "P",
+    "right": "T"
+  },
+  {
+    "id": "14.1",
+    "family": 14,
+    "name": "Double-headed arrow, heads in the middle of the line",
+    "group": "objects in the middle",
+    "source": "figure 11",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "14.2",
+    "family": 14,
+    "name": "Double-headed arrow, heads in the middle of the line",
+    "group": "objects in the middle",
+    "source": "figure 11",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "14.3",
+    "family": 14,
+    "name": "Double-headed arrow, heads in the middle of the line",
+    "group": "objects in the middle",
+    "source": "figure 11",
+    "left": "E",
+    "right": "T"
+  },
+  {
+    "id": "14.4",
+    "family": 14,
+    "name": "Double-headed arrow, heads in the middle of the line",
+    "group": "objects in the middle",
+    "source": "figure 11",
+    "left": "L",
+    "right": "P"
+  },
+  {
+    "id": "14.5",
+    "family": 14,
+    "name": "Double-headed arrow, heads in the middle of the line",
+    "group": "objects in the middle",
+    "source": "figure 11",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "14.6",
+    "family": 14,
+    "name": "Double-headed arrow, heads in the middle of the line",
+    "group": "objects in the middle",
+    "source": "figure 11",
+    "left": "P",
+    "right": "T"
+  },
+  {
+    "id": "15.1",
+    "family": 15,
+    "name": "Snake, head in the middle of the body",
+    "group": "objects in the middle",
+    "source": "figure 12",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "15.2",
+    "family": 15,
+    "name": "Snake, head in the middle of the body",
+    "group": "objects in the middle",
+    "source": "figure 12",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "15.3",
+    "family": 15,
+    "name": "Snake, head in the middle of the body",
+    "group": "objects in the middle",
+    "source": "figure 12",
+    "left": "E",
+    "right": "T"
+  },
+  {
+    "id": "15.4",
+    "family": 15,
+    "name": "Snake, head in the middle of the body",
+    "group": "objects in the middle",
+    "source": "figure 12",
+    "left": "L",
+    "right": "P"
+  },
+  {
+    "id": "15.5",
+    "family": 15,
+    "name": "Snake, head in the middle of the body",
+    "group": "objects in the middle",
+    "source": "figure 12",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "15.6",
+    "family": 15,
+    "name": "Snake, head in the middle of the body",
+    "group": "objects in the middle",
+    "source": "figure 12",
+    "left": "P",
+    "right": "T"
+  },
+  {
+    "id": "16.1",
+    "family": 16,
+    "name": "Double-headed arrow, heads above the line",
+    "group": "objects above the line",
+    "source": "figure 13",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "16.2",
+    "family": 16,
+    "name": "Double-headed arrow, heads above the line",
+    "group": "objects above the line",
+    "source": "figure 13",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "16.3",
+    "family": 16,
+    "name": "Double-headed arrow, heads above the line",
+    "group": "objects above the line",
+    "source": "figure 13",
+    "left": "E",
+    "right": "T"
+  },
+  {
+    "id": "16.4",
+    "family": 16,
+    "name": "Double-headed arrow, heads above the line",
+    "group": "objects above the line",
+    "source": "figure 13",
+    "left": "L",
+    "right": "P"
+  },
+  {
+    "id": "16.5",
+    "family": 16,
+    "name": "Double-headed arrow, heads above the line",
+    "group": "objects above the line",
+    "source": "figure 13",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "16.6",
+    "family": 16,
+    "name": "Double-headed arrow, heads above the line",
+    "group": "objects above the line",
+    "source": "figure 13",
+    "left": "P",
+    "right": "T"
+  },
+  {
+    "id": "17.1",
+    "family": 17,
+    "name": "Snake, head above the body",
+    "group": "objects above the line",
+    "source": "figure 14",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "17.2",
+    "family": 17,
+    "name": "Snake, head above the body",
+    "group": "objects above the line",
+    "source": "figure 14",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "17.3",
+    "family": 17,
+    "name": "Snake, head above the body",
+    "group": "objects above the line",
+    "source": "figure 14",
+    "left": "E",
+    "right": "T"
+  },
+  {
+    "id": "17.4",
+    "family": 17,
+    "name": "Snake, head above the body",
+    "group": "objects above the line",
+    "source": "figure 14",
+    "left": "L",
+    "right": "P"
+  },
+  {
+    "id": "17.5",
+    "family": 17,
+    "name": "Snake, head above the body",
+    "group": "objects above the line",
+    "source": "figure 14",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "17.6",
+    "family": 17,
+    "name": "Snake, head above the body",
+    "group": "objects above the line",
+    "source": "figure 14",
+    "left": "P",
+    "right": "T"
+  }
+]

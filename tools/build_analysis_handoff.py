@@ -55,7 +55,7 @@ copy(root / 'supabase/migrations/0001_experiment_tables.sql', 'supabase/schema.s
 copy(root / 'site/shared/design.js', 'app-source/design.js')
 copy(root / 'site/shared/storage.js', 'app-source/storage.js')
 copy(root / 'site/shared/geometry.js', 'app-source/geometry.js')
-for n in (1, 2):
+for n in (1, 2, 3):
     copy(root / f'site/{n}/stimuli.js', f'app-source/stimuli-{n}.js')
     copy(root / f'site/{n}/config.js', f'app-source/config-{n}.js')
 copy(root / 'docs/EXPERIMENT_DATA.md', 'app-source/EXPERIMENT_DATA.md')
@@ -82,6 +82,30 @@ copy(root / 'data/layout.json', e1 + 'layout.json')
 copy(root / 'data/stimuli-notation.xlsx', e1 + 'stimuli-notation.xlsx')
 copy(root / 'data/questions-by-reference.pdf', e1 + 'questions-by-reference.pdf')
 copy(root / 'docs/STIMULUS_SPECIFICATION.md', e1 + 'STIMULUS_SPECIFICATION.md')
+
+# Experiment 3 stimuli (Lines with edges 2): the same files as experiment 1, from data/lines-with-edges-2/.
+e3 = 'stimuli/exp3_lines_with_edges_2/'
+d3 = root / 'data/lines-with-edges-2'
+copy(root / 'site/3/assets', e3 + 'assets')
+assets3 = js_object(root / 'site/3/stimuli.js', 'assets')
+notation3 = {r['asset_id']: r for r in csv.DictReader((d3 / 'stimuli-notation.csv').open())}
+with (dest / e3 / 'assets.csv').open('w', newline='') as f:
+    cols = ['asset_id', 'file', 'width_mm', 'height_mm'] + [c for c in next(iter(notation3.values())).keys() if c not in ('asset_id', 'svg')]
+    w = csv.DictWriter(f, fieldnames=cols)
+    w.writeheader()
+    for asset_id in sorted(assets3, key=lambda a: (int(a.split('-')[0]), a)):
+        a = assets3[asset_id]
+        row = {'asset_id': asset_id, 'file': 'assets/' + Path(a['src']).name, 'width_mm': a['widthMm'], 'height_mm': a['heightMm']}
+        row.update({k: v for k, v in notation3[asset_id].items() if k in cols})
+        w.writerow(row)
+for fname in ('comparisons-notation.csv', 'trials.csv', 'measurements.csv', 'families.json', 'stimuli-notation.xlsx', 'questions-by-reference.pdf'):
+    if (d3 / fname).exists():
+        copy(d3 / fname, e3 + fname.replace('comparisons-notation', 'comparisons'))
+copy(root / 'data/layout.json', e3 + 'layout.json')
+copy(d3 / 'handoff/README.md', e3 + 'designer-README.md')
+copy(d3 / 'handoff/assets.csv', e3 + 'designer-assets.csv')
+copy(d3 / 'handoff/trials.csv', e3 + 'designer-trials.csv')
+copy(d3 / 'handoff/Examples_new_trials.pdf', e3 + 'Examples_new_trials.pdf')
 
 # Experiment 2 stimuli.
 e2 = 'stimuli/exp2_similarity_with_rotation/'

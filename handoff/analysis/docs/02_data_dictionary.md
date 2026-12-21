@@ -46,7 +46,7 @@ read, changed or deleted from the participant side.
 | `created_at` | timestamptz | server time of the insert |
 | `session_id` | text | 16-character random id made when the page first loaded; the key between the two tables |
 | `attempt` | integer | send number within the session (1, 2, ...) |
-| `experiment_id`, `experiment_name` | text | `exp1-lines-with-edges` / "Lines with edges", `exp2-similarity-with-rotation` / "Similarity with rotation" |
+| `experiment_id`, `experiment_name` | text | `exp1-lines-with-edges` / "Lines with edges", `exp2-similarity-with-rotation` / "Similarity with rotation", `exp2-lines-with-edges` / "Lines with edges 2" (experiment 3) |
 | `participant_id` | text | the 8-digit code typed on the first page, or the code from the link (`?pid=`, `?PROLIFIC_PID=`, `?participant=`); null only if the study allowed anonymous runs (it did not) |
 | `url_parameters` | jsonb | copies of `STUDY_ID`, `SESSION_ID`, `source` if they were in the link; `{}` otherwise |
 | `protocol_version`, `stimulus_set_version`, `layout_version` | text | versions in force (see doc 1) |

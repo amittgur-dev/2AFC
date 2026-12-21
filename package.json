@@ -11,8 +11,10 @@
     "check:data": "python3 -I tools/check_data.py",
     "build:pdf": "node tools/build_questions_pdf.mjs 1",
     "build:pdf:rotation": "node tools/build_questions_pdf.mjs 2",
+    "build:pdf:3": "node tools/build_questions_pdf.mjs 3",
     "build": "node tools/build_site.mjs",
     "build:study2": "node tools/build_site.mjs 2",
+    "build:study3": "node tools/build_site.mjs 3",
     "build:handoff": "python3 tools/build_analysis_handoff.py",
     "examples:rows": "node tools/make_example_rows.mjs",
     "previews": "node tools/screenshot_trials.mjs",
@@ -21,6 +23,7 @@
     "test:preview": "node tests/preview-test.mjs",
     "build:variation": "python3 tools/build_variation.py",
     "build:pages": "node tools/build_pages.mjs",
-    "build:lines": "python3 tools/build_lines_stimuli.py"
+    "build:lines": "python3 tools/build_lines_stimuli.py",
+    "compare:stimuli": "node tools/compare_stimuli.mjs"
   }
 }

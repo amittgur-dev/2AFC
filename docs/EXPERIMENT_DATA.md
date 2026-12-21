@@ -89,7 +89,9 @@ evaluate them as formulas; the JSON record holds the unmodified value.
 
 With `storage.mode: 'supabase'` the app sends rows to the database function
 `record_rows` (`supabase/migrations/0001_experiment_tables.sql`), which inserts
-them into the experiment's tables: one `*_sessions` row per
+them into the experiment's tables (`lines_with_edges_prolific_*`,
+`similarity_with_rotation_prolific_*`, `lines_with_edges_study_2_prolific_*`
+for studies 1, 2 and 3; migrations 0003 and 0004): one `*_sessions` row per
 send (columns are the session fields above, `submitted_status`, `attempt`,
 and the whole record in `record`), and one `*_trials` row per answered screen
 (the presentation and trial fields above with `group` stored as `group_name`,

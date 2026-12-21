@@ -60,6 +60,42 @@ most pairs leave 60 mm or more. At 5.11 CSS px/mm the stage needs 1259 x 704
 CSS px, which a 13-inch laptop provides. Calibration: CSS
 pixels per mm = matched card width in CSS pixels / 85.60.
 
+## Study 3: Lines with edges 2 (`site/3/`, `data/lines-with-edges-2/`)
+
+Stimulus set `2026-12-21-handoff-v1`, built from the researcher's handoff of
+21 December 2026 (`data/lines-with-edges-2/handoff`: `Examples_new_trials.pdf`,
+`README.md`, `assets.csv` and reference SVGs). Drawn by the same script from
+the measurements below; `tools/compare_stimuli.mjs` renders every drawing
+against the handoff's SVG (every bounding box agrees to 0.001 mm; plain lines
+and arrows overlap the handoff's ink 100%, the snakes 86 to 97% because the
+head keeps this study's hand-drawn outline). Families continue study 1's
+numbering; conditions and codes are the same, with E meaning "objects
+enlarged" (the arrowheads or head doubled about their own centres) and P also
+doubling the objects' distance from the line's midpoint.
+
+| Family | Figure | Object | Body A (length x thickness) | Objects A | Comparisons | Screens |
+|---|---|---|---|---|---|---|
+| 9 | 6 | Plain line 1:10 | 40 x 4 | none | L, P, T | 3 |
+| 10 | 7 | Plain line 1:7.07 | 40 x 5.657 | none | L, P, T | 3 |
+| 11 | 8 | Plain line 1:5 | 40 x 8 | none | L, P, T | 3 |
+| 12 | 9 | Plain line 1:3.54 | 40 x 11.314 | none | L, P, T | 3 |
+| 13 | 10 | Plain line 1:1.77 | 40 x 22.627 | none | L, P, T | 3 |
+| 14 | 11 | Double-headed arrow, heads in the middle of the line | 36 x 0.9 | two heads 4.5 x 4.5 on the axis, centres 9 mm either side of the midpoint, pointing outwards | E, L, P, T | 6 |
+| 15 | 12 | Snake, head in the middle of the body | 36 x 1.8 | head 7.92 x 5.94 centred on the midpoint; the body passes through it | E, L, P, T | 6 |
+| 16 | 13 | Double-headed arrow, heads above the line | 36 x 0.9 | the same heads, centres 10.8 mm above the axis (detached) | E, L, P, T | 6 |
+| 17 | 14 | Snake, head above the body | 36 x 1.8 | the same head, centre 10.8 mm above the axis (detached) | E, L, P, T | 6 |
+
+Plain-line thickness is 2^(k/2) mm for k = 4, 5, 6, 7, 9. In P the objects
+are 9 x 9 (arrowheads) or 15.84 x 11.88 (head), 18 mm from the midpoint and,
+in families 16 and 17, 21.6 mm above the axis; in E they are the same size
+at the reference positions. The bounding box is tight, so for families 16
+and 17 it includes the gap between the objects and the line, and the box's
+height varies between conditions (A 13.5, T 13.95, E 15.75, P 27 mm for the
+arrow); objects are centred on their box as in study 1, so the lines of B and
+C can sit at slightly different heights. 39 screens, the same layout and
+stage as study 1 (the tallest object, 80 x 45.25 mm, fits with room to
+spare).
+
 ## Earlier sets
 
 `2026-10-07-unit-lines-v2` (nine families: plain-line control, arrow,

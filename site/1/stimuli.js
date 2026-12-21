@@ -1,9 +1,6 @@
-// Experiment 1, "Lines with edges": the figures of 22 October 2026, drawn
-// from their measurements by tools/build_lines_stimuli.py (do not edit by
-// hand). Conditions: A reference; E edges enlarged; L extension (length
-// doubled); P proportional enlargement (every dimension doubled); T thickness
-// only (thickness doubled at the same length). Sizes are the drawn bounding
-// box in mm; data/measurements.csv has the parts.
+// Experiment 1, "Lines with edges": the figures of 22 October 2026, drawn from their measurements by tools/build_lines_stimuli.py (do not edit by hand)
+// Conditions: A reference; E edges enlarged; L extension (length doubled); P proportional enlargement (every dimension doubled); T thickness only (thickness doubled at the same length)
+// Sizes are the drawn bounding box in mm; data/measurements.csv has the parts.
 export const assets = {
   "1-A": {
     "src": "assets/1-A.svg",
