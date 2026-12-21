@@ -1,5 +1,5 @@
 // Screenshots of every page of the experiment, for the methodology document.
-// Runs study 1 (and the first screens of study 2) in headless Chromium at a
+// Runs a study (1, 2 or 3) in headless Chromium at a
 // 1300 x 820 window, 2x device pixel ratio, calibrated at 5.11 px/mm, with the
 // deployed configuration pointed at a fake Supabase endpoint on this machine so
 // the completion page looks exactly as deployed.
@@ -15,12 +15,12 @@ const STUDY = process.argv[3] ?? '1';
 const {chromium} = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml'};
 let base = '';
-const configs = {1: fs.readFileSync(path.join(APP, '1/config.js'), 'utf8'), 2: fs.readFileSync(path.join(APP, '2/config.js'), 'utf8')};
+const configs = Object.fromEntries(['1', '2', '3'].map(n => [n, fs.readFileSync(path.join(APP, n, 'config.js'), 'utf8')]));
 const fake = c => { const r = c.replace(/supabase: \{url: '[^']*'/, `supabase: {url: '${base}supabase/'`); if (r === c) throw new Error('config not rewritten'); return r; };
 const server = http.createServer((req, res) => {
   const p = req.url.split('?')[0];
   if (req.method === 'POST') { let body = ''; req.on('data', c => body += c); req.on('end', () => { const n = p === '/supabase/rest/v1/rpc/record_rows' ? JSON.parse(body).p_rows.length : 0; res.writeHead(200, {'Content-Type': 'application/json'}); res.end(String(n)); }); return; }
-  const m = /^\/([12])\/config\.js$/.exec(p);
+  const m = /^\/([123])\/config\.js$/.exec(p);
   if (m) { res.writeHead(200, {'Content-Type': 'text/javascript', 'Cache-Control': 'no-store'}); return res.end(fake(configs[m[1]])); }
   let file = path.join(APP, p);
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');

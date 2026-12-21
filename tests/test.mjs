@@ -223,7 +223,7 @@ assert.deepEqual(s3.trials.map(t => t.source), [...Array(15).fill(0).map((_, i) 
 const m3 = fs.readFileSync(path.join(APP, '../data/lines-with-edges-2/measurements.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.match(/("[^"]*"|[^,]*)(,|$)/g).map(c => c.replace(/,$/, '').replace(/^"|"$/g, '')));
 assert.equal(m3.length, 40);
 for (const [id, family, , variant, , , , length, thickness] of m3) {
-  const base = {9: [40, 4], 10: [40, 5.657], 11: [40, 8], 12: [40, 11.314], 13: [40, 22.627], 14: [36, .9], 15: [36, 1.8], 16: [36, .9], 17: [36, 1.8]}[family];
+  const base = {9: [40, 4], 10: [40, 2 ** 2.5], 11: [40, 8], 12: [40, 2 ** 3.5], 13: [40, 2 ** 4.5], 14: [36, .9], 15: [36, 1.8], 16: [36, .9], 17: [36, 1.8]}[family]; // thickness 2^(k/2), written to 3 decimals
   assert.ok(Math.abs(+length - (variant === 'L' || variant === 'P' ? base[0] * 2 : base[0])) < 1e-9, id + ' body length');
   assert.ok(Math.abs(+thickness - (variant === 'P' || variant === 'T' ? base[1] * 2 : base[1])) < 1e-3, id + ' body thickness');
 }

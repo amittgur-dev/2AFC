@@ -3,22 +3,22 @@ asset_id,family,family_name,group,condition_code,notation,body_operation,edge_op
 9-L,9,Plain line 1:10,plain line,L,Bext,ext,n/a,line,none,80,4.0,1:20,,,80,4.0,9-L.svg,
 9-P,9,Plain line 1:10,plain line,P,Benl,enl,n/a,line,none,80,8.0,1:10,,,80,8.0,9-P.svg,
 9-T,9,Plain line 1:10,plain line,T,Bthk,thk,n/a,line,none,40,8.0,1:5,,,40,8.0,9-T.svg,Thickness doubled at unchanged length.
-10-A,10,Plain line 1:7.07,plain line,A,B,unchanged,n/a,line,none,40,5.656854249492381,1:7.0711,,,40,5.66,10-A.svg,
-10-L,10,Plain line 1:7.07,plain line,L,Bext,ext,n/a,line,none,80,5.656854249492381,1:14.1421,,,80,5.66,10-L.svg,
-10-P,10,Plain line 1:7.07,plain line,P,Benl,enl,n/a,line,none,80,11.313708498984761,1:7.0711,,,80,11.31,10-P.svg,
-10-T,10,Plain line 1:7.07,plain line,T,Bthk,thk,n/a,line,none,40,11.313708498984761,1:3.5355,,,40,11.31,10-T.svg,Thickness doubled at unchanged length.
+10-A,10,Plain line 1:7.07,plain line,A,B,unchanged,n/a,line,none,40,5.657,1:7.0711,,,40,5.66,10-A.svg,
+10-L,10,Plain line 1:7.07,plain line,L,Bext,ext,n/a,line,none,80,5.657,1:14.1421,,,80,5.66,10-L.svg,
+10-P,10,Plain line 1:7.07,plain line,P,Benl,enl,n/a,line,none,80,11.314,1:7.0711,,,80,11.31,10-P.svg,
+10-T,10,Plain line 1:7.07,plain line,T,Bthk,thk,n/a,line,none,40,11.314,1:3.5355,,,40,11.31,10-T.svg,Thickness doubled at unchanged length.
 11-A,11,Plain line 1:5,plain line,A,B,unchanged,n/a,line,none,40,8.0,1:5,,,40,8.0,11-A.svg,
 11-L,11,Plain line 1:5,plain line,L,Bext,ext,n/a,line,none,80,8.0,1:10,,,80,8.0,11-L.svg,
 11-P,11,Plain line 1:5,plain line,P,Benl,enl,n/a,line,none,80,16.0,1:5,,,80,16.0,11-P.svg,
 11-T,11,Plain line 1:5,plain line,T,Bthk,thk,n/a,line,none,40,16.0,1:2.5,,,40,16.0,11-T.svg,Thickness doubled at unchanged length.
-12-A,12,Plain line 1:3.54,plain line,A,B,unchanged,n/a,line,none,40,11.313708498984761,1:3.5355,,,40,11.31,12-A.svg,
-12-L,12,Plain line 1:3.54,plain line,L,Bext,ext,n/a,line,none,80,11.313708498984761,1:7.0711,,,80,11.31,12-L.svg,
-12-P,12,Plain line 1:3.54,plain line,P,Benl,enl,n/a,line,none,80,22.627416997969522,1:3.5355,,,80,22.63,12-P.svg,
-12-T,12,Plain line 1:3.54,plain line,T,Bthk,thk,n/a,line,none,40,22.627416997969522,1:1.7678,,,40,22.63,12-T.svg,Thickness doubled at unchanged length.
-13-A,13,Plain line 1:1.77,plain line,A,B,unchanged,n/a,line,none,40,22.627416997969522,1:1.7678,,,40,22.63,13-A.svg,
-13-L,13,Plain line 1:1.77,plain line,L,Bext,ext,n/a,line,none,80,22.627416997969522,1:3.5355,,,80,22.63,13-L.svg,
-13-P,13,Plain line 1:1.77,plain line,P,Benl,enl,n/a,line,none,80,45.254833995939045,1:1.7678,,,80,45.25,13-P.svg,
-13-T,13,Plain line 1:1.77,plain line,T,Bthk,thk,n/a,line,none,40,45.254833995939045,1:0.8839,,,40,45.25,13-T.svg,Thickness doubled at unchanged length.
+12-A,12,Plain line 1:3.54,plain line,A,B,unchanged,n/a,line,none,40,11.314,1:3.5355,,,40,11.31,12-A.svg,
+12-L,12,Plain line 1:3.54,plain line,L,Bext,ext,n/a,line,none,80,11.314,1:7.0711,,,80,11.31,12-L.svg,
+12-P,12,Plain line 1:3.54,plain line,P,Benl,enl,n/a,line,none,80,22.627,1:3.5355,,,80,22.63,12-P.svg,
+12-T,12,Plain line 1:3.54,plain line,T,Bthk,thk,n/a,line,none,40,22.627,1:1.7678,,,40,22.63,12-T.svg,Thickness doubled at unchanged length.
+13-A,13,Plain line 1:1.77,plain line,A,B,unchanged,n/a,line,none,40,22.627,1:1.7678,,,40,22.63,13-A.svg,
+13-L,13,Plain line 1:1.77,plain line,L,Bext,ext,n/a,line,none,80,22.627,1:3.5355,,,80,22.63,13-L.svg,
+13-P,13,Plain line 1:1.77,plain line,P,Benl,enl,n/a,line,none,80,45.255,1:1.7678,,,80,45.25,13-P.svg,
+13-T,13,Plain line 1:1.77,plain line,T,Bthk,thk,n/a,line,none,40,45.255,1:0.8839,,,40,45.25,13-T.svg,Thickness doubled at unchanged length.
 14-A,14,"Double-headed arrow, heads in the middle of the line",objects in the middle,A,B E,unchanged,unchanged,line,"two arrowheads, on the line either side of its midpoint",36,0.9,1:40,4.5,4.5,36,4.5,14-A.svg,
 14-E,14,"Double-headed arrow, heads in the middle of the line",objects in the middle,E,B Eenl,unchanged,enl,line,"two arrowheads, on the line either side of its midpoint",36,0.9,1:40,9,9,36,9,14-E.svg,Edge objects doubled; body unchanged.
 14-L,14,"Double-headed arrow, heads in the middle of the line",objects in the middle,L,Bext E,ext,unchanged,line,"two arrowheads, on the line either side of its midpoint",72,0.9,1:80,4.5,4.5,72,4.5,14-L.svg,

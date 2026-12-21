@@ -238,7 +238,7 @@ def build(study):
           W, H = round(W, 2), round(H, 2)
           assets[aid] = {'src': f'assets/{aid}.svg', 'widthMm': W, 'heightMm': H}
           measurements.append({'asset_id': aid, 'family': f['id'], 'name': f['name'], 'variant': v, 'src': f'{study_site}/assets/{aid}.svg',
-                               'total_width_mm': W, 'total_height_mm': H, 'main_length_mm': length, 'main_thickness_mm': t,
+                               'total_width_mm': W, 'total_height_mm': H, 'main_length_mm': round(length, 3), 'main_thickness_mm': round(t, 3),
                                'main_thickness_to_length': ratio(length, t), 'edge_width_mm': edge_w, 'edge_height_mm': edge_h,
                                'comparison': LABEL[v], 'figure': f['figure']})
           has_edges = f['edge_part'] is not None
@@ -247,7 +247,7 @@ def build(study):
                                 'body_operation': {'A': 'unchanged', 'E': 'unchanged', 'L': 'ext', 'P': 'enl', 'T': 'thk'}[v],
                                 'edge_operation': ({'A': 'unchanged', 'E': 'enl', 'L': 'unchanged', 'P': 'enl', 'T': 'unchanged'}[v] if has_edges else 'n/a'),
                                 'body_part': f['body_part'], 'edge_part': f['edge_part'] or 'none',
-                                'body_length_mm': length, 'body_thickness_mm': t, 'body_thickness_to_length': ratio(length, t),
+                                'body_length_mm': round(length, 3), 'body_thickness_mm': round(t, 3), 'body_thickness_to_length': ratio(length, t),
                                 'edge_width_mm': edge_w, 'edge_height_mm': edge_h, 'total_width_mm': W, 'total_height_mm': H, 'svg': f'{aid}.svg',
                                 'notes': {'T': 'Thickness doubled at unchanged length.', 'E': 'Edge objects doubled; body unchanged.'}.get(v, '') + (' Curve: length is the centreline arc length.' if f['kind'] == 'curve' else '')})
 

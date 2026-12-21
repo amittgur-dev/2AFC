@@ -22,8 +22,9 @@ from reportlab.platypus import Paragraph
 
 screens = sys.argv[1]
 study = sys.argv[2] if len(sys.argv) > 2 else '1'
-STUDIES = {'1': ('Lines with edges', 33, 'Methodology - Lines with edges.pdf', '1.1'), '2': ('Similarity with rotation', 24, 'Methodology - Similarity with rotation.pdf', '1.1')}
-study_name, n_screens, default_name, example_trial = STUDIES[study]  # example: the 1 mm plain line / the square of squares
+STUDIES = {'1': ('Lines with edges', 33, 'Methodology - Lines with edges.pdf', '1.1'), '2': ('Similarity with rotation', 24, 'Methodology - Similarity with rotation.pdf', '1.1'),
+           '3': ('Lines with edges 2', 39, 'Methodology - Lines with edges 2.pdf', '9.1')}
+study_name, n_screens, default_name, example_trial = STUDIES[study]  # example: the 1 mm plain line / the square of squares / the 1:10 plain line
 out = sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', default_name)
 pdfmetrics.registerFont(TTFont('Sans', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
 pdfmetrics.registerFont(TTFont('Sans-Bold', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'))

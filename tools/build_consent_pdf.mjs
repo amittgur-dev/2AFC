@@ -7,7 +7,7 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const study = process.argv[2] ?? '1';
-const NAMES = {1: 'Lines with edges', 2: 'Similarity with rotation'};
+const NAMES = {1: 'Lines with edges', 2: 'Similarity with rotation', 3: 'Lines with edges 2'};
 const out = path.resolve(process.argv[3] ?? path.join(ROOT, 'docs', `Informed consent - ${NAMES[study]}.pdf`));
 const {config} = await import(pathToFileURL(path.join(ROOT, 'site', study, 'config.js')).href);
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

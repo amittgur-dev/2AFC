@@ -1,14 +1,14 @@
 // Renders every 2AFC question at physical size to a PDF (A4 landscape),
 // grouped by reference in canonical order.
 // Run: PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node tools/build_questions_pdf.mjs [experiment] [out.pdf]
-//   experiment: '1' (Lines with edges, default) or '2' (Similarity with rotation): the folder under site/
+//   experiment: '1' (Lines with edges, default), '2' (Similarity with rotation) or '3' (Lines with edges 2): the folder under site/
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const exp = process.argv[2] ?? '1';
-const DATA = {'1': 'data', '2': 'data/preview/squares-diamonds'}[exp];
-if (!DATA) throw new Error('experiment must be 1 or 2');
+const DATA = {'1': 'data', '2': 'data/preview/squares-diamonds', '3': 'data/lines-with-edges-2'}[exp];
+if (!DATA) throw new Error('experiment must be 1, 2 or 3');
 const SITE = path.join(ROOT, 'site', exp);
 const {assets, trials} = await import(path.join(SITE, 'stimuli.js'));
 const {STAGE, LABEL} = await import(path.join(ROOT, 'site/shared/geometry.js'));
@@ -16,12 +16,13 @@ const {config} = await import(path.join(SITE, 'config.js'));
 const POS = {...STAGE.positions, ...(config.layout?.positions ?? {})};
 const SIZE = {width: config.layout?.stage?.width ?? STAGE.width, height: config.layout?.stage?.height ?? STAGE.height};
 let notation, dims;
-if (exp === '1') {
-  const rows = fs.readFileSync(path.join(ROOT, 'data/stimuli-notation.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(','));
+const linesStudy = exp === '1' || exp === '3'; // the line studies share the notation files
+if (linesStudy) {
+  const rows = fs.readFileSync(path.join(ROOT, DATA, 'stimuli-notation.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.match(/("[^"]*"|[^,]*)(,|$)/g).map(c => c.replace(/,$/, '').replace(/^"|"$/g, ''))); // quoted names may contain commas
   notation = Object.fromEntries(rows.map(c => [c[0], c[5]]));
   const measure = Object.fromEntries(rows.map(c => [c[0], c]));
   const mm = v => (v === '' ? null : String(+v));
-  dims = id => { const c = measure[id]; const body = `body ${mm(c[10])} × ${mm(c[11])} mm (length × thickness)`; const edges = c[13] ? `edges ${mm(c[13])} × ${mm(c[14])} mm` : 'no edges'; return `${body}, ${edges}`; };
+  dims = id => { const c = measure[id]; const body = `body ${mm(c[10])} × ${mm(c[11])} mm (length × thickness)`; const what = exp === '3' ? 'objects' : 'edges'; const edges = c[13] ? `${what} ${mm(c[13])} × ${mm(c[14])} mm` : `no ${what}`; return `${body}, ${edges}`; };
 } else {
   // Other experiments carry a description and a dimensions string on each asset.
   notation = Object.fromEntries(Object.entries(assets).map(([id, a]) => [id, a.description ?? id]));
@@ -32,7 +33,7 @@ const svg = id => 'data:image/svg+xml;base64,' + fs.readFileSync(path.join(SITE,
 const obj = (id, label) => { const a = assets[id]; const [x, y] = POS[label]; return `<div class="o" style="left:${x - a.widthMm / 2}mm;top:${y - a.heightMm / 2}mm;width:${a.widthMm}mm;height:${a.heightMm}mm"><span style="top:-${LABEL.offsetAboveMm}mm;font-size:${LABEL.fontSizeMm}mm">${label}</span><img src="${svg(id)}"></div>`; };
 // Caption under a comparison object (other experiments): what it is, minimal.
 const caption = (id, label) => { const a = assets[id]; const [x, y] = POS[label]; return `<div class="c" style="left:${x}mm;top:${y + a.heightMm / 2 + 3}mm">${notation[id]}</div>`; };
-const pages = trials.map((t, i) => { const A = `${t.family}-A`, B = `${t.family}-${t.left}`, C = `${t.family}-${t.right}`; return exp === '1' ? `<section>
+const pages = trials.map((t, i) => { const A = `${t.family}-A`, B = `${t.family}-${t.left}`, C = `${t.family}-${t.right}`; return linesStudy ? `<section>
 <header><div class="q">Question ${i + 1} of ${trials.length} &middot; trial ${t.id}</div><div class="t">${t.name} (${t.group})</div><div class="n"><b>Object A</b> = ${notation[A]} &nbsp;&middot;&nbsp; <b>Object B</b> = ${notation[B]} &nbsp;&middot;&nbsp; <b>Object C</b> = ${notation[C]}</div></header>
 <h1>Which is more similar to A?</h1>
 <div class="stage">${obj(A, 'A')}${obj(B, 'B')}${obj(C, 'C')}</div>
