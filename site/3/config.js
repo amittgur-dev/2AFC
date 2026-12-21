@@ -112,7 +112,7 @@ export const config = {
   storage: {
     // DECISION: where completed sessions are sent.
     // 'supabase'      - inserts into this experiment's tables in Supabase
-    //                   (created by supabase/migrations/0004_lines_with_edges_2_tables.sql).
+    //                   (created by supabase/migrations/0004_lines_with_edges_study_2_tables.sql).
     // 'netlify-forms' - posts to the Netlify Forms endpoint of this site
     //                   (form "line-similarity-responses" in index.html).
     // 'endpoint'      - POSTs the session as JSON to `endpoint` below.
@@ -121,7 +121,7 @@ export const config = {
     // Supabase project URL (https://<ref>.supabase.co) and anon/publishable
     // key, from the project's API settings. The anon key is public by design;
     // row level security lets it insert only.
-    supabase: {url: 'https://yrgwlvqkqgqxcfcyxkta.supabase.co', anonKey: 'sb_publishable_xHK8bsu5oSo-xhYo8bk2lg_HIv6fHy2', sessionsTable: 'lines_with_edges_2_prolific_sessions', trialsTable: 'lines_with_edges_2_prolific_trials'},
+    supabase: {url: 'https://yrgwlvqkqgqxcfcyxkta.supabase.co', anonKey: 'sb_publishable_xHK8bsu5oSo-xhYo8bk2lg_HIv6fHy2', sessionsTable: 'lines_with_edges_study_2_prolific_sessions', trialsTable: 'lines_with_edges_study_2_prolific_trials'},
     endpoint: '',
     formName: 'line-similarity-responses',
     // Send an interim record (flagged 'abandoned') if the participant leaves

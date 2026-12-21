@@ -43,7 +43,7 @@ order and sides, bot checks, Prolific redirect, Supabase storage.
 
 - Folder `site/3`, URL https://amittgur-dev.github.io/2AFC/3/.
 - Experiment id `exp2-lines-with-edges` (the handoff's suggestion), name
-  "Lines with edges 2". Tables `lines_with_edges_2_prolific_sessions`,
+  "Lines with edges 2". Tables `lines_with_edges_study_2_prolific_sessions`,
   `_trials`, view `_latest_sessions`, via migration 0004.
 - Family ids 9 to 17, family names and group names as in the handoff
   (`plain line`, `objects in the middle`, `objects above the line`),

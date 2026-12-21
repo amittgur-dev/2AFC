@@ -292,10 +292,10 @@ assert.deepEqual([config.storage.supabase.sessionsTable, config.storage.supabase
   for (const tbl of ['lines_with_edges_prolific_sessions', 'lines_with_edges_prolific_trials', 'similarity_with_rotation_prolific_sessions', 'similarity_with_rotation_prolific_trials']) assert.ok(sql3.includes(`'${tbl}'`), 'record_rows accepts ' + tbl);
   for (const col of ['ai_check_answer text', 'ai_check text', 'hidden_field_filled boolean', 'auto_webdriver boolean', 'untrusted_events integer', 'pointer_moves integer', 'pointer_clicks integer']) assert.ok(sql3.includes(col), 'Prolific tables have ' + col);
   assert.ok(sql3.includes("array['lines_with_edges_prolific', 'similarity_with_rotation_prolific']") && sql3.includes('create trigger classify_checks before insert') && sql3.includes('revoke all on %I from anon, authenticated')); }
-{ const sql4 = fs.readFileSync(path.join(APP, '../supabase/migrations/0004_lines_with_edges_2_tables.sql'), 'utf8');
-  assert.ok(sql4.includes("array['lines_with_edges_2_prolific']") && sql4.includes('create trigger classify_checks before insert') && sql4.includes('revoke all on %I from anon, authenticated'), 'study 3 gets its own tables, trigger and no anon privileges');
-  for (const tbl of ['lines_with_edges_prolific_sessions', 'lines_with_edges_prolific_trials', 'similarity_with_rotation_prolific_sessions', 'similarity_with_rotation_prolific_trials', 'lines_with_edges_2_prolific_sessions', 'lines_with_edges_2_prolific_trials', 'lines_with_edges_sessions', 'lines_with_edges_trials', 'similarity_with_rotation_sessions', 'similarity_with_rotation_trials']) assert.ok(sql4.includes(`'${tbl}'`), 'record_rows (0004) accepts ' + tbl);
-  assert.ok(/when TG_TABLE_NAME in \([^)]*'lines_with_edges_2_prolific_sessions'[^)]*\) then 'Lines and simple figures'/.test(sql4), 'the trigger knows study 3\'s correct option');
+{ const sql4 = fs.readFileSync(path.join(APP, '../supabase/migrations/0004_lines_with_edges_study_2_tables.sql'), 'utf8');
+  assert.ok(sql4.includes("array['lines_with_edges_study_2_prolific']") && sql4.includes('create trigger classify_checks before insert') && sql4.includes('revoke all on %I from anon, authenticated'), 'study 3 gets its own tables, trigger and no anon privileges');
+  for (const tbl of ['lines_with_edges_prolific_sessions', 'lines_with_edges_prolific_trials', 'similarity_with_rotation_prolific_sessions', 'similarity_with_rotation_prolific_trials', 'lines_with_edges_study_2_prolific_sessions', 'lines_with_edges_study_2_prolific_trials', 'lines_with_edges_sessions', 'lines_with_edges_trials', 'similarity_with_rotation_sessions', 'similarity_with_rotation_trials']) assert.ok(sql4.includes(`'${tbl}'`), 'record_rows (0004) accepts ' + tbl);
+  assert.ok(/when TG_TABLE_NAME in \([^)]*'lines_with_edges_study_2_prolific_sessions'[^)]*\) then 'Lines and simple figures'/.test(sql4), 'the trigger knows study 3\'s correct option');
   for (const col of [...sessionCols, ...trialCols]) assert.ok(sql4.includes('\n        ' + col + ' '), '0004 has column ' + col); }
 const sRow = sessionRow({...bigSession, submissions: [], completion_status: 'complete', experiment_id: 'e', experiment_name: 'E', design: {seed: 1}}, 'complete');
 const generated = new Set(['id', 'created_at', 'ai_check', 'hidden_field_filled']); // ai_check and hidden_field_filled are set by the database trigger (migration 0002)
@@ -359,7 +359,7 @@ assert.ok(consentWords(config).includes('33 screens') && consentWords(rotConfig)
 // Study 3 is study 1's configuration with its own identity, tables and screen count.
 const config3 = (await import(path.join(APP, '3/config.js'))).config;
 assert.equal(config3.experiment.id, 'exp2-lines-with-edges'); assert.equal(config3.experiment.name, 'Lines with edges 2');
-assert.deepEqual([config3.storage.supabase.sessionsTable, config3.storage.supabase.trialsTable], ['lines_with_edges_2_prolific_sessions', 'lines_with_edges_2_prolific_trials']);
+assert.deepEqual([config3.storage.supabase.sessionsTable, config3.storage.supabase.trialsTable], ['lines_with_edges_study_2_prolific_sessions', 'lines_with_edges_study_2_prolific_trials']);
 assert.equal(config3.storage.supabase.url, config.storage.supabase.url); assert.equal(config3.storage.mode, 'supabase');
 assert.ok(config3.storage.localKey !== config.storage.localKey && config3.storage.localKey !== rotConfig.storage.localKey, 'study 3 does not resume another study\'s stored session');
 assert.notEqual(config3.stimulusSetVersion, config.stimulusSetVersion);

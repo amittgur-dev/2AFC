@@ -464,7 +464,7 @@ await pageS3.waitForFunction(() => lineSimilarityState().mode === 'complete' && 
   .catch(async e => { throw new Error('study 3 completion wait failed: state=' + JSON.stringify(await pageS3.evaluate(() => lineSimilarityState())) + ' status="' + await pageS3.textContent('#submit-status') + '" ' + e.message); });
 assert.ok((await pageS3.evaluate(() => document.getElementById('complete').innerText)).includes('redirected to Prolific'));
 const posts3 = sbPosts.slice(sb3);
-assert.deepEqual(posts3.map(p => p.table), ['lines_with_edges_2_prolific_sessions', 'lines_with_edges_2_prolific_trials'], 'study 3 writes to its own tables');
+assert.deepEqual(posts3.map(p => p.table), ['lines_with_edges_study_2_prolific_sessions', 'lines_with_edges_study_2_prolific_trials'], 'study 3 writes to its own tables');
 const sess3 = posts3[0].rows[0];
 assert.equal(sess3.experiment_id, 'exp2-lines-with-edges'); assert.equal(sess3.experiment_name, 'Lines with edges 2'); assert.equal(sess3.participant_id, '5f3b2c9d8e7a6b5c4d3e2f1b');
 assert.equal(sess3.submitted_status, 'complete'); assert.equal(sess3.trials_completed, 39); assert.equal(sess3.trials_total, 39); assert.equal(sess3.ai_check_answer, 'Lines and simple figures');

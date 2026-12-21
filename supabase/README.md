@@ -14,12 +14,12 @@ be read, changed or deleted with it.
    Prolific runs (`*_prolific_*`, with the final-question and automation
    flags classified on the server) and lets the browser write to them.
    `0002_bot_checks.sql` adds the same flags to the pilot tables (optional).
-   Then run `migrations/0004_lines_with_edges_2_tables.sql` for study 3
+   Then run `migrations/0004_lines_with_edges_study_2_tables.sql` for study 3
    (Lines with edges 2). Each creates, for its experiment, a `*_sessions`
    and a `*_trials` table and a `*_latest_sessions` view:
    - `lines_with_edges_prolific_sessions`, `lines_with_edges_prolific_trials`, `lines_with_edges_prolific_latest_sessions`
    - `similarity_with_rotation_prolific_sessions`, `similarity_with_rotation_prolific_trials`, `similarity_with_rotation_prolific_latest_sessions`
-   - `lines_with_edges_2_prolific_sessions`, `lines_with_edges_2_prolific_trials`, `lines_with_edges_2_prolific_latest_sessions` (0004)
+   - `lines_with_edges_study_2_prolific_sessions`, `lines_with_edges_study_2_prolific_trials`, `lines_with_edges_study_2_prolific_latest_sessions` (0004)
 
    It is safe to run again, and must be run again after an update that adds
    columns (such as `age` and `gender`); rows sent before that lack those

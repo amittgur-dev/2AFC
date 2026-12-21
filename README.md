@@ -119,8 +119,8 @@ pages and procedure as experiment 1; 39 screens, interleaved, sides random.
 (boxes agree to 0.001 mm; the snakes keep experiment 1's head outline).
 `npm run build:pdf:3` makes `data/lines-with-edges-2/questions-by-reference.pdf`.
 Its `experiment_id` is `exp2-lines-with-edges`, the one the handoff asked
-for, and it records to `lines_with_edges_2_prolific_*`
-(`supabase/migrations/0004_lines_with_edges_2_tables.sql`). The Prolific
+for, and it records to `lines_with_edges_study_2_prolific_*`
+(`supabase/migrations/0004_lines_with_edges_study_2_tables.sql`). The Prolific
 completion URL (`completion.redirectUrl` in `site/3/config.js`) is still
 blank: fill it in from the Prolific study before recruiting.
 

@@ -5,7 +5,7 @@
 -- it replaces record_rows() with a version that accepts every table of every
 -- study, so run 0001 and 0003 first (their tables must exist).
 --
---   lines_with_edges_2_prolific_sessions / _trials / _latest_sessions
+--   lines_with_edges_study_2_prolific_sessions / _trials / _latest_sessions
 --
 -- Same columns as the other Prolific tables, including the automation /
 -- attention checks classified by the classify_checks trigger (the correct
@@ -15,7 +15,7 @@
 do $$
 declare p text;
 begin
-  foreach p in array array['lines_with_edges_2_prolific'] loop
+  foreach p in array array['lines_with_edges_study_2_prolific'] loop
     execute format($f$
       create table if not exists %I (
         id uuid primary key default gen_random_uuid(),
@@ -127,7 +127,7 @@ declare
   correct text;
 begin
   correct := case
-    when TG_TABLE_NAME in ('lines_with_edges_sessions', 'lines_with_edges_prolific_sessions', 'lines_with_edges_2_prolific_sessions') then 'Lines and simple figures'
+    when TG_TABLE_NAME in ('lines_with_edges_sessions', 'lines_with_edges_prolific_sessions', 'lines_with_edges_study_2_prolific_sessions') then 'Lines and simple figures'
     when TG_TABLE_NAME in ('similarity_with_rotation_sessions', 'similarity_with_rotation_prolific_sessions') then 'Figures made of small squares'
   end;
   new.ai_check := case
@@ -148,7 +148,7 @@ $$;
 do $$
 declare p text;
 begin
-  foreach p in array array['lines_with_edges_2_prolific'] loop
+  foreach p in array array['lines_with_edges_study_2_prolific'] loop
     execute format('drop trigger if exists classify_checks on %I', p || '_sessions');
     execute format('create trigger classify_checks before insert on %I for each row execute function public.classify_checks()', p || '_sessions');
   end loop;
@@ -166,7 +166,7 @@ declare
 begin
   if p_table not in ('lines_with_edges_sessions', 'lines_with_edges_trials', 'similarity_with_rotation_sessions', 'similarity_with_rotation_trials',
                      'lines_with_edges_prolific_sessions', 'lines_with_edges_prolific_trials', 'similarity_with_rotation_prolific_sessions', 'similarity_with_rotation_prolific_trials',
-                     'lines_with_edges_2_prolific_sessions', 'lines_with_edges_2_prolific_trials') then
+                     'lines_with_edges_study_2_prolific_sessions', 'lines_with_edges_study_2_prolific_trials') then
     raise exception 'record_rows: unknown table %', p_table using errcode = '22023';
   end if;
   if p_rows is null or jsonb_typeof(p_rows) <> 'array' or jsonb_array_length(p_rows) = 0 or jsonb_array_length(p_rows) > 500 then

@@ -14,7 +14,7 @@
 
 - Study 1, study 2 and `site/shared/` behave exactly as before; `node tests/test.mjs` and `node tests/browser-test.mjs` stay green.
 - Experiment id `exp2-lines-with-edges`, name `Lines with edges 2`, folder `site/3`, URL `https://amittgur-dev.github.io/2AFC/3/`.
-- Tables `lines_with_edges_2_prolific_sessions`, `lines_with_edges_2_prolific_trials`, view `lines_with_edges_2_prolific_latest_sessions`.
+- Tables `lines_with_edges_study_2_prolific_sessions`, `lines_with_edges_study_2_prolific_trials`, view `lines_with_edges_study_2_prolific_latest_sessions`.
 - Family ids 9 to 17; names and groups exactly as `data/lines-with-edges-2/handoff/assets.csv`; conditions A/E/L/P/T; 40 assets, 39 trials, trial ids `family.n` in study-1 pair order (plain: L-P, L-T, P-T; edged: E-L, E-P, E-T, L-P, L-T, P-T).
 - SVG units are mm, tight bounding boxes, pure black (`#000`) ink, snake eyes white.
 - Consent text identical to study 1 except "39 screens"; check question options identical to study 1; redirect URL blank; stage 240 × 120 mm with study 1's positions.
@@ -72,23 +72,23 @@ for (const t of s3.trials) for (const rev of [false, true]) assert.ok(boundsOk(t
 
 **Interfaces:**
 - Consumes: `site/3/stimuli.js` from Task 1.
-- Produces: `config` with `experiment.id = 'exp2-lines-with-edges'`, `storage.tables = {sessions: 'lines_with_edges_2_prolific_sessions', trials: 'lines_with_edges_2_prolific_trials'}`, `layout` equal to study 1's, `study.consentText` as study 1 with `39 screens`, `localKey 'line-similarity:3:session:v1'`, `stimulusSetVersion '2026-12-21-handoff-v1'`, `completion.redirectUrl ''`.
+- Produces: `config` with `experiment.id = 'exp2-lines-with-edges'`, `storage.tables = {sessions: 'lines_with_edges_study_2_prolific_sessions', trials: 'lines_with_edges_study_2_prolific_trials'}`, `layout` equal to study 1's, `study.consentText` as study 1 with `39 screens`, `localKey 'line-similarity:3:session:v1'`, `stimulusSetVersion '2026-12-21-handoff-v1'`, `completion.redirectUrl ''`.
 
 - [ ] **Step 1: Failing tests** in `tests/test.mjs`: `config3.experiment.id === 'exp2-lines-with-edges'`; tables as above; `consentWords(config3).includes('39 screens')` and the rest of the consent text equals study 1's with that substitution; `config3.design.check.options` deep-equal study 1's; `config3.layout` deep-equal study 1's; `config3.storage.localKey !== config.storage.localKey`; `validateDesign(config3.design)` ok; `fits(5.11, 1366, 768, STAGE3)`.
 - [ ] **Step 2: Run** → FAIL (no `site/3/config.js`).
 - [ ] **Step 3: Scaffold and edit** `site/3` as in Interfaces; `index.html` identical to study 1's (the copy made by the scaffold) — confirm with `diff site/1/index.html site/3/index.html` (empty).
-- [ ] **Step 4: Browser test**: add a study-3 run modelled on the study-2 block: consent page, calibration, first trial shows a 9–17 family asset at the right pixel size, answer all 39 with the keyboard, final question, completion; assert the two `record_rows` posts name the `lines_with_edges_2_prolific_*` tables and the trial rows carry `experiment_id 'exp2-lines-with-edges'` and 39 rows.
+- [ ] **Step 4: Browser test**: add a study-3 run modelled on the study-2 block: consent page, calibration, first trial shows a 9–17 family asset at the right pixel size, answer all 39 with the keyboard, final question, completion; assert the two `record_rows` posts name the `lines_with_edges_study_2_prolific_*` tables and the trial rows carry `experiment_id 'exp2-lines-with-edges'` and 39 rows.
 - [ ] **Step 5: Run** `node tests/test.mjs` and `PLAYWRIGHT_MODULE=/opt/node-tools/node_modules/playwright/index.mjs node tests/browser-test.mjs` → PASS.
 - [ ] **Step 6: Commit.**
 
 ### Task 3: Supabase tables (migration 0004) and handoff tooling
 
 **Files:**
-- Create: `supabase/migrations/0004_lines_with_edges_2_tables.sql`
+- Create: `supabase/migrations/0004_lines_with_edges_study_2_tables.sql`
 - Modify: `supabase/README.md`, `handoff/analysis/README.md`, `handoff/analysis/supabase/pull_supabase.py` (TABLES), `handoff/analysis/supabase/queries.sql` (prefix note), `handoff/analysis/docs/01_experiments_and_design.md`, `handoff/analysis/docs/03_supabase_access.md`, `tools/build_analysis_handoff.py` (copies study 3 stimuli/data), `tests/test.mjs` (session/trial row columns vs migration, as for 0003)
 
-- [ ] **Step 1: Write the migration** as 0003 for the single prefix `lines_with_edges_2_prolific`; replace `classify_checks()` adding `lines_with_edges_2_prolific_sessions` to the "Lines and simple figures" case; replace `record_rows()` with the 10-table allow-list. Self-contained and re-runnable.
-- [ ] **Step 2: Validate locally**: start the PostgreSQL in the scratchpad `pgdir` (port 5499, db `handoff`; re-init if gone), run 0001, 0003, 0004 in order, then insert a session row through `record_rows('lines_with_edges_2_prolific_sessions', …)` with `ai_check_answer 'Lines and simple figures'` and check `ai_check = 'correct'`; insert a trial row; `select count(*) from lines_with_edges_2_prolific_latest_sessions` = 1.
+- [ ] **Step 1: Write the migration** as 0003 for the single prefix `lines_with_edges_study_2_prolific`; replace `classify_checks()` adding `lines_with_edges_study_2_prolific_sessions` to the "Lines and simple figures" case; replace `record_rows()` with the 10-table allow-list. Self-contained and re-runnable.
+- [ ] **Step 2: Validate locally**: start the PostgreSQL in the scratchpad `pgdir` (port 5499, db `handoff`; re-init if gone), run 0001, 0003, 0004 in order, then insert a session row through `record_rows('lines_with_edges_study_2_prolific_sessions', …)` with `ai_check_answer 'Lines and simple figures'` and check `ai_check = 'correct'`; insert a trial row; `select count(*) from lines_with_edges_study_2_prolific_latest_sessions` = 1.
 - [ ] **Step 3: Test** in `tests/test.mjs`: the column names of `sessionRow`/`trialRows` output all appear in 0004 (same check as for 0003).
 - [ ] **Step 4: Update the handoff files** (tables, study link, 39 screens, family 9–17 description, `data/lines-with-edges-2` copied into the handoff as `stimuli/lines-with-edges-2/`).
 - [ ] **Step 5: Run** `node tests/test.mjs` and `python3 tools/build_analysis_handoff.py /tmp/claude-0/s/396161835681/scratchpad/handoff-out` → PASS / builds.
