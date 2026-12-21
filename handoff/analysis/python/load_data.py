@@ -141,7 +141,7 @@ def clean(sessions, trials, one_per_participant=True):
 def attach_stimuli(trials, exp, stimuli_dir):
     """Join stimulus metadata (assets.csv of the handoff's stimuli folder) for the chosen, left and right objects."""
     assets = pd.read_csv(os.path.join(stimuli_dir, 'assets.csv'), dtype=str, keep_default_na=False)
-    if exp == 1:
+    if exp in (1, 3):
         cols = ['asset_id', 'condition_code', 'notation', 'body_operation', 'edge_operation', 'total_width_mm', 'total_height_mm']
     else:
         cols = ['asset_id', 'stimulus', 'relation_to_reference', 'description', 'shape', 'sub_shape', 'base_rotation', 'sub_rotation', 'figure_width_mm', 'figure_height_mm']
@@ -155,7 +155,7 @@ def attach_stimuli(trials, exp, stimuli_dir):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--exp', type=int, choices=[1, 2], required=True)
+    ap.add_argument('--exp', type=int, choices=[1, 2, 3], required=True, help='1 Lines with edges, 2 Similarity with rotation, 3 Lines with edges 2')
     ap.add_argument('--sessions', required=True, help='*_sessions export (CSV or JSON)')
     ap.add_argument('--trials', required=True, help='*_trials export (CSV or JSON)')
     ap.add_argument('--stimuli', help="the handoff's stimuli/exp<N>_... folder (adds stimulus metadata)")

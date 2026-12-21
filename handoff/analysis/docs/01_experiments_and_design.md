@@ -114,7 +114,41 @@ Participant flow: the same as experiment 1 (welcome page, consent page,
 calibration, instructions, the 24 screens, the final page with the Prolific
 return); no age and gender page.
 
-## Randomisation and counterbalancing (both experiments)
+## Experiment 3: Lines with edges 2
+
+`experiment_id = 'exp2-lines-with-edges'` (the id the researcher's handoff of
+21 December 2026 asked for; the folder and site are `/3/`), 39 screens,
+stimulus set `2026-12-21-handoff-v1`. The same task, layout, conditions and
+condition codes as experiment 1; family ids continue experiment 1's.
+
+Nine figures. Five plain lines whose thickness:length ratio runs from 1:10 to
+1:1.77 (thickness 2^(k/2) mm for k = 4, 5, 6, 7, 9), and four figures whose
+objects are no longer at the ends of the line: arrowheads or a snake's head
+in the middle of the line (families 14, 15) or floating above it (16, 17).
+Code E here means "objects enlarged" (doubled about their own centres); P
+doubles everything including the objects' distance from the midpoint.
+
+| Family | Figure | Object | Body A (length x thickness, mm) | Objects A | Screens |
+|---|---|---|---|---|---|
+| 9 | 6 | Plain line 1:10 | 40 x 4 | none | L vs P, L vs T, P vs T |
+| 10 | 7 | Plain line 1:7.07 | 40 x 5.66 | none | the same three |
+| 11 | 8 | Plain line 1:5 | 40 x 8 | none | the same three |
+| 12 | 9 | Plain line 1:3.54 | 40 x 11.31 | none | the same three |
+| 13 | 10 | Plain line 1:1.77 | 40 x 22.63 | none | the same three |
+| 14 | 11 | Double-headed arrow, heads in the middle of the line | 36 x 0.9 | two heads 4.5 x 4.5 on the line, centres 9 mm either side of the midpoint | E vs L, E vs P, E vs T, L vs P, L vs T, P vs T |
+| 15 | 12 | Snake, head in the middle of the body | 36 x 1.8 | head 7.92 x 5.94 centred on the body | the same six |
+| 16 | 13 | Double-headed arrow, heads above the line | 36 x 0.9 | the same heads, centres 10.8 mm above the line's axis | the same six |
+| 17 | 14 | Snake, head above the body | 36 x 1.8 | the same head, centre 10.8 mm above the axis | the same six |
+
+`group_name` is `plain line`, `objects in the middle` or `objects above the
+line`. Question ids follow experiment 1's rule (`14.1` = arrow E vs L, `9.3` =
+plain line P vs T); `stimuli/exp3_lines_with_edges_2/` has the drawings and
+tables, including the researcher's own handoff files (`designer-*`), against
+which the drawn stimuli were checked (every bounding box agrees to 0.001 mm;
+the snake's head keeps experiment 1's outline). Participant flow as
+experiment 1, with 39 screens.
+
+## Randomisation and counterbalancing (all experiments)
 
 - All screens are shuffled per participant with a seeded random generator;
   the seed is in `design.seed` of the session row and the resulting order in
@@ -147,5 +181,6 @@ responses and is drawn again with timing restarted once the problem clears;
 ## Versions
 
 `protocol_version 2026-10-06-v1`, `layout_version 2026-10-07-unit-lines-v2`,
-`consent_version 2026-10-08-v2` (experiment 1), stimulus sets as above. Every
+`consent_version 2026-10-08-v2` (experiment 1; the Prolific runs carry
+`2026-12-20-v5`, experiment 3 `2026-12-21-v1`), stimulus sets as above. Every
 row carries these, so later changes can be told apart.

@@ -76,11 +76,23 @@ different roles (for example S003 is the reference of question 3 and a
 comparison in questions 1, 2 and 4), which is a feature of the design, not an
 error. No demographics and no control question in this experiment.
 
-## Joining the two experiments
+## Experiment 3: Lines with edges 2
 
-Participants typed their own 8-digit code in both studies. Join on
-`participant_id`; expect some codes present in only one experiment or typed
-differently. Report the overlap.
+The same pair types and analyses as experiment 1, on the new figures. Two
+questions are specific to this set: how the L/P/T preferences change as the
+reference's thickness:length ratio runs from 1:10 to 1:1.77 (families 9 to
+13, continuing experiment 1's 1:40 to 1:1.25 plain lines, so the two sets
+together cover 1:40 to 1:1.25 in nine steps), and whether an object that
+sits in the middle of the line (families 14, 15) or floats above it (16, 17)
+behaves like the edge objects of experiment 1 (families 5 to 7). Family ids
+do not overlap between the two experiments, so the trial tables can be
+concatenated (keep `experiment_id`).
+
+## Joining the experiments
+
+Prolific supplies the participant id (`participant_id` is the Prolific id).
+Join on it; the pilot runs used a typed 8-digit code instead. Expect some
+ids present in only one experiment. Report the overlap.
 
 ## Exclusions and data quality
 
