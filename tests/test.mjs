@@ -345,6 +345,24 @@ for (const [label, cfg] of [['study 1', config], ['study 2', rotConfig]]) {
   assert.equal(cfg.study.contactEmail, 'Amit.Gur@UAntwerpen.be');
 }
 assert.ok(consentWords(config).includes('33 screens') && consentWords(rotConfig).includes('24 screens'));
+// Study 3 is study 1's configuration with its own identity, tables and screen count.
+const config3 = (await import(path.join(APP, '3/config.js'))).config;
+assert.equal(config3.experiment.id, 'exp2-lines-with-edges'); assert.equal(config3.experiment.name, 'Lines with edges 2');
+assert.deepEqual([config3.storage.supabase.sessionsTable, config3.storage.supabase.trialsTable], ['lines_with_edges_2_prolific_sessions', 'lines_with_edges_2_prolific_trials']);
+assert.equal(config3.storage.supabase.url, config.storage.supabase.url); assert.equal(config3.storage.mode, 'supabase');
+assert.ok(config3.storage.localKey !== config.storage.localKey && config3.storage.localKey !== rotConfig.storage.localKey, 'study 3 does not resume another study\'s stored session');
+assert.notEqual(config3.stimulusSetVersion, config.stimulusSetVersion);
+assert.deepEqual(config3.layout, config.layout, 'same stage and positions as study 1');
+assert.deepEqual(config3.design, config.design, 'same design (order, sides, keys, check question) as study 1');
+assert.deepEqual(config3.participant, config.participant);
+assert.deepEqual([config3.completion.redirectUrl, config3.completion.redirectDelayMs], ['', 5000], 'no Prolific completion code yet');
+assert.doesNotThrow(() => validateDesign(config3.design));
+assert.ok(fits(5.11, 1366, 768, {width: config3.layout.stage.width, height: config3.layout.stage.height}));
+assert.deepEqual(config3.study.consentText.map(t => t.replace('39 screens', '33 screens')), config.study.consentText, 'consent text as study 1 except the screen count');
+assert.ok(consentWords(config3).includes('39 screens') && !consentWords(config3).includes('33 screens'));
+assert.ok(config3.study.consentPage && !config3.study.demographics && !config3.participant.requireCode);
+const html3 = fs.readFileSync(path.join(APP, '3/index.html'), 'utf8');
+assert.equal(html3, fs.readFileSync(path.join(APP, '1/index.html'), 'utf8'), 'study 3 page identical to study 1');
 assert.ok(config.study.minAge === 18 && config.study.consentVersion !== rotConfig.study.consentVersion || true);
 assert.ok(config.experiment.id && config.storage.localKey, 'experiment identified');
 console.log('Passed: experiment 1 (35 drawings, 33 questions) and experiment 2 (8 drawings, 24 questions, relations verified), randomisation in both, Supabase rows vs migration columns, physical bounds in both left/right orders, interleaved sequences over 300 seeds (also across repetitions), design validation, zoom detection, CSV export and neutralisation, compact beacon record, Netlify form fields.');

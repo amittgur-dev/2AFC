@@ -25,6 +25,8 @@ const sbPosts = []; // Supabase-style inserts: {table, query, apikey, auth, pref
 const configSource = fs.readFileSync(path.join(APP, '1/config.js'), 'utf8');
 const configSource2 = fs.readFileSync(path.join(APP, '2/config.js'), 'utf8');
 let configVariant2 = null; // study 2: null (deployed pilot config) or 'supabase'
+const configSource3 = fs.readFileSync(path.join(APP, '3/config.js'), 'utf8');
+let configVariant3 = null; // study 3: null (deployed config) or 'supabase' (pointed at this server's fake Supabase)
 const configFor2 = () => { const c = configSource2.replace(/supabase: \{url: '[^']*', anonKey: '[^']*'/, `supabase: {url: '${base}supabase/', anonKey: 'test-anon-key'`).replace('requireCode: false', 'requireCode: true'); assert.notEqual(c, configSource2); return c; }; // study 2 run keeps exercising the typed code
 // Variants: 'supabase' (deployed settings with the download buttons, code
 // and session memory on, pointed at this server's fake Supabase), 'netlify'
@@ -52,6 +54,7 @@ const server = http.createServer((req, res) => {
     }); return;
   }
   if (req.url.split('?')[0] === '/1/config.js' && configVariant) { res.writeHead(200, {'Content-Type': 'text/javascript', 'Cache-Control': 'no-store'}); return res.end(configFor(configVariant)); }
+  if (req.url.split('?')[0] === '/3/config.js' && configVariant3) { res.writeHead(200, {'Content-Type': 'text/javascript', 'Cache-Control': 'no-store'}); return res.end(fakeSupabase(configSource3)); }
   if (req.url.split('?')[0] === '/2/config.js' && configVariant2) { res.writeHead(200, {'Content-Type': 'text/javascript', 'Cache-Control': 'no-store'}); return res.end(configFor2()); }
   let file = path.join(APP, req.url.split('?')[0]);
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
@@ -424,6 +427,56 @@ configVariant2 = null;
 assert.equal(rotSaved.participant_id, '12345678', 'typed code is trimmed'); assert.equal(rotSaved.participant_id_source, 'typed');
 assert.ok(rotSaved.design.randomizeTrialOrder && rotSaved.design.sideAssignment === 'random' && rotSaved.design.controlPosition === 'random');
 
+// Study 3 (Lines with edges 2) is study 1's flow with the handoff's 39
+// screens and its own tables: Prolific link, consent page, calibration,
+// arrow keys, final question, completion.
+configVariant3 = 'supabase';
+const {assets: assets3, trials: trials3} = await import(path.join(APP, '3/stimuli.js'));
+const sb3 = sbPosts.length;
+const pageS3 = await pilot.newPage();
+pageS3.on('pageerror', e => errors.push(String(e)));
+await pageS3.goto(base + '3/?PROLIFIC_PID=5f3b2c9d8e7a6b5c4d3e2f1b&reset=1');
+assert.ok(await pageS3.isHidden('#code-row'), 'study 3 asks for no code');
+assert.ok((await pageS3.textContent('#information')).includes('desktop or laptop computer'));
+await pageS3.click('#begin');
+assert.equal((await pageS3.evaluate(() => lineSimilarityState())).mode, 'consent-page', 'study 3 has a consent page');
+assert.ok((await pageS3.textContent('#consent-page')).includes('39 screens'));
+await pageS3.check('#consent-agree'); await pageS3.click('#consent-continue');
+assert.equal((await pageS3.evaluate(() => lineSimilarityState())).mode, 'calibration', 'no age and gender page');
+await pageS3.evaluate(w => { const r = document.getElementById('card-size'); r.value = w; r.dispatchEvent(new Event('input')); }, 85.6 * target);
+await pageS3.click('#confirm-card');
+await pageS3.waitForSelector('#start:not([disabled])'); await pageS3.click('#start');
+await pageS3.waitForFunction(() => lineSimilarityState().ready);
+const sS3 = await pageS3.evaluate(() => lineSimilarityState());
+assert.equal(sS3.total, 39); assert.ok(sS3.presentation.family_id >= 9 && sS3.presentation.family_id <= 17, 'a handoff family: ' + sS3.presentation.family_id);
+const objsS3 = await pageS3.$$eval('#stage .object', els => els.map(e => ({w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height, src: e.querySelector('img').currentSrc})));
+assert.equal(objsS3.length, 3);
+for (const [i, label] of [['reference', 'A'], ['left', 'B'], ['right', 'C']]) {
+  const id = sS3.presentation[i + '_asset_id'] ?? `${sS3.presentation.family_id}-${sS3.presentation[i + '_condition'] ?? 'A'}`;
+  const o = objsS3[['A', 'B', 'C'].indexOf(label)];
+  assert.ok(Math.abs(o.w - assets3[id].widthMm * ppmm) < .5 && Math.abs(o.h - assets3[id].heightMm * ppmm) < .5, `${id} drawn at its size: ${o.w} x ${o.h} px`);
+  assert.ok(o.src.endsWith(`/3/assets/${id}.svg`), o.src);
+}
+if (shots) await pageS3.screenshot({path: path.join(shots, 'study3-trial-1.png')});
+for (let i = 0; i < 39; i++) { await pageS3.waitForFunction(n => lineSimilarityState().ready && lineSimilarityState().completed === n, i); await pageS3.keyboard.press(i % 3 ? 'ArrowLeft' : 'ArrowRight'); }
+await answerCheck(pageS3);
+await pageS3.waitForFunction(() => lineSimilarityState().mode === 'complete' && lineSimilarityState().submitted, null, {timeout: 60000})
+  .catch(async e => { throw new Error('study 3 completion wait failed: state=' + JSON.stringify(await pageS3.evaluate(() => lineSimilarityState())) + ' status="' + await pageS3.textContent('#submit-status') + '" ' + e.message); });
+assert.ok((await pageS3.evaluate(() => document.getElementById('complete').innerText)).includes('redirected to Prolific'));
+const posts3 = sbPosts.slice(sb3);
+assert.deepEqual(posts3.map(p => p.table), ['lines_with_edges_2_prolific_sessions', 'lines_with_edges_2_prolific_trials'], 'study 3 writes to its own tables');
+const sess3 = posts3[0].rows[0];
+assert.equal(sess3.experiment_id, 'exp2-lines-with-edges'); assert.equal(sess3.experiment_name, 'Lines with edges 2'); assert.equal(sess3.participant_id, '5f3b2c9d8e7a6b5c4d3e2f1b');
+assert.equal(sess3.submitted_status, 'complete'); assert.equal(sess3.trials_completed, 39); assert.equal(sess3.trials_total, 39); assert.equal(sess3.ai_check_answer, 'Lines and simple figures');
+assert.equal(posts3[1].rows.length, 39);
+assert.equal(new Set(posts3[1].rows.map(r => r.trial_id)).size, 39, 'every one of the 39 questions answered once');
+assert.deepEqual([...new Set(posts3[1].rows.map(r => r.family_id))].sort((a, b) => a - b), [9, 10, 11, 12, 13, 14, 15, 16, 17]);
+assert.ok(posts3[1].rows.every(r => r.experiment_id === 'exp2-lines-with-edges' && r.response_method === 'keyboard' && [r.left_condition, r.right_condition].includes(r.chosen_condition) && r.reaction_time_ms > 0));
+for (const r of posts3[1].rows) { const t = trials3.find(t => t.id === r.trial_id); assert.ok(t && r.family_name === t.name && r.group_name === t.group && Math.abs(r.reference_width_mm - assets3[`${t.family}-A`].widthMm) < .01, r.trial_id); }
+assert.ok(posts3[1].rows.some(r => r.side_assignment === 'reversed') && posts3[1].rows.some(r => r.side_assignment === 'canonical'), 'both side assignments occur');
+configVariant3 = null;
+await pageS3.close();
+
 // The deployed form of a study: built into its own folder and served at the root.
 const {execFileSync} = await import('node:child_process');
 const os = await import('node:os');
@@ -478,4 +531,4 @@ server1.close(); fs.rmSync(built1, {recursive: true, force: true});
 
 assert.deepEqual(errors.filter(e => !/Failed to load resource/.test(e)), [], 'no page errors beyond the deliberately aborted image loads');
 await browser.close(); server.close();
-console.log('Passed real-browser flow: Supabase inserts for both studies (keepalive on leaving, completion), both studies as built for deployment, calibration at 5.11 px/mm, calibrated object sizes, tab-hidden re-presentation, keyboard and mouse responses, double-response guard, onset-based timing, reload recovery with identical order, fit block, zoom invalidation, failed image load, completion post under the beacon cap, completion-page stability, repeat-visit guard, participant switch, Safari-style zoom, failed-submission fallback and CSV download.');
+console.log('Passed real-browser flow: Supabase inserts for all three studies (keepalive on leaving, completion), both studies as built for deployment, calibration at 5.11 px/mm, calibrated object sizes, tab-hidden re-presentation, keyboard and mouse responses, double-response guard, onset-based timing, reload recovery with identical order, fit block, zoom invalidation, failed image load, completion post under the beacon cap, completion-page stability, repeat-visit guard, participant switch, Safari-style zoom, failed-submission fallback and CSV download.');
