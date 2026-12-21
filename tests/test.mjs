@@ -320,7 +320,7 @@ assert.ok(!fs.existsSync(path.join(APP, 'index.html')) && !fs.existsSync(path.jo
 // Each study builds into its own publish folder with the shared runner beside it.
 const {execFileSync} = await import('node:child_process');
 const os = await import('node:os');
-for (const [study, nAssets] of [['1', 35], ['2', 8]]) {
+for (const [study, nAssets] of [['1', 35], ['2', 8], ['3', 40]]) {
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'study-'));
   execFileSync('node', [path.join(APP, '../tools/build_site.mjs'), study, outDir]);
   for (const f of ['index.html', 'main.js', 'config.js', 'stimuli.js', 'shared/app.js', 'shared/design.js', 'shared/storage.js', 'shared/geometry.js', 'shared/style.css']) assert.ok(fs.existsSync(path.join(outDir, f)), `study ${study} build has ${f}`);
@@ -329,6 +329,12 @@ for (const [study, nAssets] of [['1', 35], ['2', 8]]) {
   assert.ok(built.includes('./shared/style.css') && built.includes('./shared/app.js') && !built.includes('../shared/'), `study ${study} build references shared/ at its root`);
   fs.rmSync(outDir, {recursive: true, force: true});
 }
+// The GitHub Pages build serves every study and the preview from one folder.
+{ const pagesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pages-'));
+  execFileSync('node', [path.join(APP, '../tools/build_pages.mjs'), pagesDir]);
+  for (const f of ['1/index.html', '1/assets/1-A.svg', '2/index.html', '3/index.html', '3/assets/9-A.svg', '3/assets/13-P.svg', '3/shared/app.js', 'preview/index.html', '.nojekyll']) assert.ok(fs.existsSync(path.join(pagesDir, f)), 'Pages build has ' + f);
+  assert.equal(fs.readdirSync(path.join(pagesDir, '3/assets')).length, 40);
+  fs.rmSync(pagesDir, {recursive: true, force: true}); }
 const toml = fs.readFileSync(path.join(APP, '../netlify.toml'), 'utf8');
 assert.ok(toml.includes('command = "node tools/build_site.mjs"') && toml.includes('publish = "dist"'), 'Netlify builds one study per project');
 assert.throws(() => design.buildDesign(config.design, 1, []), /trials/);

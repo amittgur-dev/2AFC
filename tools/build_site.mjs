@@ -5,7 +5,8 @@
 //
 // Usage: node tools/build_site.mjs [study] [outDir]
 //   study  : folder under site/ ('1' Lines with edges, '2' Similarity with
-//            rotation); defaults to the STUDY environment variable, then '1'.
+//            rotation, '3' Lines with edges 2); defaults to the STUDY
+//            environment variable, then '1'.
 //   outDir : defaults to dist/
 // Netlify runs this as the build command (netlify.toml); the second project
 // sets the environment variable STUDY=2 and nothing else.
