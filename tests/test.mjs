@@ -297,6 +297,30 @@ assert.deepEqual([config.storage.supabase.sessionsTable, config.storage.supabase
   for (const tbl of ['lines_with_edges_prolific_sessions', 'lines_with_edges_prolific_trials', 'similarity_with_rotation_prolific_sessions', 'similarity_with_rotation_prolific_trials', 'lines_with_edges_study_2_prolific_sessions', 'lines_with_edges_study_2_prolific_trials', 'lines_with_edges_sessions', 'lines_with_edges_trials', 'similarity_with_rotation_sessions', 'similarity_with_rotation_trials']) assert.ok(sql4.includes(`'${tbl}'`), 'record_rows (0004) accepts ' + tbl);
   assert.ok(/when TG_TABLE_NAME in \([^)]*'lines_with_edges_study_2_prolific_sessions'[^)]*\) then 'Lines and simple figures'/.test(sql4), 'the trigger knows study 3\'s correct option');
   for (const col of [...sessionCols, ...trialCols]) assert.ok(sql4.includes('\n        ' + col + ' '), '0004 has column ' + col); }
+// Every migration that (re)defines record_rows must accept every table of every study: the files are
+// re-run after updates in any order, and the last one run decides which tables the browser may write to.
+{ const allTables = ['lines_with_edges_sessions', 'lines_with_edges_trials', 'similarity_with_rotation_sessions', 'similarity_with_rotation_trials',
+    'lines_with_edges_prolific_sessions', 'lines_with_edges_prolific_trials', 'similarity_with_rotation_prolific_sessions', 'similarity_with_rotation_prolific_trials',
+    'lines_with_edges_study_2_prolific_sessions', 'lines_with_edges_study_2_prolific_trials'];
+  const dir = path.join(APP, '../supabase/migrations');
+  const defining = fs.readdirSync(dir).filter(f => fs.readFileSync(path.join(dir, f), 'utf8').includes('create or replace function public.record_rows'));
+  assert.deepEqual(defining, ['0001_experiment_tables.sql', '0003_prolific_tables.sql', '0004_lines_with_edges_study_2_tables.sql'], 'migrations defining record_rows');
+  for (const f of defining) {
+    const allow = fs.readFileSync(path.join(dir, f), 'utf8').match(/if p_table not in \(([^)]*)\) then/)[1];
+    for (const tbl of allTables) assert.ok(allow.includes(`'${tbl}'`), `${f}: record_rows accepts ${tbl} (re-running it must not break any study)`);
+  } }
+// Likewise every copy of the classify_checks trigger function must know the correct final-question option of every
+// study's sessions table, or re-running an older file marks a newer study's correct answers 'other'.
+{ const dir = path.join(APP, '../supabase/migrations');
+  const defining = fs.readdirSync(dir).filter(f => fs.readFileSync(path.join(dir, f), 'utf8').includes('create or replace function public.classify_checks'));
+  assert.deepEqual(defining, ['0002_bot_checks.sql', '0003_prolific_tables.sql', '0004_lines_with_edges_study_2_tables.sql'], 'migrations defining classify_checks');
+  for (const f of defining) {
+    const sql = fs.readFileSync(path.join(dir, f), 'utf8');
+    const lines = sql.match(/when TG_TABLE_NAME in \(([^)]*)\) then 'Lines and simple figures'/);
+    const squares = sql.match(/when TG_TABLE_NAME in \(([^)]*)\) then 'Figures made of small squares'/);
+    for (const tbl of ['lines_with_edges_sessions', 'lines_with_edges_prolific_sessions', 'lines_with_edges_study_2_prolific_sessions']) assert.ok(lines && lines[1].includes(`'${tbl}'`), `${f}: classify_checks knows the correct option of ${tbl}`);
+    for (const tbl of ['similarity_with_rotation_sessions', 'similarity_with_rotation_prolific_sessions']) assert.ok(squares && squares[1].includes(`'${tbl}'`), `${f}: classify_checks knows the correct option of ${tbl}`);
+  } }
 const sRow = sessionRow({...bigSession, submissions: [], completion_status: 'complete', experiment_id: 'e', experiment_name: 'E', design: {seed: 1}}, 'complete');
 const generated = new Set(['id', 'created_at', 'ai_check', 'hidden_field_filled']); // ai_check and hidden_field_filled are set by the database trigger (migration 0002)
 assert.deepEqual(Object.keys(sRow).filter(k => !sessionCols.includes(k)), [], 'session row keys exist as columns');

@@ -21,13 +21,16 @@ be read, changed or deleted with it.
    - `similarity_with_rotation_prolific_sessions`, `similarity_with_rotation_prolific_trials`, `similarity_with_rotation_prolific_latest_sessions`
    - `lines_with_edges_study_2_prolific_sessions`, `lines_with_edges_study_2_prolific_trials`, `lines_with_edges_study_2_prolific_latest_sessions` (0004)
 
-   It is safe to run again, and must be run again after an update that adds
-   columns (such as `age` and `gender`); rows sent before that lack those
-   columns but keep the values inside `record`.
+   Each file is safe to run again, and must be run again after an update that
+   adds columns (such as `age` and `gender`); rows sent before that lack those
+   columns but keep the values inside `record`. Every file carries the same
+   copy of the insert function `record_rows`, which accepts the tables of all
+   studies, so re-running an older file does not lock a newer study out; after
+   any re-run, finish with the newest file (currently 0004) all the same.
 2. The project URL and publishable (anon) key are in `site/1/config.js`,
    `site/2/config.js` and `site/3/config.js` (`storage.supabase.url`, `storage.supabase.anonKey`)
-   with `storage.mode: 'supabase'`. If the key is ever rotated, update both
-   files and push; GitHub Pages redeploys.
+   with `storage.mode: 'supabase'`. If the key is ever rotated, update all
+   three files and push; GitHub Pages redeploys.
 3. Run through each experiment once and check **Table Editor** for the rows.
 
 ## What is stored

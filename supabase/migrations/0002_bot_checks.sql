@@ -23,9 +23,9 @@ as $$
 declare
   correct text;
 begin
-  correct := case TG_TABLE_NAME
-    when 'lines_with_edges_sessions' then 'Lines and simple figures'
-    when 'similarity_with_rotation_sessions' then 'Figures made of small squares'
+  correct := case
+    when TG_TABLE_NAME in ('lines_with_edges_sessions', 'lines_with_edges_prolific_sessions', 'lines_with_edges_study_2_prolific_sessions') then 'Lines and simple figures'
+    when TG_TABLE_NAME in ('similarity_with_rotation_sessions', 'similarity_with_rotation_prolific_sessions') then 'Figures made of small squares'
   end;
   new.ai_check := case
     when new.ai_check_answer is null then null
