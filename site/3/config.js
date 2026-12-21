@@ -151,8 +151,9 @@ export const config = {
     // Prolific completion URL, e.g. 'https://app.prolific.com/submissions/complete?cc=XXXXXXXX'
     // (the completion code from the Prolific study page). The final page
     // redirects there after redirectDelayMs once the responses are saved.
-    // Not yet set for this study: fill in the completion code of its Prolific study.
-    redirectUrl: '',
+    // This study was duplicated from the Lines with edges study in Prolific
+    // and so carries the same completion code.
+    redirectUrl: 'https://app.prolific.com/submissions/complete?cc=C130AK86',
     redirectDelayMs: 5000,
   },
 };

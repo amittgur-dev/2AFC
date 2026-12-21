@@ -366,7 +366,7 @@ assert.notEqual(config3.stimulusSetVersion, config.stimulusSetVersion);
 assert.deepEqual(config3.layout, config.layout, 'same stage and positions as study 1');
 assert.deepEqual(config3.design, config.design, 'same design (order, sides, keys, check question) as study 1');
 assert.deepEqual(config3.participant, config.participant);
-assert.deepEqual([config3.completion.redirectUrl, config3.completion.redirectDelayMs], ['', 5000], 'no Prolific completion code yet');
+assert.deepEqual([config3.completion.redirectUrl, config3.completion.redirectDelayMs], ['https://app.prolific.com/submissions/complete?cc=C130AK86', 5000], 'the duplicated Prolific study carries the same completion code; final page shown 5 s before the redirect');
 assert.doesNotThrow(() => validateDesign(config3.design));
 assert.ok(fits(5.11, 1366, 768, {width: config3.layout.stage.width, height: config3.layout.stage.height}));
 assert.deepEqual(config3.study.consentText.map(t => t.replace('39 screens', '33 screens')), config.study.consentText, 'consent text as study 1 except the screen count');
