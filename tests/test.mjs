@@ -53,15 +53,20 @@ const boxFor = (assetId, label) => {
   return {x0: x - a.widthMm / 2, x1: x + a.widthMm / 2, y0: y - a.heightMm / 2, y1: y + a.heightMm / 2};
 };
 const disjoint = (a, b) => a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0;
-for (const t of trials) for (const reversed of [false, true]) {
-  const left = reversed ? t.right : t.left, right = reversed ? t.left : t.right;
-  const boxes = [boxFor(`${t.family}-A`, 'A'), boxFor(`${t.family}-${left}`, 'B'), boxFor(`${t.family}-${right}`, 'C')];
-  for (const b of boxes) assert.ok(b.x0 > 0 && b.x1 < STAGE1.width && b.y0 - LABEL.offsetAboveMm > 0 && b.y1 < STAGE1.height, `${t.id} inside stage`);
-  assert.ok(boxes[2].x0 - boxes[1].x1 >= 40 - 1e-6, `${t.id} at least 40 mm between B and C`);
-  const labels = boxes.map(b => ({x0: (b.x0 + b.x1) / 2 - 4, x1: (b.x0 + b.x1) / 2 + 4, y0: b.y0 - LABEL.offsetAboveMm, y1: b.y0 - LABEL.offsetAboveMm + LABEL.fontSizeMm}));
-  const all = [...boxes, ...labels];
-  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) assert.ok(disjoint(all[i], all[j]), `${t.id} no overlap`);
-}
+// (The same check serves study 3, which uses study 1's layout.)
+const checkBounds = (trialsX, assetsX, POS, SIZE, label) => {
+  const box = (assetId, l) => { const a = assetsX[assetId]; const [x, y] = POS[l]; return {x0: x - a.widthMm / 2, x1: x + a.widthMm / 2, y0: y - a.heightMm / 2, y1: y + a.heightMm / 2}; };
+  for (const t of trialsX) for (const reversed of [false, true]) {
+    const left = reversed ? t.right : t.left, right = reversed ? t.left : t.right;
+    const boxes = [box(`${t.family}-A`, 'A'), box(`${t.family}-${left}`, 'B'), box(`${t.family}-${right}`, 'C')];
+    for (const b of boxes) assert.ok(b.x0 > 0 && b.x1 < SIZE.width && b.y0 - LABEL.offsetAboveMm > 0 && b.y1 < SIZE.height, `${label} ${t.id} inside stage`);
+    assert.ok(boxes[2].x0 - boxes[1].x1 >= 40 - 1e-6, `${label} ${t.id} at least 40 mm between B and C`);
+    const labels = boxes.map(b => ({x0: (b.x0 + b.x1) / 2 - 4, x1: (b.x0 + b.x1) / 2 + 4, y0: b.y0 - LABEL.offsetAboveMm, y1: b.y0 - LABEL.offsetAboveMm + LABEL.fontSizeMm}));
+    const all = [...boxes, ...labels];
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) assert.ok(disjoint(all[i], all[j]), `${label} ${t.id} no overlap`);
+  }
+};
+checkBounds(trials, assets, POS1, STAGE1, 'study 1');
 assert.ok(fits(5.11, 1164, 712) && fits(5.11, 1440, 900) && fits(3.78, 1200, 800) && !fits(3.78, 800, 600));
 assert.deepEqual(requiredPixels(5), {width: 1132, height: 690});
 assert.deepEqual(requiredPixels(5, STAGE1), {width: 1232, height: 690});
@@ -196,6 +201,33 @@ for (let q = 1; q <= 8; q++) {
 }
 assert.equal(new Set(Object.values(rot.assets).map(a => a.src)).size, 8, 'eight distinct drawings shared between questions');
 assert.ok(!Object.values(rot.assets).some(a => fs.readFileSync(path.join(APP, '2', a.src), 'utf8').includes('#111')), 'pure black artwork');
+// Experiment 3: Lines with edges 2, the researcher's handoff of 21 December
+// 2026 (data/lines-with-edges-2/handoff): families 9-17, 40 drawings, 39
+// screens, drawn by tools/build_lines_stimuli.py to the handoff's sizes.
+const s3 = await import(path.join(APP, '3/stimuli.js'));
+assert.equal(s3.trials.length, 39);
+assert.equal(Object.keys(s3.assets).length, 40);
+const handoffRows = fs.readFileSync(path.join(APP, '../data/lines-with-edges-2/handoff/assets.csv'), 'utf8').trim().split('\n').slice(1)
+  .map(l => l.match(/("[^"]*"|[^,]*)(,|$)/g).map(c => c.replace(/,$/, '').replace(/^"|"$/g, '')));
+assert.equal(handoffRows.length, 40);
+for (const [id, family, name, group, , , w, h] of handoffRows) {
+  const a = s3.assets[id];
+  assert.ok(a && Math.abs(a.widthMm - +w) <= 0.01 && Math.abs(a.heightMm - +h) <= 0.01, `${id}: ${a?.widthMm} x ${a?.heightMm} mm, handoff ${w} x ${h}`);
+  assert.ok(fs.existsSync(path.join(APP, '3', a.src)) && fs.readFileSync(path.join(APP, '3', a.src), 'utf8').includes('<svg'), id + ' drawing exists');
+  const t = s3.trials.find(t => t.family === +family);
+  assert.ok(t && t.name === name && t.group === group, `${id}: family ${family} named "${name}" (${group})`);
+}
+for (const f of [9, 10, 11, 12, 13]) assert.deepEqual(s3.trials.filter(t => t.family === f).map(t => t.id + ':' + t.left + t.right), [`${f}.1:LP`, `${f}.2:LT`, `${f}.3:PT`], `family ${f}: three screens`);
+for (const f of [14, 15, 16, 17]) assert.deepEqual(s3.trials.filter(t => t.family === f).map(t => t.id + ':' + t.left + t.right), [`${f}.1:EL`, `${f}.2:EP`, `${f}.3:ET`, `${f}.4:LP`, `${f}.5:LT`, `${f}.6:PT`], `family ${f}: six screens`);
+assert.deepEqual(s3.trials.map(t => t.source), [...Array(15).fill(0).map((_, i) => `figure ${6 + Math.floor(i / 3)}`), ...Array(24).fill(0).map((_, i) => `figure ${11 + Math.floor(i / 6)}`)]);
+const m3 = fs.readFileSync(path.join(APP, '../data/lines-with-edges-2/measurements.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.match(/("[^"]*"|[^,]*)(,|$)/g).map(c => c.replace(/,$/, '').replace(/^"|"$/g, '')));
+assert.equal(m3.length, 40);
+for (const [id, family, , variant, , , , length, thickness] of m3) {
+  const base = {9: [40, 4], 10: [40, 5.657], 11: [40, 8], 12: [40, 11.314], 13: [40, 22.627], 14: [36, .9], 15: [36, 1.8], 16: [36, .9], 17: [36, 1.8]}[family];
+  assert.ok(Math.abs(+length - (variant === 'L' || variant === 'P' ? base[0] * 2 : base[0])) < 1e-9, id + ' body length');
+  assert.ok(Math.abs(+thickness - (variant === 'P' || variant === 'T' ? base[1] * 2 : base[1])) < 1e-3, id + ' body thickness');
+}
+checkBounds(s3.trials, s3.assets, POS1, STAGE1, 'study 3');
 const expectedNames = ['Square of squares (texture)', 'Square of diamonds (texture)', 'Diamond of squares (texture)', 'Diamond of diamonds (texture)',
   'Square of squares (four figurative parts)', 'Square of diamonds (four figurative parts)', 'Diamond of squares (four figurative parts)', 'Diamond of diamonds (four figurative parts)'];
 assert.deepEqual(rot.trials.filter(t => t.id.endsWith('.1')).map(t => t.name), expectedNames);

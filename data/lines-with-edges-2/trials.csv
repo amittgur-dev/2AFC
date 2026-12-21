@@ -1,0 +1,40 @@
+order,trial_id,family,group,name,reference_asset,left_label,left_variant,left_asset,right_label,right_variant,right_asset
+1,9.1,9,plain line,Plain line 1:10,9-A,B,L,9-L,C,P,9-P
+2,9.2,9,plain line,Plain line 1:10,9-A,B,L,9-L,C,T,9-T
+3,9.3,9,plain line,Plain line 1:10,9-A,B,P,9-P,C,T,9-T
+4,10.1,10,plain line,Plain line 1:7.07,10-A,B,L,10-L,C,P,10-P
+5,10.2,10,plain line,Plain line 1:7.07,10-A,B,L,10-L,C,T,10-T
+6,10.3,10,plain line,Plain line 1:7.07,10-A,B,P,10-P,C,T,10-T
+7,11.1,11,plain line,Plain line 1:5,11-A,B,L,11-L,C,P,11-P
+8,11.2,11,plain line,Plain line 1:5,11-A,B,L,11-L,C,T,11-T
+9,11.3,11,plain line,Plain line 1:5,11-A,B,P,11-P,C,T,11-T
+10,12.1,12,plain line,Plain line 1:3.54,12-A,B,L,12-L,C,P,12-P
+11,12.2,12,plain line,Plain line 1:3.54,12-A,B,L,12-L,C,T,12-T
+12,12.3,12,plain line,Plain line 1:3.54,12-A,B,P,12-P,C,T,12-T
+13,13.1,13,plain line,Plain line 1:1.77,13-A,B,L,13-L,C,P,13-P
+14,13.2,13,plain line,Plain line 1:1.77,13-A,B,L,13-L,C,T,13-T
+15,13.3,13,plain line,Plain line 1:1.77,13-A,B,P,13-P,C,T,13-T
+16,14.1,14,objects in the middle,"Double-headed arrow, heads in the middle of the line",14-A,B,E,14-E,C,L,14-L
+17,14.2,14,objects in the middle,"Double-headed arrow, heads in the middle of the line",14-A,B,E,14-E,C,P,14-P
+18,14.3,14,objects in the middle,"Double-headed arrow, heads in the middle of the line",14-A,B,E,14-E,C,T,14-T
+19,14.4,14,objects in the middle,"Double-headed arrow, heads in the middle of the line",14-A,B,L,14-L,C,P,14-P
+20,14.5,14,objects in the middle,"Double-headed arrow, heads in the middle of the line",14-A,B,L,14-L,C,T,14-T
+21,14.6,14,objects in the middle,"Double-headed arrow, heads in the middle of the line",14-A,B,P,14-P,C,T,14-T
+22,15.1,15,objects in the middle,"Snake, head in the middle of the body",15-A,B,E,15-E,C,L,15-L
+23,15.2,15,objects in the middle,"Snake, head in the middle of the body",15-A,B,E,15-E,C,P,15-P
+24,15.3,15,objects in the middle,"Snake, head in the middle of the body",15-A,B,E,15-E,C,T,15-T
+25,15.4,15,objects in the middle,"Snake, head in the middle of the body",15-A,B,L,15-L,C,P,15-P
+26,15.5,15,objects in the middle,"Snake, head in the middle of the body",15-A,B,L,15-L,C,T,15-T
+27,15.6,15,objects in the middle,"Snake, head in the middle of the body",15-A,B,P,15-P,C,T,15-T
+28,16.1,16,objects above the line,"Double-headed arrow, heads above the line",16-A,B,E,16-E,C,L,16-L
+29,16.2,16,objects above the line,"Double-headed arrow, heads above the line",16-A,B,E,16-E,C,P,16-P
+30,16.3,16,objects above the line,"Double-headed arrow, heads above the line",16-A,B,E,16-E,C,T,16-T
+31,16.4,16,objects above the line,"Double-headed arrow, heads above the line",16-A,B,L,16-L,C,P,16-P
+32,16.5,16,objects above the line,"Double-headed arrow, heads above the line",16-A,B,L,16-L,C,T,16-T
+33,16.6,16,objects above the line,"Double-headed arrow, heads above the line",16-A,B,P,16-P,C,T,16-T
+34,17.1,17,objects above the line,"Snake, head above the body",17-A,B,E,17-E,C,L,17-L
+35,17.2,17,objects above the line,"Snake, head above the body",17-A,B,E,17-E,C,P,17-P
+36,17.3,17,objects above the line,"Snake, head above the body",17-A,B,E,17-E,C,T,17-T
+37,17.4,17,objects above the line,"Snake, head above the body",17-A,B,L,17-L,C,P,17-P
+38,17.5,17,objects above the line,"Snake, head above the body",17-A,B,L,17-L,C,T,17-T
+39,17.6,17,objects above the line,"Snake, head above the body",17-A,B,P,17-P,C,T,17-T

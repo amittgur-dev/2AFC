@@ -1,0 +1,40 @@
+trial_id,family,family_name,group,reference,comparison_1_code,comparison_1,comparison_2_code,comparison_2,comparison,comparison_1_asset,comparison_2_asset,canonical_left,canonical_right
+9.1,9,Plain line 1:10,plain line,B,L,Bext,P,Benl,Bext  vs  Benl,9-L,9-P,L,P
+9.2,9,Plain line 1:10,plain line,B,L,Bext,T,Bthk,Bext  vs  Bthk,9-L,9-T,L,T
+9.3,9,Plain line 1:10,plain line,B,P,Benl,T,Bthk,Benl  vs  Bthk,9-P,9-T,P,T
+10.1,10,Plain line 1:7.07,plain line,B,L,Bext,P,Benl,Bext  vs  Benl,10-L,10-P,L,P
+10.2,10,Plain line 1:7.07,plain line,B,L,Bext,T,Bthk,Bext  vs  Bthk,10-L,10-T,L,T
+10.3,10,Plain line 1:7.07,plain line,B,P,Benl,T,Bthk,Benl  vs  Bthk,10-P,10-T,P,T
+11.1,11,Plain line 1:5,plain line,B,L,Bext,P,Benl,Bext  vs  Benl,11-L,11-P,L,P
+11.2,11,Plain line 1:5,plain line,B,L,Bext,T,Bthk,Bext  vs  Bthk,11-L,11-T,L,T
+11.3,11,Plain line 1:5,plain line,B,P,Benl,T,Bthk,Benl  vs  Bthk,11-P,11-T,P,T
+12.1,12,Plain line 1:3.54,plain line,B,L,Bext,P,Benl,Bext  vs  Benl,12-L,12-P,L,P
+12.2,12,Plain line 1:3.54,plain line,B,L,Bext,T,Bthk,Bext  vs  Bthk,12-L,12-T,L,T
+12.3,12,Plain line 1:3.54,plain line,B,P,Benl,T,Bthk,Benl  vs  Bthk,12-P,12-T,P,T
+13.1,13,Plain line 1:1.77,plain line,B,L,Bext,P,Benl,Bext  vs  Benl,13-L,13-P,L,P
+13.2,13,Plain line 1:1.77,plain line,B,L,Bext,T,Bthk,Bext  vs  Bthk,13-L,13-T,L,T
+13.3,13,Plain line 1:1.77,plain line,B,P,Benl,T,Bthk,Benl  vs  Bthk,13-P,13-T,P,T
+14.1,14,"Double-headed arrow, heads in the middle of the line",objects in the middle,B E,E,B Eenl,L,Bext E,B Eenl  vs  Bext E,14-E,14-L,E,L
+14.2,14,"Double-headed arrow, heads in the middle of the line",objects in the middle,B E,E,B Eenl,P,Benl Eenl,B Eenl  vs  Benl Eenl,14-E,14-P,E,P
+14.3,14,"Double-headed arrow, heads in the middle of the line",objects in the middle,B E,E,B Eenl,T,Bthk E,B Eenl  vs  Bthk E,14-E,14-T,E,T
+14.4,14,"Double-headed arrow, heads in the middle of the line",objects in the middle,B E,L,Bext E,P,Benl Eenl,Bext E  vs  Benl Eenl,14-L,14-P,L,P
+14.5,14,"Double-headed arrow, heads in the middle of the line",objects in the middle,B E,L,Bext E,T,Bthk E,Bext E  vs  Bthk E,14-L,14-T,L,T
+14.6,14,"Double-headed arrow, heads in the middle of the line",objects in the middle,B E,P,Benl Eenl,T,Bthk E,Benl Eenl  vs  Bthk E,14-P,14-T,P,T
+15.1,15,"Snake, head in the middle of the body",objects in the middle,B E,E,B Eenl,L,Bext E,B Eenl  vs  Bext E,15-E,15-L,E,L
+15.2,15,"Snake, head in the middle of the body",objects in the middle,B E,E,B Eenl,P,Benl Eenl,B Eenl  vs  Benl Eenl,15-E,15-P,E,P
+15.3,15,"Snake, head in the middle of the body",objects in the middle,B E,E,B Eenl,T,Bthk E,B Eenl  vs  Bthk E,15-E,15-T,E,T
+15.4,15,"Snake, head in the middle of the body",objects in the middle,B E,L,Bext E,P,Benl Eenl,Bext E  vs  Benl Eenl,15-L,15-P,L,P
+15.5,15,"Snake, head in the middle of the body",objects in the middle,B E,L,Bext E,T,Bthk E,Bext E  vs  Bthk E,15-L,15-T,L,T
+15.6,15,"Snake, head in the middle of the body",objects in the middle,B E,P,Benl Eenl,T,Bthk E,Benl Eenl  vs  Bthk E,15-P,15-T,P,T
+16.1,16,"Double-headed arrow, heads above the line",objects above the line,B E,E,B Eenl,L,Bext E,B Eenl  vs  Bext E,16-E,16-L,E,L
+16.2,16,"Double-headed arrow, heads above the line",objects above the line,B E,E,B Eenl,P,Benl Eenl,B Eenl  vs  Benl Eenl,16-E,16-P,E,P
+16.3,16,"Double-headed arrow, heads above the line",objects above the line,B E,E,B Eenl,T,Bthk E,B Eenl  vs  Bthk E,16-E,16-T,E,T
+16.4,16,"Double-headed arrow, heads above the line",objects above the line,B E,L,Bext E,P,Benl Eenl,Bext E  vs  Benl Eenl,16-L,16-P,L,P
+16.5,16,"Double-headed arrow, heads above the line",objects above the line,B E,L,Bext E,T,Bthk E,Bext E  vs  Bthk E,16-L,16-T,L,T
+16.6,16,"Double-headed arrow, heads above the line",objects above the line,B E,P,Benl Eenl,T,Bthk E,Benl Eenl  vs  Bthk E,16-P,16-T,P,T
+17.1,17,"Snake, head above the body",objects above the line,B E,E,B Eenl,L,Bext E,B Eenl  vs  Bext E,17-E,17-L,E,L
+17.2,17,"Snake, head above the body",objects above the line,B E,E,B Eenl,P,Benl Eenl,B Eenl  vs  Benl Eenl,17-E,17-P,E,P
+17.3,17,"Snake, head above the body",objects above the line,B E,E,B Eenl,T,Bthk E,B Eenl  vs  Bthk E,17-E,17-T,E,T
+17.4,17,"Snake, head above the body",objects above the line,B E,L,Bext E,P,Benl Eenl,Bext E  vs  Benl Eenl,17-L,17-P,L,P
+17.5,17,"Snake, head above the body",objects above the line,B E,L,Bext E,T,Bthk E,Bext E  vs  Bthk E,17-L,17-T,L,T
+17.6,17,"Snake, head above the body",objects above the line,B E,P,Benl Eenl,T,Bthk E,Benl Eenl  vs  Bthk E,17-P,17-T,P,T
