@@ -424,7 +424,7 @@ assert.equal(config4.storage.supabase.url, config.storage.supabase.url); assert.
 assert.equal(new Set([config, rotConfig, config3, config4].map(c => c.storage.localKey)).size, 4, 'every study keeps its own stored session');
 assert.equal(new Set([config, rotConfig, config3, config4].map(c => c.experiment.id)).size, 4);
 assert.deepEqual(config4.layout, {...config.layout, groundMm: 116}, 'study 1\'s stage and positions, plus the ground line for the upright family'); assert.deepEqual(config4.design, config.design); assert.deepEqual(config4.participant, config.participant);
-assert.equal(config4.completion.redirectDelayMs, 5000);
+assert.deepEqual([config4.completion.redirectUrl, config4.completion.redirectDelayMs], ['https://app.prolific.com/submissions/complete?cc=C130AK86', 5000], 'study 4 returns participants to its Prolific study (duplicated from study 3, same completion code)');
 assert.deepEqual(config4.study.consentText.map(t => t.replace('32 screens', '33 screens')), config.study.consentText, 'consent text as study 1 except the screen count');
 assert.ok(consentWords(config4).includes('32 screens') && !consentWords(config4).includes('39 screens'));
 assert.ok(config4.study.consentPage && !config4.study.demographics && !config4.participant.requireCode);

@@ -149,7 +149,7 @@ stage's bottom edge. `npm run build:pdf:4` makes
 `data/lines-with-edges-3/questions-by-reference.pdf`. Its `experiment_id` is
 `exp3-lines-with-edges` and it records to `lines_with_edges_study_3_prolific_*`
 (`supabase/migrations/0005_lines_with_edges_study_3_tables.sql`); its
-`completion.redirectUrl` is set from the Prolific study before publishing.
+`completion.redirectUrl` carries the same completion code as experiment 3 (the Prolific study was duplicated from it).
 
 ## Participant flow
 
