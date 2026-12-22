@@ -24,7 +24,7 @@ declare
   correct text;
 begin
   correct := case
-    when TG_TABLE_NAME in ('lines_with_edges_sessions', 'lines_with_edges_prolific_sessions', 'lines_with_edges_study_2_prolific_sessions') then 'Lines and simple figures'
+    when TG_TABLE_NAME in ('lines_with_edges_sessions', 'lines_with_edges_prolific_sessions', 'lines_with_edges_study_2_prolific_sessions', 'lines_with_edges_study_3_prolific_sessions') then 'Lines and simple figures'
     when TG_TABLE_NAME in ('similarity_with_rotation_sessions', 'similarity_with_rotation_prolific_sessions') then 'Figures made of small squares'
   end;
   new.ai_check := case

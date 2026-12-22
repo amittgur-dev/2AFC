@@ -301,10 +301,11 @@ assert.deepEqual([config.storage.supabase.sessionsTable, config.storage.supabase
 // re-run after updates in any order, and the last one run decides which tables the browser may write to.
 { const allTables = ['lines_with_edges_sessions', 'lines_with_edges_trials', 'similarity_with_rotation_sessions', 'similarity_with_rotation_trials',
     'lines_with_edges_prolific_sessions', 'lines_with_edges_prolific_trials', 'similarity_with_rotation_prolific_sessions', 'similarity_with_rotation_prolific_trials',
-    'lines_with_edges_study_2_prolific_sessions', 'lines_with_edges_study_2_prolific_trials'];
+    'lines_with_edges_study_2_prolific_sessions', 'lines_with_edges_study_2_prolific_trials',
+    'lines_with_edges_study_3_prolific_sessions', 'lines_with_edges_study_3_prolific_trials'];
   const dir = path.join(APP, '../supabase/migrations');
   const defining = fs.readdirSync(dir).filter(f => fs.readFileSync(path.join(dir, f), 'utf8').includes('create or replace function public.record_rows'));
-  assert.deepEqual(defining, ['0001_experiment_tables.sql', '0003_prolific_tables.sql', '0004_lines_with_edges_study_2_tables.sql'], 'migrations defining record_rows');
+  assert.deepEqual(defining, ['0001_experiment_tables.sql', '0003_prolific_tables.sql', '0004_lines_with_edges_study_2_tables.sql', '0005_lines_with_edges_study_3_tables.sql'], 'migrations defining record_rows');
   for (const f of defining) {
     const allow = fs.readFileSync(path.join(dir, f), 'utf8').match(/if p_table not in \(([^)]*)\) then/)[1];
     for (const tbl of allTables) assert.ok(allow.includes(`'${tbl}'`), `${f}: record_rows accepts ${tbl} (re-running it must not break any study)`);
@@ -313,12 +314,12 @@ assert.deepEqual([config.storage.supabase.sessionsTable, config.storage.supabase
 // study's sessions table, or re-running an older file marks a newer study's correct answers 'other'.
 { const dir = path.join(APP, '../supabase/migrations');
   const defining = fs.readdirSync(dir).filter(f => fs.readFileSync(path.join(dir, f), 'utf8').includes('create or replace function public.classify_checks'));
-  assert.deepEqual(defining, ['0002_bot_checks.sql', '0003_prolific_tables.sql', '0004_lines_with_edges_study_2_tables.sql'], 'migrations defining classify_checks');
+  assert.deepEqual(defining, ['0002_bot_checks.sql', '0003_prolific_tables.sql', '0004_lines_with_edges_study_2_tables.sql', '0005_lines_with_edges_study_3_tables.sql'], 'migrations defining classify_checks');
   for (const f of defining) {
     const sql = fs.readFileSync(path.join(dir, f), 'utf8');
     const lines = sql.match(/when TG_TABLE_NAME in \(([^)]*)\) then 'Lines and simple figures'/);
     const squares = sql.match(/when TG_TABLE_NAME in \(([^)]*)\) then 'Figures made of small squares'/);
-    for (const tbl of ['lines_with_edges_sessions', 'lines_with_edges_prolific_sessions', 'lines_with_edges_study_2_prolific_sessions']) assert.ok(lines && lines[1].includes(`'${tbl}'`), `${f}: classify_checks knows the correct option of ${tbl}`);
+    for (const tbl of ['lines_with_edges_sessions', 'lines_with_edges_prolific_sessions', 'lines_with_edges_study_2_prolific_sessions', 'lines_with_edges_study_3_prolific_sessions']) assert.ok(lines && lines[1].includes(`'${tbl}'`), `${f}: classify_checks knows the correct option of ${tbl}`);
     for (const tbl of ['similarity_with_rotation_sessions', 'similarity_with_rotation_prolific_sessions']) assert.ok(squares && squares[1].includes(`'${tbl}'`), `${f}: classify_checks knows the correct option of ${tbl}`);
   } }
 const sRow = sessionRow({...bigSession, submissions: [], completion_status: 'complete', experiment_id: 'e', experiment_name: 'E', design: {seed: 1}}, 'complete');
@@ -396,6 +397,23 @@ assert.ok(fits(5.11, 1366, 768, {width: config3.layout.stage.width, height: conf
 assert.deepEqual(config3.study.consentText.map(t => t.replace('39 screens', '33 screens')), config.study.consentText, 'consent text as study 1 except the screen count');
 assert.ok(consentWords(config3).includes('39 screens') && !consentWords(config3).includes('33 screens'));
 assert.ok(config3.study.consentPage && !config3.study.demographics && !config3.participant.requireCode);
+{ const sql5 = fs.readFileSync(path.join(APP, '../supabase/migrations/0005_lines_with_edges_study_3_tables.sql'), 'utf8');
+  assert.ok(sql5.includes("array['lines_with_edges_study_3_prolific']") && sql5.includes('create trigger classify_checks before insert') && sql5.includes('revoke all on %I from anon, authenticated'), 'study 4 gets its own tables, trigger and no anon privileges');
+  assert.ok(!sql5.includes('study_2_prolific_sessions /'), '0005 header names its own tables');
+  for (const col of [...sessionCols, ...trialCols]) assert.ok(sql5.includes('\n        ' + col + ' '), '0005 has column ' + col); }
+// Study 4 (Lines with edges 3, served at /4/): the same app and design as studies 1 and 3, its own tables and stored session.
+const config4 = (await import(path.join(APP, '4/config.js'))).config;
+assert.equal(config4.experiment.id, 'exp3-lines-with-edges'); assert.equal(config4.experiment.name, 'Lines with edges 3');
+assert.deepEqual([config4.storage.supabase.sessionsTable, config4.storage.supabase.trialsTable], ['lines_with_edges_study_3_prolific_sessions', 'lines_with_edges_study_3_prolific_trials']);
+assert.equal(config4.storage.supabase.url, config.storage.supabase.url); assert.equal(config4.storage.mode, 'supabase');
+assert.equal(new Set([config, rotConfig, config3, config4].map(c => c.storage.localKey)).size, 4, 'every study keeps its own stored session');
+assert.equal(new Set([config, rotConfig, config3, config4].map(c => c.experiment.id)).size, 4);
+assert.deepEqual(config4.layout, config.layout); assert.deepEqual(config4.design, config.design); assert.deepEqual(config4.participant, config.participant);
+assert.equal(config4.completion.redirectDelayMs, 5000);
+assert.deepEqual(config4.study.consentText.map(t => t.replace('32 screens', '33 screens')), config.study.consentText, 'consent text as study 1 except the screen count');
+assert.ok(consentWords(config4).includes('32 screens') && !consentWords(config4).includes('39 screens'));
+assert.ok(config4.study.consentPage && !config4.study.demographics && !config4.participant.requireCode);
+assert.equal(fs.readFileSync(path.join(APP, '4/index.html'), 'utf8'), fs.readFileSync(path.join(APP, '1/index.html'), 'utf8'), 'study 4 page identical to study 1');
 const html3 = fs.readFileSync(path.join(APP, '3/index.html'), 'utf8');
 assert.equal(html3, fs.readFileSync(path.join(APP, '1/index.html'), 'utf8'), 'study 3 page identical to study 1');
 assert.ok(config.study.minAge === 18 && config.study.consentVersion !== rotConfig.study.consentVersion || true);
