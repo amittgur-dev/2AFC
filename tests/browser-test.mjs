@@ -29,6 +29,7 @@ const configSource3 = fs.readFileSync(path.join(APP, '3/config.js'), 'utf8');
 let configVariant3 = null; // study 3: null (deployed config) or 'supabase' (pointed at this server's fake Supabase)
 const configSource4 = fs.readFileSync(path.join(APP, '4/config.js'), 'utf8');
 let configVariant4 = null; // study 4: as study 3
+const REDIRECT4 = /redirectUrl: '([^']+)'/.exec(configSource4)[1];
 const configFor2 = () => { const c = configSource2.replace(/supabase: \{url: '[^']*', anonKey: '[^']*'/, `supabase: {url: '${base}supabase/', anonKey: 'test-anon-key'`).replace('requireCode: false', 'requireCode: true'); assert.notEqual(c, configSource2); return c; }; // study 2 run keeps exercising the typed code
 // Variants: 'supabase' (deployed settings with the download buttons, code
 // and session memory on, pointed at this server's fake Supabase), 'netlify'
@@ -57,7 +58,7 @@ const server = http.createServer((req, res) => {
   }
   if (req.url.split('?')[0] === '/1/config.js' && configVariant) { res.writeHead(200, {'Content-Type': 'text/javascript', 'Cache-Control': 'no-store'}); return res.end(configFor(configVariant)); }
   if (req.url.split('?')[0] === '/3/config.js' && configVariant3) { res.writeHead(200, {'Content-Type': 'text/javascript', 'Cache-Control': 'no-store'}); return res.end(fakeSupabase(configSource3)); }
-  if (req.url.split('?')[0] === '/4/config.js' && configVariant4) { res.writeHead(200, {'Content-Type': 'text/javascript', 'Cache-Control': 'no-store'}); return res.end(fakeSupabase(configSource4)); }
+  if (req.url.split('?')[0] === '/4/config.js' && configVariant4) { res.writeHead(200, {'Content-Type': 'text/javascript', 'Cache-Control': 'no-store'}); return res.end(fakeSupabase(configSource4).replace("redirectUrl: ''", `redirectUrl: '${REDIRECT4}'`)); } // study 4 keeps its deployed redirect, served by a stub below
   if (req.url.split('?')[0] === '/2/config.js' && configVariant2) { res.writeHead(200, {'Content-Type': 'text/javascript', 'Cache-Control': 'no-store'}); return res.end(configFor2()); }
   let file = path.join(APP, req.url.split('?')[0]);
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
@@ -488,6 +489,8 @@ const {assets: assets4, trials: trials4} = await import(path.join(APP, '4/stimul
 const sb4 = sbPosts.length;
 const pageS4 = await pilot.newPage();
 pageS4.on('pageerror', e => errors.push(String(e)));
+// Prolific's completion page is stubbed so the redirect can be seen without the network.
+let redirectedAt4 = 0; await pageS4.route('https://app.prolific.com/**', r => { redirectedAt4 = Date.now(); r.fulfill({status: 200, contentType: 'text/html', body: '<title>Prolific stub</title>submission complete'}); });
 await pageS4.goto(base + '4/?PROLIFIC_PID=5f3b2c9d8e7a6b5c4d3e2f1c&reset=1');
 assert.ok(await pageS4.isHidden('#code-row'), 'study 4 asks for no code');
 assert.ok((await pageS4.textContent('#information')).includes('desktop or laptop computer'));
@@ -528,7 +531,11 @@ assert.deepEqual(seen4, {moved: 4, lamps: 3}, 'the four family-19 screens with a
 await answerCheck(pageS4);
 await pageS4.waitForFunction(() => lineSimilarityState().mode === 'complete' && lineSimilarityState().submitted, null, {timeout: 60000})
   .catch(async e => { throw new Error('study 4 completion wait failed: state=' + JSON.stringify(await pageS4.evaluate(() => lineSimilarityState())) + ' status="' + await pageS4.textContent('#submit-status') + '" ' + e.message); });
-assert.ok(!(await pageS4.evaluate(() => document.getElementById('complete').innerText)).includes('redirected to Prolific'), 'no redirect note while study 4 has no completion URL');
+const savedAt4 = Date.now();
+assert.ok((await pageS4.evaluate(() => document.getElementById('complete').innerText)).includes('redirected to Prolific'), 'study 4 promises the return to Prolific');
+await pageS4.waitForURL(REDIRECT4, {timeout: 15000});
+assert.equal(pageS4.url(), 'https://app.prolific.com/submissions/complete?cc=C130AK86', 'study 4 returns participants to its Prolific study');
+assert.ok(redirectedAt4 - savedAt4 >= 4000 && redirectedAt4 - savedAt4 < 12000, 'the redirect follows the save after the 5 s delay (' + (redirectedAt4 - savedAt4) + ' ms)');
 const posts4 = sbPosts.slice(sb4);
 assert.deepEqual(posts4.map(p => p.table), ['lines_with_edges_study_3_prolific_sessions', 'lines_with_edges_study_3_prolific_trials'], 'study 4 writes to its own tables');
 const sess4 = posts4[0].rows[0];
