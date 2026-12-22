@@ -3,9 +3,10 @@
 -- query), run it, and download the result as CSV. The queries name the
 -- Prolific tables (lines_with_edges_prolific_*); replace the prefix with
 -- similarity_with_rotation_prolific for the second experiment or
--- lines_with_edges_study_2_prolific for the third (Lines with edges 2), or drop
+-- lines_with_edges_study_2_prolific for the third (Lines with edges 2),
+-- lines_with_edges_study_3_prolific for the fourth (Lines with edges 3), or drop
 -- '_prolific' for the pilot tables;
--- the two experiments have identical columns. Validated against the schema in
+-- all experiments have identical columns. Validated against the schema in
 -- schema.sql on PostgreSQL 16.
 --
 -- Vocabulary: a SESSION is one run of the study in one browser (session_id).

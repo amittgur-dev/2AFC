@@ -14,7 +14,7 @@ const out = path.resolve(process.argv[2] ?? path.join(ROOT, 'dist-pages'));
 if (out === ROOT || out === path.join(ROOT, 'site')) throw new Error('refusing to build into the source tree');
 fs.rmSync(out, {recursive: true, force: true});
 fs.mkdirSync(out, {recursive: true});
-for (const study of ['1', '2', '3']) execFileSync('node', [path.join(ROOT, 'tools/build_site.mjs'), study, path.join(out, study)], {stdio: 'inherit'});
+for (const study of ['1', '2', '3', '4']) execFileSync('node', [path.join(ROOT, 'tools/build_site.mjs'), study, path.join(out, study)], {stdio: 'inherit'});
 fs.rmSync(path.join(out, '2', 'preview'), {recursive: true, force: true}); // served at /preview/ instead
 fs.cpSync(path.join(ROOT, 'site', 'preview'), path.join(out, 'preview'), {recursive: true});
 fs.cpSync(path.join(ROOT, 'site', 'shared'), path.join(out, 'shared'), {recursive: true});

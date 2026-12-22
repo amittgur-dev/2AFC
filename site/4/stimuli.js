@@ -1,558 +1,496 @@
-// Experiment 3, "Lines with edges 2": the handoff of 21 December 2026 (families 9-17), drawn from their measurements by tools/build_lines_stimuli.py (do not edit by hand)
-// Conditions: A reference; E objects (arrowheads, head) enlarged; L extension (length doubled); P proportional enlargement (every dimension and the objects' offsets doubled); T thickness only (thickness doubled at the same length)
-// Sizes are the drawn bounding box in mm; data/lines-with-edges-2/measurements.csv has the parts.
+// Experiment 4, "Lines with edges 3": the handoff of 22 December 2026 (families 5-7 repeated from experiment 1, new families 18-22),
+// assembled by tools/assemble_study4_stimuli.py (do not edit by hand): families 5-7 are experiment 1's own files, 18-22 the handoff's SVGs.
+// Conditions: A reference; E objects enlarged (line unchanged); L extension (line twice as long); P proportional enlargement (everything doubled); T thickness only.
+// Sizes are the file's box in mm; data/lines-with-edges-3/measurements.csv has the parts. align: "bottom" marks the upright family, drawn standing on a common ground line.
 export const assets = {
-  "9-A": {
-    "src": "assets/9-A.svg",
-    "widthMm": 40,
-    "heightMm": 4.0
-  },
-  "9-L": {
-    "src": "assets/9-L.svg",
-    "widthMm": 80,
-    "heightMm": 4.0
-  },
-  "9-P": {
-    "src": "assets/9-P.svg",
-    "widthMm": 80,
-    "heightMm": 8.0
-  },
-  "9-T": {
-    "src": "assets/9-T.svg",
-    "widthMm": 40,
-    "heightMm": 8.0
-  },
-  "10-A": {
-    "src": "assets/10-A.svg",
-    "widthMm": 40,
-    "heightMm": 5.66
-  },
-  "10-L": {
-    "src": "assets/10-L.svg",
-    "widthMm": 80,
-    "heightMm": 5.66
-  },
-  "10-P": {
-    "src": "assets/10-P.svg",
-    "widthMm": 80,
-    "heightMm": 11.31
-  },
-  "10-T": {
-    "src": "assets/10-T.svg",
-    "widthMm": 40,
-    "heightMm": 11.31
-  },
-  "11-A": {
-    "src": "assets/11-A.svg",
-    "widthMm": 40,
-    "heightMm": 8.0
-  },
-  "11-L": {
-    "src": "assets/11-L.svg",
-    "widthMm": 80,
-    "heightMm": 8.0
-  },
-  "11-P": {
-    "src": "assets/11-P.svg",
-    "widthMm": 80,
-    "heightMm": 16.0
-  },
-  "11-T": {
-    "src": "assets/11-T.svg",
-    "widthMm": 40,
-    "heightMm": 16.0
-  },
-  "12-A": {
-    "src": "assets/12-A.svg",
-    "widthMm": 40,
-    "heightMm": 11.31
-  },
-  "12-L": {
-    "src": "assets/12-L.svg",
-    "widthMm": 80,
-    "heightMm": 11.31
-  },
-  "12-P": {
-    "src": "assets/12-P.svg",
-    "widthMm": 80,
-    "heightMm": 22.63
-  },
-  "12-T": {
-    "src": "assets/12-T.svg",
-    "widthMm": 40,
-    "heightMm": 22.63
-  },
-  "13-A": {
-    "src": "assets/13-A.svg",
-    "widthMm": 40,
-    "heightMm": 22.63
-  },
-  "13-L": {
-    "src": "assets/13-L.svg",
-    "widthMm": 80,
-    "heightMm": 22.63
-  },
-  "13-P": {
-    "src": "assets/13-P.svg",
-    "widthMm": 80,
-    "heightMm": 45.25
-  },
-  "13-T": {
-    "src": "assets/13-T.svg",
-    "widthMm": 40,
-    "heightMm": 45.25
-  },
-  "14-A": {
-    "src": "assets/14-A.svg",
-    "widthMm": 36,
+  "5-A": {
+    "src": "assets/5-A.svg",
+    "widthMm": 45.0,
     "heightMm": 4.5
   },
-  "14-E": {
-    "src": "assets/14-E.svg",
-    "widthMm": 36,
-    "heightMm": 9
+  "5-E": {
+    "src": "assets/5-E.svg",
+    "widthMm": 54.0,
+    "heightMm": 9.0
   },
-  "14-L": {
-    "src": "assets/14-L.svg",
-    "widthMm": 72,
+  "5-T": {
+    "src": "assets/5-T.svg",
+    "widthMm": 45.0,
     "heightMm": 4.5
   },
-  "14-P": {
-    "src": "assets/14-P.svg",
-    "widthMm": 72,
-    "heightMm": 9
-  },
-  "14-T": {
-    "src": "assets/14-T.svg",
-    "widthMm": 36,
+  "5-L": {
+    "src": "assets/5-L.svg",
+    "widthMm": 81.0,
     "heightMm": 4.5
   },
-  "15-A": {
-    "src": "assets/15-A.svg",
-    "widthMm": 36,
+  "5-P": {
+    "src": "assets/5-P.svg",
+    "widthMm": 90.0,
+    "heightMm": 9.0
+  },
+  "6-A": {
+    "src": "assets/6-A.svg",
+    "widthMm": 37.8,
+    "heightMm": 7.2
+  },
+  "6-E": {
+    "src": "assets/6-E.svg",
+    "widthMm": 39.6,
+    "heightMm": 14.4
+  },
+  "6-T": {
+    "src": "assets/6-T.svg",
+    "widthMm": 37.8,
+    "heightMm": 7.2
+  },
+  "6-L": {
+    "src": "assets/6-L.svg",
+    "widthMm": 73.8,
+    "heightMm": 7.2
+  },
+  "6-P": {
+    "src": "assets/6-P.svg",
+    "widthMm": 75.6,
+    "heightMm": 14.4
+  },
+  "7-A": {
+    "src": "assets/7-A.svg",
+    "widthMm": 43.92,
     "heightMm": 5.94
   },
-  "15-E": {
-    "src": "assets/15-E.svg",
-    "widthMm": 36,
+  "7-E": {
+    "src": "assets/7-E.svg",
+    "widthMm": 51.84,
     "heightMm": 11.88
   },
-  "15-L": {
-    "src": "assets/15-L.svg",
-    "widthMm": 72,
+  "7-T": {
+    "src": "assets/7-T.svg",
+    "widthMm": 43.92,
     "heightMm": 5.94
   },
-  "15-P": {
-    "src": "assets/15-P.svg",
-    "widthMm": 72,
+  "7-L": {
+    "src": "assets/7-L.svg",
+    "widthMm": 79.92,
+    "heightMm": 5.94
+  },
+  "7-P": {
+    "src": "assets/7-P.svg",
+    "widthMm": 87.84,
     "heightMm": 11.88
   },
-  "15-T": {
-    "src": "assets/15-T.svg",
-    "widthMm": 36,
-    "heightMm": 5.94
-  },
-  "16-A": {
-    "src": "assets/16-A.svg",
-    "widthMm": 36,
+  "18-A": {
+    "src": "assets/18-A.svg",
+    "widthMm": 45.0,
     "heightMm": 13.5
   },
-  "16-E": {
-    "src": "assets/16-E.svg",
-    "widthMm": 36,
+  "18-E": {
+    "src": "assets/18-E.svg",
+    "widthMm": 54.0,
     "heightMm": 15.75
   },
-  "16-L": {
-    "src": "assets/16-L.svg",
-    "widthMm": 72,
-    "heightMm": 13.5
-  },
-  "16-P": {
-    "src": "assets/16-P.svg",
-    "widthMm": 72,
-    "heightMm": 27.0
-  },
-  "16-T": {
-    "src": "assets/16-T.svg",
-    "widthMm": 36,
+  "18-T": {
+    "src": "assets/18-T.svg",
+    "widthMm": 45.0,
     "heightMm": 13.95
   },
-  "17-A": {
-    "src": "assets/17-A.svg",
-    "widthMm": 36,
-    "heightMm": 14.67
+  "18-L": {
+    "src": "assets/18-L.svg",
+    "widthMm": 81.0,
+    "heightMm": 13.5
   },
-  "17-E": {
-    "src": "assets/17-E.svg",
-    "widthMm": 36,
-    "heightMm": 17.64
+  "18-P": {
+    "src": "assets/18-P.svg",
+    "widthMm": 90.0,
+    "heightMm": 27.0
   },
-  "17-L": {
-    "src": "assets/17-L.svg",
-    "widthMm": 72,
-    "heightMm": 14.67
+  "19-A": {
+    "src": "assets/19-A.svg",
+    "widthMm": 63.0,
+    "heightMm": 4.5
   },
-  "17-P": {
-    "src": "assets/17-P.svg",
-    "widthMm": 72,
-    "heightMm": 29.34
+  "19-E": {
+    "src": "assets/19-E.svg",
+    "widthMm": 63.0,
+    "heightMm": 9.0
   },
-  "17-T": {
-    "src": "assets/17-T.svg",
-    "widthMm": 36,
-    "heightMm": 15.57
+  "19-T": {
+    "src": "assets/19-T.svg",
+    "widthMm": 63.0,
+    "heightMm": 4.5
+  },
+  "19-L": {
+    "src": "assets/19-L.svg",
+    "widthMm": 126.0,
+    "heightMm": 4.5
+  },
+  "19-P": {
+    "src": "assets/19-P.svg",
+    "widthMm": 126.0,
+    "heightMm": 9.0
+  },
+  "20-A": {
+    "src": "assets/20-A.svg",
+    "widthMm": 45.0,
+    "heightMm": 4.5
+  },
+  "20-E": {
+    "src": "assets/20-E.svg",
+    "widthMm": 54.0,
+    "heightMm": 9.0
+  },
+  "20-L": {
+    "src": "assets/20-L.svg",
+    "widthMm": 81.0,
+    "heightMm": 4.5
+  },
+  "20-P": {
+    "src": "assets/20-P.svg",
+    "widthMm": 90.0,
+    "heightMm": 9.0
+  },
+  "21-A": {
+    "src": "assets/21-A.svg",
+    "widthMm": 36.0,
+    "heightMm": 5.94
+  },
+  "21-E": {
+    "src": "assets/21-E.svg",
+    "widthMm": 36.0,
+    "heightMm": 11.88
+  },
+  "21-T": {
+    "src": "assets/21-T.svg",
+    "widthMm": 36.0,
+    "heightMm": 5.94
+  },
+  "21-L": {
+    "src": "assets/21-L.svg",
+    "widthMm": 72.0,
+    "heightMm": 5.94
+  },
+  "21-P": {
+    "src": "assets/21-P.svg",
+    "widthMm": 72.0,
+    "heightMm": 11.88
+  },
+  "22-A": {
+    "src": "assets/22-A.svg",
+    "widthMm": 5.8,
+    "heightMm": 31.65,
+    "align": "bottom"
+  },
+  "22-E": {
+    "src": "assets/22-E.svg",
+    "widthMm": 11.6,
+    "heightMm": 39.3,
+    "align": "bottom"
+  },
+  "22-T": {
+    "src": "assets/22-T.svg",
+    "widthMm": 5.8,
+    "heightMm": 31.65,
+    "align": "bottom"
+  },
+  "22-L": {
+    "src": "assets/22-L.svg",
+    "widthMm": 5.8,
+    "heightMm": 55.65,
+    "align": "bottom"
+  },
+  "22-P": {
+    "src": "assets/22-P.svg",
+    "widthMm": 11.6,
+    "heightMm": 63.3,
+    "align": "bottom"
   }
 };
 export const trials = [
   {
-    "id": "9.1",
-    "family": 9,
-    "name": "Plain line 1:10",
-    "group": "plain line",
-    "source": "figure 6",
+    "id": "5.1",
+    "family": 5,
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "source": "figure 2",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "5.2",
+    "family": 5,
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "source": "figure 2",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "5.3",
+    "family": 5,
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "source": "figure 2",
+    "left": "E",
+    "right": "T"
+  },
+  {
+    "id": "5.4",
+    "family": 5,
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "source": "figure 2",
     "left": "L",
     "right": "P"
   },
   {
-    "id": "9.2",
-    "family": 9,
-    "name": "Plain line 1:10",
-    "group": "plain line",
+    "id": "5.5",
+    "family": 5,
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "source": "figure 2",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "5.6",
+    "family": 5,
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "source": "figure 2",
+    "left": "P",
+    "right": "T"
+  },
+  {
+    "id": "6.1",
+    "family": 6,
+    "name": "Vertical end lines",
+    "group": "line with edges",
+    "source": "figure 3",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "6.2",
+    "family": 6,
+    "name": "Vertical end lines",
+    "group": "line with edges",
+    "source": "figure 3",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "6.3",
+    "family": 6,
+    "name": "Vertical end lines",
+    "group": "line with edges",
+    "source": "figure 3",
+    "left": "E",
+    "right": "T"
+  },
+  {
+    "id": "7.1",
+    "family": 7,
+    "name": "Snake",
+    "group": "snake",
+    "source": "figure 4",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "7.2",
+    "family": 7,
+    "name": "Snake",
+    "group": "snake",
+    "source": "figure 4",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "7.3",
+    "family": 7,
+    "name": "Snake",
+    "group": "snake",
+    "source": "figure 4",
+    "left": "E",
+    "right": "T"
+  },
+  {
+    "id": "18.1",
+    "family": 18,
+    "name": "Double-headed arrow, heads above the ends of the line",
+    "group": "objects above the ends of the line",
+    "source": "figure 5",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "18.2",
+    "family": 18,
+    "name": "Double-headed arrow, heads above the ends of the line",
+    "group": "objects above the ends of the line",
+    "source": "figure 5",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "18.3",
+    "family": 18,
+    "name": "Double-headed arrow, heads above the ends of the line",
+    "group": "objects above the ends of the line",
+    "source": "figure 5",
+    "left": "E",
+    "right": "T"
+  },
+  {
+    "id": "18.4",
+    "family": 18,
+    "name": "Double-headed arrow, heads above the ends of the line",
+    "group": "objects above the ends of the line",
+    "source": "figure 5",
+    "left": "L",
+    "right": "P"
+  },
+  {
+    "id": "18.5",
+    "family": 18,
+    "name": "Double-headed arrow, heads above the ends of the line",
+    "group": "objects above the ends of the line",
+    "source": "figure 5",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "18.6",
+    "family": 18,
+    "name": "Double-headed arrow, heads above the ends of the line",
+    "group": "objects above the ends of the line",
+    "source": "figure 5",
+    "left": "P",
+    "right": "T"
+  },
+  {
+    "id": "19.1",
+    "family": 19,
+    "name": "Double-headed arrow, line continues past the heads",
+    "group": "line continues past the objects",
+    "source": "figure 6",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "19.2",
+    "family": 19,
+    "name": "Double-headed arrow, line continues past the heads",
+    "group": "line continues past the objects",
+    "source": "figure 6",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "19.3",
+    "family": 19,
+    "name": "Double-headed arrow, line continues past the heads",
+    "group": "line continues past the objects",
+    "source": "figure 6",
+    "left": "E",
+    "right": "T"
+  },
+  {
+    "id": "19.5",
+    "family": 19,
+    "name": "Double-headed arrow, line continues past the heads",
+    "group": "line continues past the objects",
     "source": "figure 6",
     "left": "L",
     "right": "T"
   },
   {
-    "id": "9.3",
-    "family": 9,
-    "name": "Plain line 1:10",
-    "group": "plain line",
+    "id": "19.6",
+    "family": 19,
+    "name": "Double-headed arrow, line continues past the heads",
+    "group": "line continues past the objects",
     "source": "figure 6",
     "left": "P",
     "right": "T"
   },
   {
-    "id": "10.1",
-    "family": 10,
-    "name": "Plain line 1:7.07",
-    "group": "plain line",
+    "id": "20.1",
+    "family": 20,
+    "name": "Double-headed arrow, no line",
+    "group": "objects without a line",
+    "source": "figure 7",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "20.2",
+    "family": 20,
+    "name": "Double-headed arrow, no line",
+    "group": "objects without a line",
+    "source": "figure 7",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "20.4",
+    "family": 20,
+    "name": "Double-headed arrow, no line",
+    "group": "objects without a line",
     "source": "figure 7",
     "left": "L",
     "right": "P"
   },
   {
-    "id": "10.2",
-    "family": 10,
-    "name": "Plain line 1:7.07",
-    "group": "plain line",
-    "source": "figure 7",
-    "left": "L",
-    "right": "T"
-  },
-  {
-    "id": "10.3",
-    "family": 10,
-    "name": "Plain line 1:7.07",
-    "group": "plain line",
-    "source": "figure 7",
-    "left": "P",
-    "right": "T"
-  },
-  {
-    "id": "11.1",
-    "family": 11,
-    "name": "Plain line 1:5",
-    "group": "plain line",
+    "id": "21.1",
+    "family": 21,
+    "name": "Snake, head in the middle of the body, smooth join",
+    "group": "objects in the middle",
     "source": "figure 8",
-    "left": "L",
-    "right": "P"
+    "left": "E",
+    "right": "L"
   },
   {
-    "id": "11.2",
-    "family": 11,
-    "name": "Plain line 1:5",
-    "group": "plain line",
+    "id": "21.2",
+    "family": 21,
+    "name": "Snake, head in the middle of the body, smooth join",
+    "group": "objects in the middle",
     "source": "figure 8",
-    "left": "L",
-    "right": "T"
+    "left": "E",
+    "right": "P"
   },
   {
-    "id": "11.3",
-    "family": 11,
-    "name": "Plain line 1:5",
-    "group": "plain line",
+    "id": "21.3",
+    "family": 21,
+    "name": "Snake, head in the middle of the body, smooth join",
+    "group": "objects in the middle",
     "source": "figure 8",
-    "left": "P",
+    "left": "E",
     "right": "T"
   },
   {
-    "id": "12.1",
-    "family": 12,
-    "name": "Plain line 1:3.54",
-    "group": "plain line",
+    "id": "22.1",
+    "family": 22,
+    "name": "Street lamp",
+    "group": "objects at the edges, upright",
     "source": "figure 9",
-    "left": "L",
-    "right": "P"
+    "left": "E",
+    "right": "L"
   },
   {
-    "id": "12.2",
-    "family": 12,
-    "name": "Plain line 1:3.54",
-    "group": "plain line",
+    "id": "22.2",
+    "family": 22,
+    "name": "Street lamp",
+    "group": "objects at the edges, upright",
     "source": "figure 9",
-    "left": "L",
-    "right": "T"
+    "left": "E",
+    "right": "P"
   },
   {
-    "id": "12.3",
-    "family": 12,
-    "name": "Plain line 1:3.54",
-    "group": "plain line",
+    "id": "22.3",
+    "family": 22,
+    "name": "Street lamp",
+    "group": "objects at the edges, upright",
     "source": "figure 9",
-    "left": "P",
-    "right": "T"
-  },
-  {
-    "id": "13.1",
-    "family": 13,
-    "name": "Plain line 1:1.77",
-    "group": "plain line",
-    "source": "figure 10",
-    "left": "L",
-    "right": "P"
-  },
-  {
-    "id": "13.2",
-    "family": 13,
-    "name": "Plain line 1:1.77",
-    "group": "plain line",
-    "source": "figure 10",
-    "left": "L",
-    "right": "T"
-  },
-  {
-    "id": "13.3",
-    "family": 13,
-    "name": "Plain line 1:1.77",
-    "group": "plain line",
-    "source": "figure 10",
-    "left": "P",
-    "right": "T"
-  },
-  {
-    "id": "14.1",
-    "family": 14,
-    "name": "Double-headed arrow, heads in the middle of the line",
-    "group": "objects in the middle",
-    "source": "figure 11",
     "left": "E",
-    "right": "L"
-  },
-  {
-    "id": "14.2",
-    "family": 14,
-    "name": "Double-headed arrow, heads in the middle of the line",
-    "group": "objects in the middle",
-    "source": "figure 11",
-    "left": "E",
-    "right": "P"
-  },
-  {
-    "id": "14.3",
-    "family": 14,
-    "name": "Double-headed arrow, heads in the middle of the line",
-    "group": "objects in the middle",
-    "source": "figure 11",
-    "left": "E",
-    "right": "T"
-  },
-  {
-    "id": "14.4",
-    "family": 14,
-    "name": "Double-headed arrow, heads in the middle of the line",
-    "group": "objects in the middle",
-    "source": "figure 11",
-    "left": "L",
-    "right": "P"
-  },
-  {
-    "id": "14.5",
-    "family": 14,
-    "name": "Double-headed arrow, heads in the middle of the line",
-    "group": "objects in the middle",
-    "source": "figure 11",
-    "left": "L",
-    "right": "T"
-  },
-  {
-    "id": "14.6",
-    "family": 14,
-    "name": "Double-headed arrow, heads in the middle of the line",
-    "group": "objects in the middle",
-    "source": "figure 11",
-    "left": "P",
-    "right": "T"
-  },
-  {
-    "id": "15.1",
-    "family": 15,
-    "name": "Snake, head in the middle of the body",
-    "group": "objects in the middle",
-    "source": "figure 12",
-    "left": "E",
-    "right": "L"
-  },
-  {
-    "id": "15.2",
-    "family": 15,
-    "name": "Snake, head in the middle of the body",
-    "group": "objects in the middle",
-    "source": "figure 12",
-    "left": "E",
-    "right": "P"
-  },
-  {
-    "id": "15.3",
-    "family": 15,
-    "name": "Snake, head in the middle of the body",
-    "group": "objects in the middle",
-    "source": "figure 12",
-    "left": "E",
-    "right": "T"
-  },
-  {
-    "id": "15.4",
-    "family": 15,
-    "name": "Snake, head in the middle of the body",
-    "group": "objects in the middle",
-    "source": "figure 12",
-    "left": "L",
-    "right": "P"
-  },
-  {
-    "id": "15.5",
-    "family": 15,
-    "name": "Snake, head in the middle of the body",
-    "group": "objects in the middle",
-    "source": "figure 12",
-    "left": "L",
-    "right": "T"
-  },
-  {
-    "id": "15.6",
-    "family": 15,
-    "name": "Snake, head in the middle of the body",
-    "group": "objects in the middle",
-    "source": "figure 12",
-    "left": "P",
-    "right": "T"
-  },
-  {
-    "id": "16.1",
-    "family": 16,
-    "name": "Double-headed arrow, heads above the line",
-    "group": "objects above the line",
-    "source": "figure 13",
-    "left": "E",
-    "right": "L"
-  },
-  {
-    "id": "16.2",
-    "family": 16,
-    "name": "Double-headed arrow, heads above the line",
-    "group": "objects above the line",
-    "source": "figure 13",
-    "left": "E",
-    "right": "P"
-  },
-  {
-    "id": "16.3",
-    "family": 16,
-    "name": "Double-headed arrow, heads above the line",
-    "group": "objects above the line",
-    "source": "figure 13",
-    "left": "E",
-    "right": "T"
-  },
-  {
-    "id": "16.4",
-    "family": 16,
-    "name": "Double-headed arrow, heads above the line",
-    "group": "objects above the line",
-    "source": "figure 13",
-    "left": "L",
-    "right": "P"
-  },
-  {
-    "id": "16.5",
-    "family": 16,
-    "name": "Double-headed arrow, heads above the line",
-    "group": "objects above the line",
-    "source": "figure 13",
-    "left": "L",
-    "right": "T"
-  },
-  {
-    "id": "16.6",
-    "family": 16,
-    "name": "Double-headed arrow, heads above the line",
-    "group": "objects above the line",
-    "source": "figure 13",
-    "left": "P",
-    "right": "T"
-  },
-  {
-    "id": "17.1",
-    "family": 17,
-    "name": "Snake, head above the body",
-    "group": "objects above the line",
-    "source": "figure 14",
-    "left": "E",
-    "right": "L"
-  },
-  {
-    "id": "17.2",
-    "family": 17,
-    "name": "Snake, head above the body",
-    "group": "objects above the line",
-    "source": "figure 14",
-    "left": "E",
-    "right": "P"
-  },
-  {
-    "id": "17.3",
-    "family": 17,
-    "name": "Snake, head above the body",
-    "group": "objects above the line",
-    "source": "figure 14",
-    "left": "E",
-    "right": "T"
-  },
-  {
-    "id": "17.4",
-    "family": 17,
-    "name": "Snake, head above the body",
-    "group": "objects above the line",
-    "source": "figure 14",
-    "left": "L",
-    "right": "P"
-  },
-  {
-    "id": "17.5",
-    "family": 17,
-    "name": "Snake, head above the body",
-    "group": "objects above the line",
-    "source": "figure 14",
-    "left": "L",
-    "right": "T"
-  },
-  {
-    "id": "17.6",
-    "family": 17,
-    "name": "Snake, head above the body",
-    "group": "objects above the line",
-    "source": "figure 14",
-    "left": "P",
     "right": "T"
   }
 ];

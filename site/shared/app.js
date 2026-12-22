@@ -1,6 +1,6 @@
 // Shared experiment runner. An experiment folder calls run() with its own
 // config, assets and trials (see site/1/main.js).
-import {CARD, STAGE, LABEL, pixelsPerMm, dimensions, fits, requiredPixels, changedScreen, zoomSuspected} from './geometry.js';
+import {CARD, STAGE, LABEL, pixelsPerMm, dimensions, fits, requiredPixels, changedScreen, zoomSuspected, placeObjects} from './geometry.js';
 import {buildDesign, allAssetIds, shuffle} from './design.js';
 import {loadSession, saveSession, clearSession, storageAvailable, randomId, trialsToCsv, submitSession, beaconSession, download} from './storage.js';
 
@@ -233,13 +233,13 @@ function preload() {
 }
 
 // ---------- trials ----------
-function object(assetId, label) {
+function object(assetId, label, at) {
   const asset = assets[assetId];
   const size = dimensions(asset, scale);
   const el = document.createElement(label === 'A' ? 'div' : 'button');
   el.className = 'object' + (label === 'A' ? ' reference' : '');
   el.style.width = size.width + 'px'; el.style.height = size.height + 'px';
-  const [x, y] = positions()[label];
+  const [x, y] = at;
   el.style.left = x * scale + 'px'; el.style.top = y * scale + 'px';
   el.dataset.asset = assetId; el.dataset.widthMm = asset.widthMm; el.dataset.heightMm = asset.heightMm;
   const text = document.createElement('span');
@@ -282,7 +282,9 @@ async function present() {
   stage.replaceChildren();
   stage.classList.add('blank');
   stage.style.width = stageSize().width * scale + 'px'; stage.style.height = stageSize().height * scale + 'px';
-  const nodes = [object(p.reference_asset_id, 'A'), object(p.left_asset_id, 'B'), object(p.right_asset_id, 'C')];
+  // Centres for this screen: the layout's positions, unless an option would cross the stage's edge or stands on the ground line (see geometry.js).
+  const at = placeObjects({A: assets[p.reference_asset_id], B: assets[p.left_asset_id], C: assets[p.right_asset_id]}, {...config.layout, stage: stageSize(), positions: positions()});
+  const nodes = [object(p.reference_asset_id, 'A', at.A), object(p.left_asset_id, 'B', at.B), object(p.right_asset_id, 'C', at.C)];
   stage.append(...nodes);
   $('progress').textContent = `${index + 1} / ${session.sequence.length}`;
   $('trial-notice').textContent = '';
@@ -396,7 +398,7 @@ function showSaved(alreadyDone = false) {
   // Automatic return to the recruitment platform (Prolific): a note on the
   // page and, when a URL is configured, the redirect after a short delay.
   const note = $('redirect-note');
-  if (note) note.hidden = false;
+  if (note) note.hidden = !config.completion.redirectUrl; // only promise a redirect when one is configured
   if (config.completion.redirectUrl && config.completion.redirectDelayMs > 0) setTimeout(() => location.assign(config.completion.redirectUrl), config.completion.redirectDelayMs);
   else if (config.completion.redirectUrl) { $('redirect-link').hidden = false; $('redirect-link').href = config.completion.redirectUrl; }
   $('complete-note').textContent = quiet || (local && !config.storage.allowDownload) ? '' : 'You can close this page.';

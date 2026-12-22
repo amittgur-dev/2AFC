@@ -36,6 +36,7 @@ TABLES = [
     'lines_with_edges_prolific_sessions', 'lines_with_edges_prolific_trials', 'lines_with_edges_prolific_latest_sessions',
     'similarity_with_rotation_prolific_sessions', 'similarity_with_rotation_prolific_trials', 'similarity_with_rotation_prolific_latest_sessions',
     'lines_with_edges_study_2_prolific_sessions', 'lines_with_edges_study_2_prolific_trials', 'lines_with_edges_study_2_prolific_latest_sessions',
+    'lines_with_edges_study_3_prolific_sessions', 'lines_with_edges_study_3_prolific_trials', 'lines_with_edges_study_3_prolific_latest_sessions',
 ]
 # The pilot runs (before December 2026) are in the same names without '_prolific'.
 

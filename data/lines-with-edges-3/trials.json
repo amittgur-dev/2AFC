@@ -1,0 +1,290 @@
+[
+  {
+    "id": "5.1",
+    "family": 5,
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "source": "figure 2",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "5.2",
+    "family": 5,
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "source": "figure 2",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "5.3",
+    "family": 5,
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "source": "figure 2",
+    "left": "E",
+    "right": "T"
+  },
+  {
+    "id": "5.4",
+    "family": 5,
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "source": "figure 2",
+    "left": "L",
+    "right": "P"
+  },
+  {
+    "id": "5.5",
+    "family": 5,
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "source": "figure 2",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "5.6",
+    "family": 5,
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "source": "figure 2",
+    "left": "P",
+    "right": "T"
+  },
+  {
+    "id": "6.1",
+    "family": 6,
+    "name": "Vertical end lines",
+    "group": "line with edges",
+    "source": "figure 3",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "6.2",
+    "family": 6,
+    "name": "Vertical end lines",
+    "group": "line with edges",
+    "source": "figure 3",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "6.3",
+    "family": 6,
+    "name": "Vertical end lines",
+    "group": "line with edges",
+    "source": "figure 3",
+    "left": "E",
+    "right": "T"
+  },
+  {
+    "id": "7.1",
+    "family": 7,
+    "name": "Snake",
+    "group": "snake",
+    "source": "figure 4",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "7.2",
+    "family": 7,
+    "name": "Snake",
+    "group": "snake",
+    "source": "figure 4",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "7.3",
+    "family": 7,
+    "name": "Snake",
+    "group": "snake",
+    "source": "figure 4",
+    "left": "E",
+    "right": "T"
+  },
+  {
+    "id": "18.1",
+    "family": 18,
+    "name": "Double-headed arrow, heads above the ends of the line",
+    "group": "objects above the ends of the line",
+    "source": "figure 5",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "18.2",
+    "family": 18,
+    "name": "Double-headed arrow, heads above the ends of the line",
+    "group": "objects above the ends of the line",
+    "source": "figure 5",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "18.3",
+    "family": 18,
+    "name": "Double-headed arrow, heads above the ends of the line",
+    "group": "objects above the ends of the line",
+    "source": "figure 5",
+    "left": "E",
+    "right": "T"
+  },
+  {
+    "id": "18.4",
+    "family": 18,
+    "name": "Double-headed arrow, heads above the ends of the line",
+    "group": "objects above the ends of the line",
+    "source": "figure 5",
+    "left": "L",
+    "right": "P"
+  },
+  {
+    "id": "18.5",
+    "family": 18,
+    "name": "Double-headed arrow, heads above the ends of the line",
+    "group": "objects above the ends of the line",
+    "source": "figure 5",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "18.6",
+    "family": 18,
+    "name": "Double-headed arrow, heads above the ends of the line",
+    "group": "objects above the ends of the line",
+    "source": "figure 5",
+    "left": "P",
+    "right": "T"
+  },
+  {
+    "id": "19.1",
+    "family": 19,
+    "name": "Double-headed arrow, line continues past the heads",
+    "group": "line continues past the objects",
+    "source": "figure 6",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "19.2",
+    "family": 19,
+    "name": "Double-headed arrow, line continues past the heads",
+    "group": "line continues past the objects",
+    "source": "figure 6",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "19.3",
+    "family": 19,
+    "name": "Double-headed arrow, line continues past the heads",
+    "group": "line continues past the objects",
+    "source": "figure 6",
+    "left": "E",
+    "right": "T"
+  },
+  {
+    "id": "19.5",
+    "family": 19,
+    "name": "Double-headed arrow, line continues past the heads",
+    "group": "line continues past the objects",
+    "source": "figure 6",
+    "left": "L",
+    "right": "T"
+  },
+  {
+    "id": "19.6",
+    "family": 19,
+    "name": "Double-headed arrow, line continues past the heads",
+    "group": "line continues past the objects",
+    "source": "figure 6",
+    "left": "P",
+    "right": "T"
+  },
+  {
+    "id": "20.1",
+    "family": 20,
+    "name": "Double-headed arrow, no line",
+    "group": "objects without a line",
+    "source": "figure 7",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "20.2",
+    "family": 20,
+    "name": "Double-headed arrow, no line",
+    "group": "objects without a line",
+    "source": "figure 7",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "20.4",
+    "family": 20,
+    "name": "Double-headed arrow, no line",
+    "group": "objects without a line",
+    "source": "figure 7",
+    "left": "L",
+    "right": "P"
+  },
+  {
+    "id": "21.1",
+    "family": 21,
+    "name": "Snake, head in the middle of the body, smooth join",
+    "group": "objects in the middle",
+    "source": "figure 8",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "21.2",
+    "family": 21,
+    "name": "Snake, head in the middle of the body, smooth join",
+    "group": "objects in the middle",
+    "source": "figure 8",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "21.3",
+    "family": 21,
+    "name": "Snake, head in the middle of the body, smooth join",
+    "group": "objects in the middle",
+    "source": "figure 8",
+    "left": "E",
+    "right": "T"
+  },
+  {
+    "id": "22.1",
+    "family": 22,
+    "name": "Street lamp",
+    "group": "objects at the edges, upright",
+    "source": "figure 9",
+    "left": "E",
+    "right": "L"
+  },
+  {
+    "id": "22.2",
+    "family": 22,
+    "name": "Street lamp",
+    "group": "objects at the edges, upright",
+    "source": "figure 9",
+    "left": "E",
+    "right": "P"
+  },
+  {
+    "id": "22.3",
+    "family": 22,
+    "name": "Street lamp",
+    "group": "objects at the edges, upright",
+    "source": "figure 9",
+    "left": "E",
+    "right": "T"
+  }
+]

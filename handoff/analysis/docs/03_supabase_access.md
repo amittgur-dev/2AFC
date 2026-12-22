@@ -8,6 +8,7 @@ https://supabase.com/dashboard/project/yrgwlvqkqgqxcfcyxkta). Schema `public`.
 | 1, Lines with edges | `lines_with_edges_prolific_sessions`, `lines_with_edges_prolific_trials` | `lines_with_edges_prolific_latest_sessions` |
 | 2, Similarity with rotation | `similarity_with_rotation_prolific_sessions`, `similarity_with_rotation_prolific_trials` | `similarity_with_rotation_prolific_latest_sessions` |
 | 3, Lines with edges 2 | `lines_with_edges_study_2_prolific_sessions`, `lines_with_edges_study_2_prolific_trials` | `lines_with_edges_study_2_prolific_latest_sessions` |
+| 4, Lines with edges 3 | `lines_with_edges_study_3_prolific_sessions`, `lines_with_edges_study_3_prolific_trials` | `lines_with_edges_study_3_prolific_latest_sessions` |
 
 Who can read them: anyone logged into the project's dashboard, and any
 program holding the project's **secret key** (`sb_secret_...`) or legacy
@@ -77,6 +78,9 @@ python3 load_data.py --exp 2 --sessions ../export/similarity_with_rotation_proli
 python3 load_data.py --exp 3 --sessions ../export/lines_with_edges_study_2_prolific_sessions.csv \
     --trials ../export/lines_with_edges_study_2_prolific_trials.csv \
     --stimuli ../stimuli/exp3_lines_with_edges_2 --out ../clean/exp3
+python3 load_data.py --exp 4 --sessions ../export/lines_with_edges_study_3_prolific_sessions.csv \
+    --trials ../export/lines_with_edges_study_3_prolific_trials.csv \
+    --stimuli ../stimuli/exp4_lines_with_edges_3 --out ../clean/exp4
 ```
 
 Each run prints counts (sends, sessions, abandoned, complete, participants,

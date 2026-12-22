@@ -1,0 +1,40 @@
+asset_id,family,name,variant,src,total_width_mm,total_height_mm,main_length_mm,main_thickness_mm,main_thickness_to_length,edge_width_mm,edge_height_mm,comparison,figure
+5-A,5,Double-headed arrow,A,site/4/assets/5-A.svg,45.0,4.5,36,0.9,1:40,4.5,4.5,reference,2
+5-E,5,Double-headed arrow,E,site/4/assets/5-E.svg,54,9,36,0.9,1:40,9,9,objects enlarged,2
+5-T,5,Double-headed arrow,T,site/4/assets/5-T.svg,45.0,4.5,36,1.8,1:20,4.5,4.5,thickness only,2
+5-L,5,Double-headed arrow,L,site/4/assets/5-L.svg,81.0,4.5,72,0.9,1:80,4.5,4.5,extension,2
+5-P,5,Double-headed arrow,P,site/4/assets/5-P.svg,90,9,72,1.8,1:40,9,9,proportional enlargement,2
+6-A,6,Vertical end lines,A,site/4/assets/6-A.svg,37.8,7.2,36,0.9,1:40,0.9,7.2,reference,3
+6-E,6,Vertical end lines,E,site/4/assets/6-E.svg,39.6,14.4,36,0.9,1:40,1.8,14.4,objects enlarged,3
+6-T,6,Vertical end lines,T,site/4/assets/6-T.svg,37.8,7.2,36,1.8,1:20,0.9,7.2,thickness only,3
+6-L,6,Vertical end lines,L,site/4/assets/6-L.svg,73.8,7.2,72,0.9,1:80,0.9,7.2,extension,3
+6-P,6,Vertical end lines,P,site/4/assets/6-P.svg,75.6,14.4,72,1.8,1:40,1.8,14.4,proportional enlargement,3
+7-A,7,Snake,A,site/4/assets/7-A.svg,43.92,5.94,36,1.8,1:20,7.92,5.94,reference,4
+7-E,7,Snake,E,site/4/assets/7-E.svg,51.84,11.88,36,1.8,1:20,15.84,11.88,objects enlarged,4
+7-T,7,Snake,T,site/4/assets/7-T.svg,43.92,5.94,36,3.6,1:10,7.92,5.94,thickness only,4
+7-L,7,Snake,L,site/4/assets/7-L.svg,79.92,5.94,72,1.8,1:40,7.92,5.94,extension,4
+7-P,7,Snake,P,site/4/assets/7-P.svg,87.84,11.88,72,3.6,1:20,15.84,11.88,proportional enlargement,4
+18-A,18,"Double-headed arrow, heads above the ends of the line",A,site/4/assets/18-A.svg,45,13.5,36,0.9,1:40,4.5,4.5,reference,5
+18-E,18,"Double-headed arrow, heads above the ends of the line",E,site/4/assets/18-E.svg,54,15.75,36,0.9,1:40,9,9,objects enlarged,5
+18-T,18,"Double-headed arrow, heads above the ends of the line",T,site/4/assets/18-T.svg,45,13.95,36,1.8,1:20,4.5,4.5,thickness only,5
+18-L,18,"Double-headed arrow, heads above the ends of the line",L,site/4/assets/18-L.svg,81,13.5,72,0.9,1:80,4.5,4.5,extension,5
+18-P,18,"Double-headed arrow, heads above the ends of the line",P,site/4/assets/18-P.svg,90,27,72,1.8,1:40,9,9,proportional enlargement,5
+19-A,19,"Double-headed arrow, line continues past the heads",A,site/4/assets/19-A.svg,63,4.5,63,0.9,1:70,4.5,4.5,reference,6
+19-E,19,"Double-headed arrow, line continues past the heads",E,site/4/assets/19-E.svg,63,9,63,0.9,1:70,9,9,objects enlarged,6
+19-T,19,"Double-headed arrow, line continues past the heads",T,site/4/assets/19-T.svg,63,4.5,63,1.8,1:35,4.5,4.5,thickness only,6
+19-L,19,"Double-headed arrow, line continues past the heads",L,site/4/assets/19-L.svg,126,4.5,126,0.9,1:140,4.5,4.5,extension,6
+19-P,19,"Double-headed arrow, line continues past the heads",P,site/4/assets/19-P.svg,126,9,126,1.8,1:70,9,9,proportional enlargement,6
+20-A,20,"Double-headed arrow, no line",A,site/4/assets/20-A.svg,45,4.5,,,,4.5,4.5,reference,7
+20-E,20,"Double-headed arrow, no line",E,site/4/assets/20-E.svg,54,9,,,,9,9,objects enlarged,7
+20-L,20,"Double-headed arrow, no line",L,site/4/assets/20-L.svg,81,4.5,,,,4.5,4.5,extension,7
+20-P,20,"Double-headed arrow, no line",P,site/4/assets/20-P.svg,90,9,,,,9,9,proportional enlargement,7
+21-A,21,"Snake, head in the middle of the body, smooth join",A,site/4/assets/21-A.svg,36,5.94,36,1.8,1:20,7.92,5.94,reference,8
+21-E,21,"Snake, head in the middle of the body, smooth join",E,site/4/assets/21-E.svg,36,11.88,36,1.8,1:20,15.84,11.88,objects enlarged,8
+21-T,21,"Snake, head in the middle of the body, smooth join",T,site/4/assets/21-T.svg,36,5.94,36,3.6,1:10,7.92,5.94,thickness only,8
+21-L,21,"Snake, head in the middle of the body, smooth join",L,site/4/assets/21-L.svg,72,5.94,72,1.8,1:40,7.92,5.94,extension,8
+21-P,21,"Snake, head in the middle of the body, smooth join",P,site/4/assets/21-P.svg,72,11.88,72,3.6,1:20,15.84,11.88,proportional enlargement,8
+22-A,22,Street lamp,A,site/4/assets/22-A.svg,5.8,31.65,24,1.2,1:20,5.8,6.75,reference,9
+22-E,22,Street lamp,E,site/4/assets/22-E.svg,11.6,39.3,24,1.2,1:20,11.6,13.5,objects enlarged,9
+22-T,22,Street lamp,T,site/4/assets/22-T.svg,5.8,31.65,24,2.4,1:10,5.8,6.75,thickness only,9
+22-L,22,Street lamp,L,site/4/assets/22-L.svg,5.8,55.65,48,1.2,1:40,5.8,6.75,extension,9
+22-P,22,Street lamp,P,site/4/assets/22-P.svg,11.6,63.3,48,2.4,1:20,11.6,13.5,proportional enlargement,9

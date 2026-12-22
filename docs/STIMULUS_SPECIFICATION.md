@@ -96,6 +96,41 @@ C can sit at slightly different heights. 39 screens, the same layout and
 stage as study 1 (the tallest object, 80 x 45.25 mm, fits with room to
 spare).
 
+## Study 4: Lines with edges 3 (`site/4/`, `data/lines-with-edges-3/`)
+
+Stimulus set `2026-12-22-handoff-v1`, the researcher's handoff of 22 December
+2026 (`data/lines-with-edges-3/handoff`: `Examples_third_experiment.pdf`,
+`README.md`, `assets.csv`, `trials.csv`, SVGs). Nothing is redrawn: families
+5, 6 and 7 are study 1's own SVG files (their answers are pooled with study
+1's, so they are shown exactly as there, same ids `5.1` to `5.6`, `6.1` to
+`6.3`, `7.1` to `7.3`), and families 18 to 22 are the handoff's SVGs copied
+as they are. `tools/assemble_study4_stimuli.py` checks every file's own
+width and height against `assets.csv` (and, for 5 to 7, against study 1's
+`assets.json`). Sizes in mm (width x height of the file's box):
+
+| Family | Figure | Object | A | E | T | L | P | Screens |
+|---|---|---|---|---|---|---|---|---|
+| 18 | 5 | Double-headed arrow, heads above the ends of the line (line 36 x 0.9, heads 4.5 x 4.5 with centres 10.8 mm above the line's axis, 21.6 in P) | 45 x 13.5 | 54 x 15.75 | 45 x 13.95 | 81 x 13.5 | 90 x 27 | all six |
+| 19 | 6 | Double-headed arrow, line continues past the heads (line 63 x 0.9, heads on the line with centres 20.25 mm from its midpoint) | 63 x 4.5 | 63 x 9 | 63 x 4.5 | 126 x 4.5 | 126 x 9 | five: no L vs P |
+| 20 | 7 | Double-headed arrow, no line (study 1's heads; L moves them apart to where the longer line's ends would be) | 45 x 4.5 | 54 x 9 | none | 81 x 4.5 | 90 x 9 | E vs L, E vs P, L vs P |
+| 21 | 8 | Snake, head in the middle of the body, smooth join (body 36 x 1.8, head 7.92 x 5.94 centred on the body) | 36 x 5.94 | 36 x 11.88 | 36 x 5.94 | 72 x 5.94 | 72 x 11.88 | E vs L, E vs P, E vs T |
+| 22 | 9 | Street lamp, upright (pole 24 x 1.2, lantern 5.8 x 6.75 on top, foot 4.2 x 0.9; E doubles lantern and foot) | 5.8 x 31.65 | 11.6 x 39.3 | 5.8 x 31.65 | 5.8 x 55.65 | 11.6 x 63.3 | E vs L, E vs P, E vs T |
+
+`group_name`: `line with edges` (5, 6), `snake` (7), `objects above the ends
+of the line` (18), `line continues past the objects` (19), `objects without a
+line` (20), `objects in the middle` (21), `objects at the edges, upright` (22).
+
+Layout: study 1's stage (240 x 120 mm) and centres, with two rules applied
+per screen by `placeObjects` in `site/shared/geometry.js` (also used by the
+questions PDF): when an option would come within 2 mm of the stage's left or
+right edge at the fixed centres (family 19's screens with the 126 mm L or P
+option), the two options are centred on the stage with 40 mm between their
+inner edges; and the upright family's options (assets marked
+`align: 'bottom'`) stand with their bottom edges on a ground line 116 mm from
+the stage's top (4 mm above its bottom edge), the reference keeping its
+centre. Every other screen, and every screen of studies 1 and 3, is placed
+exactly as before. `data/lines-with-edges-3/layout.json` records this.
+
 ## Earlier sets
 
 `2026-10-07-unit-lines-v2` (nine families: plain-line control, arrow,

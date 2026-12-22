@@ -9,21 +9,24 @@ tables out of Supabase, and how to read them.
 Researcher: Amit Gur (Amit.Gur@UAntwerpen.be). No participant data is included;
 the `examples/` rows were produced by an automated browser.
 
-## The three experiments
+## The four experiments
 
-| | Experiment 1 | Experiment 2 | Experiment 3 |
-|---|---|---|---|
-| Name (internal) | Lines with edges | Similarity with rotation | Lines with edges 2 |
-| `experiment_id` in the data | `exp1-lines-with-edges` | `exp2-similarity-with-rotation` | `exp2-lines-with-edges` |
-| Study site | https://amittgur-dev.github.io/2AFC/1/ | https://amittgur-dev.github.io/2AFC/2/ | https://amittgur-dev.github.io/2AFC/3/ |
-| Screens per participant | 33 | 24 | 39 |
-| Supabase tables (Prolific runs) | `lines_with_edges_prolific_sessions`, `lines_with_edges_prolific_trials` (view `lines_with_edges_prolific_latest_sessions`) | `similarity_with_rotation_prolific_sessions`, `similarity_with_rotation_prolific_trials` (view `similarity_with_rotation_prolific_latest_sessions`) | `lines_with_edges_study_2_prolific_sessions`, `lines_with_edges_study_2_prolific_trials` (view `lines_with_edges_study_2_prolific_latest_sessions`) |
-| Pilot tables (earlier stimulus sets) | `lines_with_edges_sessions`, `lines_with_edges_trials` | `similarity_with_rotation_sessions`, `similarity_with_rotation_trials` | none |
-| Extra pages | consent, instructions | consent, instructions | consent, instructions |
+| | Experiment 1 | Experiment 2 | Experiment 3 | Experiment 4 |
+|---|---|---|---|---|
+| Name (internal) | Lines with edges | Similarity with rotation | Lines with edges 2 | Lines with edges 3 |
+| `experiment_id` in the data | `exp1-lines-with-edges` | `exp2-similarity-with-rotation` | `exp2-lines-with-edges` | `exp3-lines-with-edges` |
+| Study site | https://amittgur-dev.github.io/2AFC/1/ | https://amittgur-dev.github.io/2AFC/2/ | https://amittgur-dev.github.io/2AFC/3/ | https://amittgur-dev.github.io/2AFC/4/ |
+| Screens per participant | 33 | 24 | 39 | 32 |
+| Supabase tables (Prolific runs) | `lines_with_edges_prolific_sessions`, `lines_with_edges_prolific_trials` (view `lines_with_edges_prolific_latest_sessions`) | `similarity_with_rotation_prolific_sessions`, `similarity_with_rotation_prolific_trials` (view `similarity_with_rotation_prolific_latest_sessions`) | `lines_with_edges_study_2_prolific_sessions`, `lines_with_edges_study_2_prolific_trials` (view `lines_with_edges_study_2_prolific_latest_sessions`) | `lines_with_edges_study_3_prolific_sessions`, `lines_with_edges_study_3_prolific_trials` (view `lines_with_edges_study_3_prolific_latest_sessions`) |
+| Pilot tables (earlier stimulus sets) | `lines_with_edges_sessions`, `lines_with_edges_trials` | `similarity_with_rotation_sessions`, `similarity_with_rotation_trials` | none | none |
+| Extra pages | consent, instructions | consent, instructions | consent, instructions | consent, instructions |
 
 Experiment 3 continues experiment 1 with new figures (families 9 to 17; the
 same condition codes, layout and procedure), so the two can be analysed
 together; its `experiment_id` is the one the researcher's handoff asked for.
+Experiment 4 repeats three of experiment 1's figures (families 5, 6, 7, with
+identical files and trial ids, meant to be pooled with experiment 1's answers
+to them) and adds families 18 to 22.
 
 All are two-alternative forced-choice (2AFC) similarity tasks: a reference
 object A at the top of the screen, two comparison objects B (left) and C
@@ -67,6 +70,10 @@ stimuli/
                                 stimuli-notation.xlsx, questions-by-reference.pdf, the researcher's
                                 handoff (designer-README.md, designer-assets.csv, designer-trials.csv,
                                 Examples_new_trials.pdf)
+  exp4_lines_with_edges_3/     39 SVGs (assets/), assets.csv, comparisons.csv and trials.csv (the 32
+                                questions), measurements.csv, families.json, layout.json (with the two
+                                placement rules), stimuli-notation.xlsx, questions-by-reference.pdf, the
+                                researcher's handoff (designer-*, Examples_third_experiment.pdf)
   exp2_similarity_with_rotation/ 57 SVGs (assets/), assets.csv (one row per object as used in a
                                 question: asset_id, stimulus file, rotations), stimuli.csv,
                                 comparisons.csv (the 48 questions), the designer's manifest and

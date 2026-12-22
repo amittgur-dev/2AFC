@@ -1,0 +1,40 @@
+asset_id,family_id,family_name,group_name,condition,condition_name,width_mm,height_mm,line_length_mm,line_thickness_mm,orientation,line_axis_from_top_mm,line_axis_from_left_mm,source,svg,png
+5-A,5,Double-headed arrow,line with edges,A,reference,45.0,4.5,36,0.9,horizontal,2.25,,experiment 1,stimuli/svg/5-A.svg,stimuli/png/5-A.png
+5-E,5,Double-headed arrow,line with edges,E,objects enlarged,54.0,9.0,36,0.9,horizontal,4.5,,experiment 1,stimuli/svg/5-E.svg,stimuli/png/5-E.png
+5-T,5,Double-headed arrow,line with edges,T,thickness only,45.0,4.5,36,1.8,horizontal,2.25,,experiment 1,stimuli/svg/5-T.svg,stimuli/png/5-T.png
+5-L,5,Double-headed arrow,line with edges,L,extension,81.0,4.5,72,0.9,horizontal,2.25,,experiment 1,stimuli/svg/5-L.svg,stimuli/png/5-L.png
+5-P,5,Double-headed arrow,line with edges,P,proportional enlargement,90.0,9.0,72,1.8,horizontal,4.5,,experiment 1,stimuli/svg/5-P.svg,stimuli/png/5-P.png
+6-A,6,Vertical end lines,line with edges,A,reference,37.8,7.2,36,0.9,horizontal,3.6,,experiment 1,stimuli/svg/6-A.svg,stimuli/png/6-A.png
+6-E,6,Vertical end lines,line with edges,E,objects enlarged,39.6,14.4,36,0.9,horizontal,7.2,,experiment 1,stimuli/svg/6-E.svg,stimuli/png/6-E.png
+6-T,6,Vertical end lines,line with edges,T,thickness only,37.8,7.2,36,1.8,horizontal,3.6,,experiment 1,stimuli/svg/6-T.svg,stimuli/png/6-T.png
+6-L,6,Vertical end lines,line with edges,L,extension,73.8,7.2,72,0.9,horizontal,3.6,,experiment 1,stimuli/svg/6-L.svg,stimuli/png/6-L.png
+6-P,6,Vertical end lines,line with edges,P,proportional enlargement,75.6,14.4,72,1.8,horizontal,7.2,,experiment 1,stimuli/svg/6-P.svg,stimuli/png/6-P.png
+7-A,7,Snake,snake,A,reference,43.92,5.94,36,1.8,horizontal,2.97,,experiment 1,stimuli/svg/7-A.svg,stimuli/png/7-A.png
+7-E,7,Snake,snake,E,objects enlarged,51.84,11.88,36,1.8,horizontal,5.94,,experiment 1,stimuli/svg/7-E.svg,stimuli/png/7-E.png
+7-T,7,Snake,snake,T,thickness only,43.92,5.94,36,3.6,horizontal,2.97,,experiment 1,stimuli/svg/7-T.svg,stimuli/png/7-T.png
+7-L,7,Snake,snake,L,extension,79.92,5.94,72,1.8,horizontal,2.97,,experiment 1,stimuli/svg/7-L.svg,stimuli/png/7-L.png
+7-P,7,Snake,snake,P,proportional enlargement,87.84,11.88,72,3.6,horizontal,5.94,,experiment 1,stimuli/svg/7-P.svg,stimuli/png/7-P.png
+18-A,18,"Double-headed arrow, heads above the ends of the line",objects above the ends of the line,A,reference,45.0,13.5,36,0.9,horizontal,13.05,,new,stimuli/svg/18-A.svg,stimuli/png/18-A.png
+18-E,18,"Double-headed arrow, heads above the ends of the line",objects above the ends of the line,E,objects enlarged,54.0,15.75,36,0.9,horizontal,15.3,,new,stimuli/svg/18-E.svg,stimuli/png/18-E.png
+18-T,18,"Double-headed arrow, heads above the ends of the line",objects above the ends of the line,T,thickness only,45.0,13.95,36,1.8,horizontal,13.05,,new,stimuli/svg/18-T.svg,stimuli/png/18-T.png
+18-L,18,"Double-headed arrow, heads above the ends of the line",objects above the ends of the line,L,extension,81.0,13.5,72,0.9,horizontal,13.05,,new,stimuli/svg/18-L.svg,stimuli/png/18-L.png
+18-P,18,"Double-headed arrow, heads above the ends of the line",objects above the ends of the line,P,proportional enlargement,90.0,27.0,72,1.8,horizontal,26.1,,new,stimuli/svg/18-P.svg,stimuli/png/18-P.png
+19-A,19,"Double-headed arrow, line continues past the heads",line continues past the objects,A,reference,63.0,4.5,63,0.9,horizontal,2.25,,new,stimuli/svg/19-A.svg,stimuli/png/19-A.png
+19-E,19,"Double-headed arrow, line continues past the heads",line continues past the objects,E,objects enlarged,63.0,9.0,63,0.9,horizontal,4.5,,new,stimuli/svg/19-E.svg,stimuli/png/19-E.png
+19-T,19,"Double-headed arrow, line continues past the heads",line continues past the objects,T,thickness only,63.0,4.5,63,1.8,horizontal,2.25,,new,stimuli/svg/19-T.svg,stimuli/png/19-T.png
+19-L,19,"Double-headed arrow, line continues past the heads",line continues past the objects,L,extension,126.0,4.5,126,0.9,horizontal,2.25,,new,stimuli/svg/19-L.svg,stimuli/png/19-L.png
+19-P,19,"Double-headed arrow, line continues past the heads",line continues past the objects,P,proportional enlargement,126.0,9.0,126,1.8,horizontal,4.5,,new,stimuli/svg/19-P.svg,stimuli/png/19-P.png
+20-A,20,"Double-headed arrow, no line",objects without a line,A,reference,45.0,4.5,,,horizontal,2.25,,new,stimuli/svg/20-A.svg,stimuli/png/20-A.png
+20-E,20,"Double-headed arrow, no line",objects without a line,E,objects enlarged,54.0,9.0,,,horizontal,4.5,,new,stimuli/svg/20-E.svg,stimuli/png/20-E.png
+20-L,20,"Double-headed arrow, no line",objects without a line,L,extension,81.0,4.5,,,horizontal,2.25,,new,stimuli/svg/20-L.svg,stimuli/png/20-L.png
+20-P,20,"Double-headed arrow, no line",objects without a line,P,proportional enlargement,90.0,9.0,,,horizontal,4.5,,new,stimuli/svg/20-P.svg,stimuli/png/20-P.png
+21-A,21,"Snake, head in the middle of the body, smooth join",objects in the middle,A,reference,36.0,5.94,36,1.8,horizontal,2.97,,new,stimuli/svg/21-A.svg,stimuli/png/21-A.png
+21-E,21,"Snake, head in the middle of the body, smooth join",objects in the middle,E,objects enlarged,36.0,11.88,36,1.8,horizontal,5.94,,new,stimuli/svg/21-E.svg,stimuli/png/21-E.png
+21-T,21,"Snake, head in the middle of the body, smooth join",objects in the middle,T,thickness only,36.0,5.94,36,3.6,horizontal,2.97,,new,stimuli/svg/21-T.svg,stimuli/png/21-T.png
+21-L,21,"Snake, head in the middle of the body, smooth join",objects in the middle,L,extension,72.0,5.94,72,1.8,horizontal,2.97,,new,stimuli/svg/21-L.svg,stimuli/png/21-L.png
+21-P,21,"Snake, head in the middle of the body, smooth join",objects in the middle,P,proportional enlargement,72.0,11.88,72,3.6,horizontal,5.94,,new,stimuli/svg/21-P.svg,stimuli/png/21-P.png
+22-A,22,Street lamp,"objects at the edges, upright",A,reference,5.8,31.65,24,1.2,upright,,2.9,new,stimuli/svg/22-A.svg,stimuli/png/22-A.png
+22-E,22,Street lamp,"objects at the edges, upright",E,objects enlarged,11.6,39.3,24,1.2,upright,,5.8,new,stimuli/svg/22-E.svg,stimuli/png/22-E.png
+22-T,22,Street lamp,"objects at the edges, upright",T,thickness only,5.8,31.65,24,2.4,upright,,2.9,new,stimuli/svg/22-T.svg,stimuli/png/22-T.png
+22-L,22,Street lamp,"objects at the edges, upright",L,extension,5.8,55.65,48,1.2,upright,,2.9,new,stimuli/svg/22-L.svg,stimuli/png/22-L.png
+22-P,22,Street lamp,"objects at the edges, upright",P,proportional enlargement,11.6,63.3,48,2.4,upright,,5.8,new,stimuli/svg/22-P.svg,stimuli/png/22-P.png

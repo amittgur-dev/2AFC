@@ -1,0 +1,33 @@
+order,trial_id,family,group,name,reference_asset,left_label,left_variant,left_asset,right_label,right_variant,right_asset
+1,5.1,5,line with edges,Double-headed arrow,5-A,B,E,5-E,C,L,5-L
+2,5.2,5,line with edges,Double-headed arrow,5-A,B,E,5-E,C,P,5-P
+3,5.3,5,line with edges,Double-headed arrow,5-A,B,E,5-E,C,T,5-T
+4,5.4,5,line with edges,Double-headed arrow,5-A,B,L,5-L,C,P,5-P
+5,5.5,5,line with edges,Double-headed arrow,5-A,B,L,5-L,C,T,5-T
+6,5.6,5,line with edges,Double-headed arrow,5-A,B,P,5-P,C,T,5-T
+7,6.1,6,line with edges,Vertical end lines,6-A,B,E,6-E,C,L,6-L
+8,6.2,6,line with edges,Vertical end lines,6-A,B,E,6-E,C,P,6-P
+9,6.3,6,line with edges,Vertical end lines,6-A,B,E,6-E,C,T,6-T
+10,7.1,7,snake,Snake,7-A,B,E,7-E,C,L,7-L
+11,7.2,7,snake,Snake,7-A,B,E,7-E,C,P,7-P
+12,7.3,7,snake,Snake,7-A,B,E,7-E,C,T,7-T
+13,18.1,18,objects above the ends of the line,"Double-headed arrow, heads above the ends of the line",18-A,B,E,18-E,C,L,18-L
+14,18.2,18,objects above the ends of the line,"Double-headed arrow, heads above the ends of the line",18-A,B,E,18-E,C,P,18-P
+15,18.3,18,objects above the ends of the line,"Double-headed arrow, heads above the ends of the line",18-A,B,E,18-E,C,T,18-T
+16,18.4,18,objects above the ends of the line,"Double-headed arrow, heads above the ends of the line",18-A,B,L,18-L,C,P,18-P
+17,18.5,18,objects above the ends of the line,"Double-headed arrow, heads above the ends of the line",18-A,B,L,18-L,C,T,18-T
+18,18.6,18,objects above the ends of the line,"Double-headed arrow, heads above the ends of the line",18-A,B,P,18-P,C,T,18-T
+19,19.1,19,line continues past the objects,"Double-headed arrow, line continues past the heads",19-A,B,E,19-E,C,L,19-L
+20,19.2,19,line continues past the objects,"Double-headed arrow, line continues past the heads",19-A,B,E,19-E,C,P,19-P
+21,19.3,19,line continues past the objects,"Double-headed arrow, line continues past the heads",19-A,B,E,19-E,C,T,19-T
+22,19.5,19,line continues past the objects,"Double-headed arrow, line continues past the heads",19-A,B,L,19-L,C,T,19-T
+23,19.6,19,line continues past the objects,"Double-headed arrow, line continues past the heads",19-A,B,P,19-P,C,T,19-T
+24,20.1,20,objects without a line,"Double-headed arrow, no line",20-A,B,E,20-E,C,L,20-L
+25,20.2,20,objects without a line,"Double-headed arrow, no line",20-A,B,E,20-E,C,P,20-P
+26,20.4,20,objects without a line,"Double-headed arrow, no line",20-A,B,L,20-L,C,P,20-P
+27,21.1,21,objects in the middle,"Snake, head in the middle of the body, smooth join",21-A,B,E,21-E,C,L,21-L
+28,21.2,21,objects in the middle,"Snake, head in the middle of the body, smooth join",21-A,B,E,21-E,C,P,21-P
+29,21.3,21,objects in the middle,"Snake, head in the middle of the body, smooth join",21-A,B,E,21-E,C,T,21-T
+30,22.1,22,"objects at the edges, upright",Street lamp,22-A,B,E,22-E,C,L,22-L
+31,22.2,22,"objects at the edges, upright",Street lamp,22-A,B,E,22-E,C,P,22-P
+32,22.3,22,"objects at the edges, upright",Street lamp,22-A,B,E,22-E,C,T,22-T

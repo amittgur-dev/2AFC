@@ -88,6 +88,21 @@ behaves like the edge objects of experiment 1 (families 5 to 7). Family ids
 do not overlap between the two experiments, so the trial tables can be
 concatenated (keep `experiment_id`).
 
+## Experiment 4: Lines with edges 3
+
+Families 5, 6 and 7 repeat experiment 1's screens exactly (same files, same
+trial ids), so their answers can be pooled with experiment 1's; a participant
+may appear in both runs only if the recruitment did not exclude experiment
+1's participants, so check the overlap on `participant_id` before pooling.
+The new families test where the object sits relative to the line: above its
+ends (18), on a line that continues past them (19), with no line at all (20),
+in the middle with a smooth join (21), and an upright figure with meaning
+(22). The main comparison is E (objects enlarged) against the body changes
+L, P and T across these placements and against experiment 1's edge objects
+(5 to 7) and experiment 3's middle and floating objects (14 to 17). Family
+20 has no T option and family 19 no L vs P screen; family 22's screens are
+E vs L, E vs P and E vs T only.
+
 ## Joining the experiments
 
 Prolific supplies the participant id (`participant_id` is the Prolific id).

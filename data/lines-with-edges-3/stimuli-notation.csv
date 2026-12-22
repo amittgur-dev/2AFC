@@ -1,0 +1,40 @@
+asset_id,family,family_name,group,condition_code,notation,body_operation,edge_operation,body_part,edge_part,body_length_mm,body_thickness_mm,body_thickness_to_length,edge_width_mm,edge_height_mm,total_width_mm,total_height_mm,svg,notes
+5-A,5,Double-headed arrow,line with edges,A,B E,unchanged,unchanged,shaft,two arrowheads,36,0.9,1:40,4.5,4.5,45,4.5,5-A.svg,
+5-E,5,Double-headed arrow,line with edges,E,B Eenl,unchanged,enl,shaft,two arrowheads,36,0.9,1:40,9,9,54,9,5-E.svg,Edge objects doubled; body unchanged.
+5-T,5,Double-headed arrow,line with edges,T,Bthk E,thk,unchanged,shaft,two arrowheads,36,1.8,1:20,4.5,4.5,45,4.5,5-T.svg,Thickness doubled at unchanged length.
+5-L,5,Double-headed arrow,line with edges,L,Bext E,ext,unchanged,shaft,two arrowheads,72,0.9,1:80,4.5,4.5,81,4.5,5-L.svg,
+5-P,5,Double-headed arrow,line with edges,P,Benl Eenl,enl,enl,shaft,two arrowheads,72,1.8,1:40,9,9,90,9,5-P.svg,
+6-A,6,Vertical end lines,line with edges,A,B E,unchanged,unchanged,shaft,two end bars,36,0.9,1:40,0.9,7.2,37.8,7.2,6-A.svg,
+6-E,6,Vertical end lines,line with edges,E,B Eenl,unchanged,enl,shaft,two end bars,36,0.9,1:40,1.8,14.4,39.6,14.4,6-E.svg,Edge objects doubled; body unchanged.
+6-T,6,Vertical end lines,line with edges,T,Bthk E,thk,unchanged,shaft,two end bars,36,1.8,1:20,0.9,7.2,37.8,7.2,6-T.svg,Thickness doubled at unchanged length.
+6-L,6,Vertical end lines,line with edges,L,Bext E,ext,unchanged,shaft,two end bars,72,0.9,1:80,0.9,7.2,73.8,7.2,6-L.svg,
+6-P,6,Vertical end lines,line with edges,P,Benl Eenl,enl,enl,shaft,two end bars,72,1.8,1:40,1.8,14.4,75.6,14.4,6-P.svg,
+7-A,7,Snake,snake,A,B E,unchanged,unchanged,snake body,head,36,1.8,1:20,7.92,5.94,43.92,5.94,7-A.svg,
+7-E,7,Snake,snake,E,B Eenl,unchanged,enl,snake body,head,36,1.8,1:20,15.84,11.88,51.84,11.88,7-E.svg,Edge objects doubled; body unchanged.
+7-T,7,Snake,snake,T,Bthk E,thk,unchanged,snake body,head,36,3.6,1:10,7.92,5.94,43.92,5.94,7-T.svg,Thickness doubled at unchanged length.
+7-L,7,Snake,snake,L,Bext E,ext,unchanged,snake body,head,72,1.8,1:40,7.92,5.94,79.92,5.94,7-L.svg,
+7-P,7,Snake,snake,P,Benl Eenl,enl,enl,snake body,head,72,3.6,1:20,15.84,11.88,87.84,11.88,7-P.svg,
+18-A,18,"Double-headed arrow, heads above the ends of the line",objects above the ends of the line,A,B E,unchanged,unchanged,line,two arrowheads above its ends,36,0.9,1:40,4.5,4.5,45,13.5,18-A.svg,
+18-E,18,"Double-headed arrow, heads above the ends of the line",objects above the ends of the line,E,B Eenl,unchanged,enl,line,two arrowheads above its ends,36,0.9,1:40,9,9,54,15.75,18-E.svg,Edge objects doubled; body unchanged.
+18-T,18,"Double-headed arrow, heads above the ends of the line",objects above the ends of the line,T,Bthk E,thk,unchanged,line,two arrowheads above its ends,36,1.8,1:20,4.5,4.5,45,13.95,18-T.svg,Thickness doubled at unchanged length.
+18-L,18,"Double-headed arrow, heads above the ends of the line",objects above the ends of the line,L,Bext E,ext,unchanged,line,two arrowheads above its ends,72,0.9,1:80,4.5,4.5,81,13.5,18-L.svg,
+18-P,18,"Double-headed arrow, heads above the ends of the line",objects above the ends of the line,P,Benl Eenl,enl,enl,line,two arrowheads above its ends,72,1.8,1:40,9,9,90,27,18-P.svg,
+19-A,19,"Double-headed arrow, line continues past the heads",line continues past the objects,A,B E,unchanged,unchanged,line,two arrowheads on it,63,0.9,1:70,4.5,4.5,63,4.5,19-A.svg,
+19-E,19,"Double-headed arrow, line continues past the heads",line continues past the objects,E,B Eenl,unchanged,enl,line,two arrowheads on it,63,0.9,1:70,9,9,63,9,19-E.svg,Edge objects doubled; body unchanged.
+19-T,19,"Double-headed arrow, line continues past the heads",line continues past the objects,T,Bthk E,thk,unchanged,line,two arrowheads on it,63,1.8,1:35,4.5,4.5,63,4.5,19-T.svg,Thickness doubled at unchanged length.
+19-L,19,"Double-headed arrow, line continues past the heads",line continues past the objects,L,Bext E,ext,unchanged,line,two arrowheads on it,126,0.9,1:140,4.5,4.5,126,4.5,19-L.svg,
+19-P,19,"Double-headed arrow, line continues past the heads",line continues past the objects,P,Benl Eenl,enl,enl,line,two arrowheads on it,126,1.8,1:70,9,9,126,9,19-P.svg,
+20-A,20,"Double-headed arrow, no line",objects without a line,A,E,n/a,unchanged,none,two arrowheads,,,,4.5,4.5,45,4.5,20-A.svg,
+20-E,20,"Double-headed arrow, no line",objects without a line,E,Eenl,n/a,enl,none,two arrowheads,,,,9,9,54,9,20-E.svg,Edge objects doubled; body unchanged.
+20-L,20,"Double-headed arrow, no line",objects without a line,L,E,n/a,unchanged,none,two arrowheads,,,,4.5,4.5,81,4.5,20-L.svg,Family 20: the heads moved apart to where the longer line's ends would be.
+20-P,20,"Double-headed arrow, no line",objects without a line,P,Eenl,n/a,enl,none,two arrowheads,,,,9,9,90,9,20-P.svg,
+21-A,21,"Snake, head in the middle of the body, smooth join",objects in the middle,A,B E,unchanged,unchanged,snake body,head in the middle,36,1.8,1:20,7.92,5.94,36,5.94,21-A.svg,
+21-E,21,"Snake, head in the middle of the body, smooth join",objects in the middle,E,B Eenl,unchanged,enl,snake body,head in the middle,36,1.8,1:20,15.84,11.88,36,11.88,21-E.svg,Edge objects doubled; body unchanged.
+21-T,21,"Snake, head in the middle of the body, smooth join",objects in the middle,T,Bthk E,thk,unchanged,snake body,head in the middle,36,3.6,1:10,7.92,5.94,36,5.94,21-T.svg,Thickness doubled at unchanged length.
+21-L,21,"Snake, head in the middle of the body, smooth join",objects in the middle,L,Bext E,ext,unchanged,snake body,head in the middle,72,1.8,1:40,7.92,5.94,72,5.94,21-L.svg,
+21-P,21,"Snake, head in the middle of the body, smooth join",objects in the middle,P,Benl Eenl,enl,enl,snake body,head in the middle,72,3.6,1:20,15.84,11.88,72,11.88,21-P.svg,
+22-A,22,Street lamp,"objects at the edges, upright",A,B E,unchanged,unchanged,pole,lantern (and foot),24,1.2,1:20,5.8,6.75,5.8,31.65,22-A.svg,
+22-E,22,Street lamp,"objects at the edges, upright",E,B Eenl,unchanged,enl,pole,lantern (and foot),24,1.2,1:20,11.6,13.5,11.6,39.3,22-E.svg,Edge objects doubled; body unchanged.
+22-T,22,Street lamp,"objects at the edges, upright",T,Bthk E,thk,unchanged,pole,lantern (and foot),24,2.4,1:10,5.8,6.75,5.8,31.65,22-T.svg,Thickness doubled at unchanged length.
+22-L,22,Street lamp,"objects at the edges, upright",L,Bext E,ext,unchanged,pole,lantern (and foot),48,1.2,1:40,5.8,6.75,5.8,55.65,22-L.svg,
+22-P,22,Street lamp,"objects at the edges, upright",P,Benl Eenl,enl,enl,pole,lantern (and foot),48,2.4,1:20,11.6,13.5,11.6,63.3,22-P.svg,

@@ -27,6 +27,8 @@ const configSource2 = fs.readFileSync(path.join(APP, '2/config.js'), 'utf8');
 let configVariant2 = null; // study 2: null (deployed pilot config) or 'supabase'
 const configSource3 = fs.readFileSync(path.join(APP, '3/config.js'), 'utf8');
 let configVariant3 = null; // study 3: null (deployed config) or 'supabase' (pointed at this server's fake Supabase)
+const configSource4 = fs.readFileSync(path.join(APP, '4/config.js'), 'utf8');
+let configVariant4 = null; // study 4: as study 3
 const configFor2 = () => { const c = configSource2.replace(/supabase: \{url: '[^']*', anonKey: '[^']*'/, `supabase: {url: '${base}supabase/', anonKey: 'test-anon-key'`).replace('requireCode: false', 'requireCode: true'); assert.notEqual(c, configSource2); return c; }; // study 2 run keeps exercising the typed code
 // Variants: 'supabase' (deployed settings with the download buttons, code
 // and session memory on, pointed at this server's fake Supabase), 'netlify'
@@ -55,6 +57,7 @@ const server = http.createServer((req, res) => {
   }
   if (req.url.split('?')[0] === '/1/config.js' && configVariant) { res.writeHead(200, {'Content-Type': 'text/javascript', 'Cache-Control': 'no-store'}); return res.end(configFor(configVariant)); }
   if (req.url.split('?')[0] === '/3/config.js' && configVariant3) { res.writeHead(200, {'Content-Type': 'text/javascript', 'Cache-Control': 'no-store'}); return res.end(fakeSupabase(configSource3)); }
+  if (req.url.split('?')[0] === '/4/config.js' && configVariant4) { res.writeHead(200, {'Content-Type': 'text/javascript', 'Cache-Control': 'no-store'}); return res.end(fakeSupabase(configSource4)); }
   if (req.url.split('?')[0] === '/2/config.js' && configVariant2) { res.writeHead(200, {'Content-Type': 'text/javascript', 'Cache-Control': 'no-store'}); return res.end(configFor2()); }
   let file = path.join(APP, req.url.split('?')[0]);
   if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
@@ -366,7 +369,7 @@ assert.equal((await page3.evaluate(() => lineSimilarityState())).completed, 0, '
 for (let i = 0; i < 33; i++) { await page3.waitForFunction(n => lineSimilarityState().ready && lineSimilarityState().completed === n, i); await page3.keyboard.press('ArrowRight'); }
 await answerCheck(page3);
 await page3.waitForFunction(() => lineSimilarityState().mode === 'complete' && lineSimilarityState().submitted);
-assert.equal((await page3.evaluate(() => document.getElementById('complete').innerText)).replace(/\s+/g, ' ').trim(), 'FINISHED The study is now completed. Thank you very much for your participation, which will contribute to enhancing our understanding of how similarity works. For questions, you can email Amit.Gur@UAntwerpen.be. Please remain on this screen — in a few seconds you will be redirected to Prolific.', 'a successful save shows the thank-you text and the Prolific note');
+assert.equal((await page3.evaluate(() => document.getElementById('complete').innerText)).replace(/\s+/g, ' ').trim(), 'FINISHED The study is now completed. Thank you very much for your participation, which will contribute to enhancing our understanding of how similarity works. For questions, you can email Amit.Gur@UAntwerpen.be.', 'a successful save shows the thank-you text and the Prolific note');
 assert.ok(await page3.isHidden('#completion-code') && await page3.isHidden('#download-csv'));
 const pilotSaved = await page3.evaluate(k => JSON.parse(localStorage.getItem(k)), 'line-similarity:session:v1');
 assert.equal(pilotSaved.experiment_id, 'exp1-lines-with-edges'); assert.equal(pilotSaved.trials.length, 33);
@@ -412,7 +415,7 @@ for (let i = 0; i < 24; i++) { await page4.waitForFunction(n => lineSimilaritySt
 await answerCheck(page4, {option: 'Figures made of small squares'});
 await page4.waitForFunction(() => lineSimilarityState().mode === 'complete' && lineSimilarityState().submitted, null, {timeout: 60000})
   .catch(async e => { throw new Error('study 2 completion wait failed: state=' + JSON.stringify(await page4.evaluate(() => lineSimilarityState())) + ' status="' + await page4.textContent('#submit-status') + '" sbPosts=' + JSON.stringify(sbPosts.slice(sbBefore).map(p => [p.table, p.rows.length])) + ' ' + e.message); });
-assert.ok((await page4.evaluate(() => document.getElementById('complete').innerText)).includes('redirected to Prolific'));
+assert.ok(!(await page4.evaluate(() => document.getElementById('complete').innerText)).includes('redirected to Prolific'), 'the test configs carry no completion URL, so no redirect is promised'); assert.ok(await page4.isHidden('#redirect-note'));
 const rotSaved = await page4.evaluate(() => JSON.parse(localStorage.getItem('line-similarity:rotation:session:v1')));
 assert.equal(rotSaved.experiment_id, 'exp2-similarity-with-rotation'); assert.equal(rotSaved.experiment_name, 'Similarity with rotation'); assert.equal(rotSaved.trials.length, 24);
 assert.equal(rotSaved.submissions.at(-1).status, 'supabase'); assert.equal(rotSaved.submissions.at(-1).ok, true);
@@ -462,7 +465,7 @@ for (let i = 0; i < 39; i++) { await pageS3.waitForFunction(n => lineSimilarityS
 await answerCheck(pageS3);
 await pageS3.waitForFunction(() => lineSimilarityState().mode === 'complete' && lineSimilarityState().submitted, null, {timeout: 60000})
   .catch(async e => { throw new Error('study 3 completion wait failed: state=' + JSON.stringify(await pageS3.evaluate(() => lineSimilarityState())) + ' status="' + await pageS3.textContent('#submit-status') + '" ' + e.message); });
-assert.ok((await pageS3.evaluate(() => document.getElementById('complete').innerText)).includes('redirected to Prolific'));
+assert.ok(await pageS3.isHidden('#redirect-note'), 'no redirect note without a completion URL (the deployed config has one)');
 const posts3 = sbPosts.slice(sb3);
 assert.deepEqual(posts3.map(p => p.table), ['lines_with_edges_study_2_prolific_sessions', 'lines_with_edges_study_2_prolific_trials'], 'study 3 writes to its own tables');
 const sess3 = posts3[0].rows[0];
@@ -476,6 +479,69 @@ for (const r of posts3[1].rows) { const t = trials3.find(t => t.id === r.trial_i
 assert.ok(posts3[1].rows.some(r => r.side_assignment === 'reversed') && posts3[1].rows.some(r => r.side_assignment === 'canonical'), 'both side assignments occur');
 configVariant3 = null;
 await pageS3.close();
+
+// Study 4 (Lines with edges 3): 32 screens, families 5-7 (study 1's files) and
+// 18-22, its own tables; every screen checked for the placement rules (objects
+// inside the stage, the street lamps standing on one ground line).
+configVariant4 = 'supabase';
+const {assets: assets4, trials: trials4} = await import(path.join(APP, '4/stimuli.js'));
+const sb4 = sbPosts.length;
+const pageS4 = await pilot.newPage();
+pageS4.on('pageerror', e => errors.push(String(e)));
+await pageS4.goto(base + '4/?PROLIFIC_PID=5f3b2c9d8e7a6b5c4d3e2f1c&reset=1');
+assert.ok(await pageS4.isHidden('#code-row'), 'study 4 asks for no code');
+assert.ok((await pageS4.textContent('#information')).includes('desktop or laptop computer'));
+await pageS4.click('#begin');
+assert.equal((await pageS4.evaluate(() => lineSimilarityState())).mode, 'consent-page', 'study 4 has a consent page');
+assert.ok((await pageS4.textContent('#consent-page')).includes('32 screens'));
+await pageS4.check('#consent-agree'); await pageS4.click('#consent-continue');
+assert.equal((await pageS4.evaluate(() => lineSimilarityState())).mode, 'calibration', 'no age and gender page');
+await pageS4.evaluate(w => { const r = document.getElementById('card-size'); r.value = w; r.dispatchEvent(new Event('input')); }, 85.6 * target);
+await pageS4.click('#confirm-card');
+await pageS4.waitForSelector('#start:not([disabled])'); await pageS4.click('#start');
+await pageS4.waitForFunction(() => lineSimilarityState().ready);
+const sS4 = await pageS4.evaluate(() => lineSimilarityState());
+assert.equal(sS4.total, 32); assert.ok([5, 6, 7, 18, 19, 20, 21, 22].includes(sS4.presentation.family_id), 'a study-4 family: ' + sS4.presentation.family_id);
+const objsS4 = await pageS4.$$eval('#stage .object', els => els.map(e => ({w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height, src: e.querySelector('img').currentSrc})));
+assert.equal(objsS4.length, 3);
+for (const [i, label] of [['reference', 'A'], ['left', 'B'], ['right', 'C']]) {
+  const id = sS4.presentation[i + '_asset_id'] ?? `${sS4.presentation.family_id}-${sS4.presentation[i + '_condition'] ?? 'A'}`;
+  const o = objsS4[['A', 'B', 'C'].indexOf(label)];
+  assert.ok(Math.abs(o.w - assets4[id].widthMm * ppmm) < .5 && Math.abs(o.h - assets4[id].heightMm * ppmm) < .5, `${id} drawn at its size: ${o.w} x ${o.h} px`);
+  assert.ok(o.src.endsWith(`/4/assets/${id}.svg`), o.src);
+}
+if (shots) await pageS4.screenshot({path: path.join(shots, 'study4-trial-1.png')});
+const seen4 = {moved: 0, lamps: 0};
+for (let i = 0; i < 32; i++) {
+  await pageS4.waitForFunction(n => lineSimilarityState().ready && lineSimilarityState().completed === n, i);
+  const st = await pageS4.evaluate(() => lineSimilarityState());
+  const geo = await pageS4.evaluate(() => { const r = document.getElementById('stage').getBoundingClientRect(); return {stage: {l: r.left, t: r.top, r: r.right, b: r.bottom}, objs: [...document.querySelectorAll('#stage .object')].map(e => { const b = e.getBoundingClientRect(); return {l: b.left, t: b.top, r: b.right, b: b.bottom}; })}; });
+  for (const o of geo.objs) assert.ok(o.l >= geo.stage.l - .5 && o.r <= geo.stage.r + .5 && o.t >= geo.stage.t - .5 && o.b <= geo.stage.b + .5, `${st.presentation.trial_id}: object inside the stage ${JSON.stringify(o)} vs ${JSON.stringify(geo.stage)}`);
+  assert.ok(geo.objs[2].l - geo.objs[1].r >= 40 * ppmm - 1, `${st.presentation.trial_id}: at least 40 mm between B and C`);
+  const bC = Math.abs((geo.objs[1].l + geo.objs[1].r) / 2 - (geo.stage.l + 55 * ppmm)) > 1;
+  if (st.presentation.family_id === 19 && ['L', 'P'].some(c => [st.presentation.left_condition, st.presentation.right_condition].includes(c))) { assert.ok(bC, st.presentation.trial_id + ': the pair is re-centred'); seen4.moved++; }
+  else assert.ok(!bC, st.presentation.trial_id + ': B at its fixed centre');
+  if (st.presentation.family_id === 22) { assert.ok(Math.abs(geo.objs[1].b - geo.objs[2].b) < 1 && Math.abs(geo.objs[1].b - (geo.stage.t + 116 * ppmm)) < 1, st.presentation.trial_id + ': lamps stand on the ground line 116 mm'); seen4.lamps++; }
+  await pageS4.keyboard.press(i % 3 ? 'ArrowLeft' : 'ArrowRight');
+}
+assert.deepEqual(seen4, {moved: 4, lamps: 3}, 'the four family-19 screens with a 126 mm option and the three street-lamp screens were checked');
+await answerCheck(pageS4);
+await pageS4.waitForFunction(() => lineSimilarityState().mode === 'complete' && lineSimilarityState().submitted, null, {timeout: 60000})
+  .catch(async e => { throw new Error('study 4 completion wait failed: state=' + JSON.stringify(await pageS4.evaluate(() => lineSimilarityState())) + ' status="' + await pageS4.textContent('#submit-status') + '" ' + e.message); });
+assert.ok(!(await pageS4.evaluate(() => document.getElementById('complete').innerText)).includes('redirected to Prolific'), 'no redirect note while study 4 has no completion URL');
+const posts4 = sbPosts.slice(sb4);
+assert.deepEqual(posts4.map(p => p.table), ['lines_with_edges_study_3_prolific_sessions', 'lines_with_edges_study_3_prolific_trials'], 'study 4 writes to its own tables');
+const sess4 = posts4[0].rows[0];
+assert.equal(sess4.experiment_id, 'exp3-lines-with-edges'); assert.equal(sess4.experiment_name, 'Lines with edges 3'); assert.equal(sess4.participant_id, '5f3b2c9d8e7a6b5c4d3e2f1c');
+assert.equal(sess4.submitted_status, 'complete'); assert.equal(sess4.trials_completed, 32); assert.equal(sess4.trials_total, 32); assert.equal(sess4.ai_check_answer, 'Lines and simple figures');
+assert.equal(posts4[1].rows.length, 32);
+assert.equal(new Set(posts4[1].rows.map(r => r.trial_id)).size, 32, 'every one of the 32 questions answered once');
+assert.deepEqual([...new Set(posts4[1].rows.map(r => r.family_id))].sort((a, b) => a - b), [5, 6, 7, 18, 19, 20, 21, 22]);
+assert.ok(posts4[1].rows.every(r => r.experiment_id === 'exp3-lines-with-edges' && r.response_method === 'keyboard' && [r.left_condition, r.right_condition].includes(r.chosen_condition) && r.reaction_time_ms > 0));
+for (const r of posts4[1].rows) { const t = trials4.find(t => t.id === r.trial_id); assert.ok(t && r.family_name === t.name && r.group_name === t.group && Math.abs(r.reference_width_mm - assets4[`${t.family}-A`].widthMm) < .01, r.trial_id); }
+assert.ok(posts4[1].rows.some(r => r.side_assignment === 'reversed') && posts4[1].rows.some(r => r.side_assignment === 'canonical'), 'both side assignments occur');
+configVariant4 = null;
+await pageS4.close();
 
 // The deployed form of a study: built into its own folder and served at the root.
 const {execFileSync} = await import('node:child_process');
@@ -531,4 +597,4 @@ server1.close(); fs.rmSync(built1, {recursive: true, force: true});
 
 assert.deepEqual(errors.filter(e => !/Failed to load resource/.test(e)), [], 'no page errors beyond the deliberately aborted image loads');
 await browser.close(); server.close();
-console.log('Passed real-browser flow: Supabase inserts for all three studies (keepalive on leaving, completion), both studies as built for deployment, calibration at 5.11 px/mm, calibrated object sizes, tab-hidden re-presentation, keyboard and mouse responses, double-response guard, onset-based timing, reload recovery with identical order, fit block, zoom invalidation, failed image load, completion post under the beacon cap, completion-page stability, repeat-visit guard, participant switch, Safari-style zoom, failed-submission fallback and CSV download.');
+console.log('Passed real-browser flow: Supabase inserts for all four studies (keepalive on leaving, completion), both studies as built for deployment, calibration at 5.11 px/mm, calibrated object sizes, tab-hidden re-presentation, keyboard and mouse responses, double-response guard, onset-based timing, reload recovery with identical order, fit block, zoom invalidation, failed image load, completion post under the beacon cap, completion-page stability, repeat-visit guard, participant switch, Safari-style zoom, failed-submission fallback and CSV download.');

@@ -11,7 +11,7 @@ export const config = {
   // protocolVersion, stimulusSetVersion, layoutVersion and the whole `design`
   // block match; otherwise a fresh session starts.
   protocolVersion: '2026-10-06-v1',
-  stimulusSetVersion: '2026-12-22-placeholder-study-3-set',
+  stimulusSetVersion: '2026-12-22-handoff-v1',
   layoutVersion: '2026-10-07-unit-lines-v2',
 
   study: {
@@ -51,7 +51,11 @@ export const config = {
   // still fits it (1259 CSS px at 5.11 px/mm). B and C sit 5 mm lower than
   // the shared layout so that the 64 mm tall plain lines clear the reference.
   // The widest pair (two 90 mm arrows) leaves 40 mm between B and C.
-  layout: {stage: {width: 240, height: 120}, positions: {A: [120, 30], B: [55, 82], C: [185, 82]}},
+  // Study 1's stage and positions. groundMm: the upright street lamps (family 22, assets marked align 'bottom')
+  // stand with their bottoms on this line, 4 mm above the stage's bottom edge. Family 19's 126 mm options would
+  // cross the stage edge at the fixed positions, so on those screens the pair of options is centred with a 40 mm
+  // gap instead (site/shared/geometry.js, placeObjects). Every other screen is placed exactly as in studies 1 and 3.
+  layout: {stage: {width: 240, height: 120}, positions: {A: [120, 30], B: [55, 82], C: [185, 82]}, groundMm: 116},
 
   design: {
     // DECISION: where a control family (family 0) would be presented; this

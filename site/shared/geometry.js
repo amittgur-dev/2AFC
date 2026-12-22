@@ -22,6 +22,30 @@ export function fits(scale, width, height, stage = STAGE) {
 export function requiredPixels(scale, stage = STAGE) {
   return {width: Math.ceil(stage.width * scale + CHROME.width), height: Math.ceil(stage.height * scale + CHROME.height)};
 }
+// Object centres, in mm, for one screen: {A, B, C} -> [x, y]. `objects` maps the
+// labels to assets ({widthMm, heightMm, align?}); `layout` is the study's
+// config.layout ({stage, positions, groundMm?, gapMm?, marginMm?}), merged with
+// the shared defaults. Two rules apply on top of the fixed positions:
+//  - an option (B or C) whose box would cross the stage's left or right edge
+//    (keeping marginMm, default 2) makes the pair of options sit centred on the
+//    stage with gapMm (default 40) between their inner edges;
+//  - an asset with align 'bottom' (upright figures) stands with its bottom on
+//    the ground line groundMm (default: 4 mm above the stage's bottom edge),
+//    options only; the reference keeps its centre.
+// Both leave every other screen exactly at the layout's positions.
+export function placeObjects(objects, layout) {
+  const stage = {...STAGE, ...(layout?.stage ?? {})}, positions = {...STAGE.positions, ...(layout?.positions ?? {})};
+  const gap = layout?.gapMm ?? 40, margin = layout?.marginMm ?? 2, ground = layout?.groundMm ?? stage.height - 4;
+  const place = Object.fromEntries(['A', 'B', 'C'].map(l => [l, [...positions[l]]]));
+  const wB = objects.B.widthMm, wC = objects.C.widthMm;
+  const crosses = (x, w) => x - w / 2 < margin || x + w / 2 > stage.width - margin;
+  if (crosses(place.B[0], wB) || crosses(place.C[0], wC)) {
+    const x0 = (stage.width - (wB + gap + wC)) / 2;
+    place.B[0] = x0 + wB / 2; place.C[0] = x0 + wB + gap + wC / 2;
+  }
+  for (const l of ['B', 'C']) if (objects[l].align === 'bottom') place[l][1] = ground - objects[l].heightMm / 2;
+  return place;
+}
 // Reported screen properties that invalidate a calibration when they change.
 // A screen switch with identical reported properties cannot be detected this way.
 export function changedScreen(before, after) {

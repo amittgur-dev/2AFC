@@ -1,0 +1,39 @@
+{
+  "version": "2026-12-22-unit-lines-v3-study4",
+  "units": "mm",
+  "card": {
+    "width": 85.6,
+    "height": 53.98
+  },
+  "stage": {
+    "width": 240,
+    "height": 120
+  },
+  "centers": {
+    "A": [
+      120,
+      30
+    ],
+    "B": [
+      55,
+      82
+    ],
+    "C": [
+      185,
+      82
+    ]
+  },
+  "label_offset_above_object_mm": 8,
+  "label_font_size_mm": 4.2,
+  "fit_allowance_css_pixels": {
+    "horizontal": 32,
+    "vertical": 90
+  },
+  "minimum_comparison_gap_mm": 13.4,
+  "ground_line_mm": 116,
+  "rules": {
+    "upright_options": "assets marked align \"bottom\" (family 22, street lamp) stand with their bottom edge on ground_line_mm; the reference keeps its centre",
+    "oversize_pair": "if an option would come within 2 mm of the stage's left or right edge at the fixed centres (family 19 screens with the 126 mm L or P option), the two options are centred on the stage with a 40 mm gap between their inner edges",
+    "everything_else": "exactly the centres of studies 1 and 3"
+  }
+}

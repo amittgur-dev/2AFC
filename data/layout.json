@@ -6,21 +6,21 @@
     "height": 53.98
   },
   "stage": {
-    "width": 220,
+    "width": 240,
     "height": 120
   },
   "centers": {
     "A": [
-      110,
+      120,
       30
     ],
     "B": [
       55,
-      77
+      82
     ],
     "C": [
-      165,
-      77
+      185,
+      82
     ]
   },
   "label_offset_above_object_mm": 8,
@@ -29,5 +29,6 @@
     "horizontal": 32,
     "vertical": 90
   },
-  "minimum_comparison_gap_mm": 13.4
+  "minimum_comparison_gap_mm": 13.4,
+  "note": "Values of site/1/config.js layout (also used by site/3), which override the shared defaults in site/shared/geometry.js. Corrected 2026-12-22: earlier copies of this file listed the shared defaults (stage 220 x 120, B/C at 55/165, y 77) instead."
 }

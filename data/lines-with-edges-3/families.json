@@ -1,0 +1,105 @@
+[
+  {
+    "id": 5,
+    "name": "Double-headed arrow",
+    "group": "line with edges",
+    "figure": "2",
+    "variants": [
+      "A",
+      "E",
+      "T",
+      "L",
+      "P"
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Vertical end lines",
+    "group": "line with edges",
+    "figure": "3",
+    "variants": [
+      "A",
+      "E",
+      "T",
+      "L",
+      "P"
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Snake",
+    "group": "snake",
+    "figure": "4",
+    "variants": [
+      "A",
+      "E",
+      "T",
+      "L",
+      "P"
+    ]
+  },
+  {
+    "id": 18,
+    "name": "Double-headed arrow, heads above the ends of the line",
+    "group": "objects above the ends of the line",
+    "figure": "5",
+    "variants": [
+      "A",
+      "E",
+      "T",
+      "L",
+      "P"
+    ]
+  },
+  {
+    "id": 19,
+    "name": "Double-headed arrow, line continues past the heads",
+    "group": "line continues past the objects",
+    "figure": "6",
+    "variants": [
+      "A",
+      "E",
+      "T",
+      "L",
+      "P"
+    ]
+  },
+  {
+    "id": 20,
+    "name": "Double-headed arrow, no line",
+    "group": "objects without a line",
+    "figure": "7",
+    "variants": [
+      "A",
+      "E",
+      "L",
+      "P"
+    ]
+  },
+  {
+    "id": 21,
+    "name": "Snake, head in the middle of the body, smooth join",
+    "group": "objects in the middle",
+    "figure": "8",
+    "variants": [
+      "A",
+      "E",
+      "T",
+      "L",
+      "P"
+    ]
+  },
+  {
+    "id": 22,
+    "name": "Street lamp",
+    "group": "objects at the edges, upright",
+    "figure": "9",
+    "variants": [
+      "A",
+      "E",
+      "T",
+      "L",
+      "P"
+    ]
+  }
+]

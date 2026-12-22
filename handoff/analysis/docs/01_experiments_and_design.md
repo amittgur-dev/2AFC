@@ -148,6 +148,36 @@ which the drawn stimuli were checked (every bounding box agrees to 0.001 mm;
 the snake's head keeps experiment 1's outline). Participant flow as
 experiment 1, with 39 screens.
 
+## Experiment 4: Lines with edges 3
+
+`experiment_id = 'exp3-lines-with-edges'` (folder and site `/4/`), 32
+screens, stimulus set `2026-12-22-handoff-v1`, the researcher's handoff of
+22 December 2026. Same task, layout, conditions and codes as experiments 1
+and 3. Families 5, 6 and 7 are experiment 1's figures again, shown from the
+very same files with the same trial ids (`5.1`-`5.6`, `6.1`-`6.3`,
+`7.1`-`7.3`); their answers are meant to be pooled with experiment 1's.
+
+| Family | Figure | Object | Body A (length x thickness, mm) | Objects A | Screens |
+|---|---|---|---|---|---|
+| 5 | 2 | Double-headed arrow (experiment 1) | 36 x 0.9 | two heads 4.5 x 4.5 at the ends | all six |
+| 6 | 3 | Vertical end lines (experiment 1) | 36 x 0.9 | two bars 0.9 x 7.2 | E vs L, E vs P, E vs T |
+| 7 | 4 | Snake (experiment 1) | 36 x 1.8 | head 7.92 x 5.94 at the end | E vs L, E vs P, E vs T |
+| 18 | 5 | Double-headed arrow, heads above the ends of the line | 36 x 0.9 | the heads lifted 10.8 mm above the line's axis, still at its ends (moving out with the ends in L; 21.6 mm up in P) | all six |
+| 19 | 6 | Double-headed arrow, line continues past the heads | 63 x 0.9 | heads on the line, centres 20.25 mm from the midpoint; L lengthens the line to 126 with the heads in place | five: no L vs P |
+| 20 | 7 | Double-headed arrow, no line | none | the two heads alone; L moves them apart to where the longer line's ends would be | E vs L, E vs P, L vs P |
+| 21 | 8 | Snake, head in the middle of the body, smooth join | 36 x 1.8 | head centred on the body (experiment 3's family 15 with a fillet in E) | E vs L, E vs P, E vs T |
+| 22 | 9 | Street lamp, upright | pole 24 x 1.2 | lantern 5.8 x 6.75 on top, foot 4.2 x 0.9; E doubles both | E vs L, E vs P, E vs T |
+
+`group_name`: `line with edges`, `snake`, `objects above the ends of the
+line`, `line continues past the objects`, `objects without a line`, `objects
+in the middle`, `objects at the edges, upright`. Two display rules apply in
+this experiment only (`stimuli/exp4_lines_with_edges_3/layout.json`): on
+family 19's screens with a 126 mm option the two options are centred on the
+stage with a 40 mm gap instead of sitting at the fixed centres, and family
+22's options stand on a common ground line (bottom edges aligned) rather
+than being centred vertically. Participant flow as experiment 1, with 32
+screens.
+
 ## Randomisation and counterbalancing (all experiments)
 
 - All screens are shuffled per participant with a seeded random generator;
@@ -182,5 +212,6 @@ responses and is drawn again with timing restarted once the problem clears;
 
 `protocol_version 2026-10-06-v1`, `layout_version 2026-10-07-unit-lines-v2`,
 `consent_version 2026-10-08-v2` (experiment 1; the Prolific runs carry
-`2026-12-20-v5`, experiment 3 `2026-12-21-v1`), stimulus sets as above. Every
+`2026-12-20-v5`, experiment 3 `2026-12-21-v1`, experiment 4 `2026-12-22-v1`),
+stimulus sets as above. Every
 row carries these, so later changes can be told apart.

@@ -30,12 +30,13 @@ ap.add_argument('names', nargs='?', help='text file with one name per line')
 ap.add_argument('--site1', default='https://amittgur-dev.github.io/2AFC/1', help='address of the Lines with edges study')
 ap.add_argument('--site2', default='https://amittgur-dev.github.io/2AFC/2', help='address of the Similarity with rotation study')
 ap.add_argument('--site3', default='https://amittgur-dev.github.io/2AFC/3', help='address of the Lines with edges 2 study')
+ap.add_argument('--site4', default='https://amittgur-dev.github.io/2AFC/4', help='address of the Lines with edges 3 study')
 ap.add_argument('--out', default='participants-private.csv', help='.csv or .xlsx (default participants-private.csv)')
 ap.add_argument('--existing', help='previous output file; its codes are kept')
 ap.add_argument('--codes-only', type=int, default=0, help='make this many codes without names')
 a = ap.parse_args()
 
-site1, site2, site3 = a.site1.rstrip('/'), a.site2.rstrip('/'), a.site3.rstrip('/')
+site1, site2, site3, site4 = a.site1.rstrip('/'), a.site2.rstrip('/'), a.site3.rstrip('/'), a.site4.rstrip('/')
 names = [l.strip() for l in Path(a.names).read_text().splitlines() if l.strip()] if a.names else []
 if a.codes_only: names += [''] * a.codes_only
 if not names: sys.exit('No names given (or use --codes-only N).')
@@ -53,7 +54,7 @@ for name in names:
     rows.append({'name': name, 'code': code,
                  'link_lines_with_edges': f'{site1}/?pid={code}',
                  'link_similarity_with_rotation': f'{site2}/?pid={code}',
-                 'link_lines_with_edges_2': f'{site3}/?pid={code}'})
+                 'link_lines_with_edges_2': f'{site3}/?pid={code}', 'link_lines_with_edges_3': f'{site4}/?pid={code}'})
 
 out = Path(a.out)
 if out.suffix.lower() == '.xlsx':

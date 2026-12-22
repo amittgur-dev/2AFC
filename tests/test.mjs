@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../site');
 const {assets, trials} = await import(path.join(APP, '1/stimuli.js'));
-const {CARD, STAGE, LABEL, pixelsPerMm, dimensions, fits, requiredPixels, changedScreen, zoomSuspected} = await import(path.join(APP, 'shared/geometry.js'));
+const {CARD, STAGE, LABEL, pixelsPerMm, dimensions, fits, requiredPixels, changedScreen, zoomSuspected, placeObjects} = await import(path.join(APP, 'shared/geometry.js'));
 const design = await import(path.join(APP, 'shared/design.js'));
 const {validateDesign, interleave, hasConsecutiveSameFamily, rng, shuffle} = design;
 const buildDesign = (d, seed, t = trials) => design.buildDesign(d, seed, t);
@@ -54,11 +54,13 @@ const boxFor = (assetId, label) => {
 };
 const disjoint = (a, b) => a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0;
 // (The same check serves study 3, which uses study 1's layout.)
-const checkBounds = (trialsX, assetsX, POS, SIZE, label) => {
-  const box = (assetId, l) => { const a = assetsX[assetId]; const [x, y] = POS[l]; return {x0: x - a.widthMm / 2, x1: x + a.widthMm / 2, y0: y - a.heightMm / 2, y1: y + a.heightMm / 2}; };
+const checkBounds = (trialsX, assetsX, POS, SIZE, label, layoutExtra = {}) => {
   for (const t of trialsX) for (const reversed of [false, true]) {
     const left = reversed ? t.right : t.left, right = reversed ? t.left : t.right;
-    const boxes = [box(`${t.family}-A`, 'A'), box(`${t.family}-${left}`, 'B'), box(`${t.family}-${right}`, 'C')];
+    const ids = {A: `${t.family}-A`, B: `${t.family}-${left}`, C: `${t.family}-${right}`};
+    const at = placeObjects({A: assetsX[ids.A], B: assetsX[ids.B], C: assetsX[ids.C]}, {stage: SIZE, positions: POS, ...layoutExtra});
+    const box = l => { const a = assetsX[ids[l]]; const [x, y] = at[l]; return {x0: x - a.widthMm / 2, x1: x + a.widthMm / 2, y0: y - a.heightMm / 2, y1: y + a.heightMm / 2}; };
+    const boxes = [box('A'), box('B'), box('C')];
     for (const b of boxes) assert.ok(b.x0 > 0 && b.x1 < SIZE.width && b.y0 - LABEL.offsetAboveMm > 0 && b.y1 < SIZE.height, `${label} ${t.id} inside stage`);
     assert.ok(boxes[2].x0 - boxes[1].x1 >= 40 - 1e-6, `${label} ${t.id} at least 40 mm between B and C`);
     const labels = boxes.map(b => ({x0: (b.x0 + b.x1) / 2 - 4, x1: (b.x0 + b.x1) / 2 + 4, y0: b.y0 - LABEL.offsetAboveMm, y1: b.y0 - LABEL.offsetAboveMm + LABEL.fontSizeMm}));
@@ -67,6 +69,19 @@ const checkBounds = (trialsX, assetsX, POS, SIZE, label) => {
   }
 };
 checkBounds(trials, assets, POS1, STAGE1, 'study 1');
+// placeObjects: object centres for one screen. The defaults are the layout's positions; a pair of options that would cross the
+// stage's side edges is centred on the stage with the fixed gap between them; an asset marked align 'bottom' stands on the ground line.
+{ const layout = {stage: {width: 240, height: 120}, positions: {A: [120, 30], B: [55, 82], C: [185, 82]}};
+  const a = {widthMm: 45, heightMm: 4.5}, e = {widthMm: 63, heightMm: 9}, l = {widthMm: 126, heightMm: 4.5};
+  assert.deepEqual(placeObjects({A: a, B: a, C: e}, layout), {A: [120, 30], B: [55, 82], C: [185, 82]}, 'options that fit keep the layout positions');
+  assert.deepEqual(placeObjects({A: a, B: e, C: l}, layout), {A: [120, 30], B: [5.5 + 31.5, 82], C: [5.5 + 63 + 40 + 63, 82]}, 'an option crossing the right edge: the pair is centred with a 40 mm gap');
+  assert.deepEqual(placeObjects({A: a, B: l, C: e}, layout), {A: [120, 30], B: [5.5 + 63, 82], C: [5.5 + 126 + 40 + 31.5, 82]}, 'and in the reversed order');
+  const lamp = {widthMm: 11.6, heightMm: 63.3, align: 'bottom'}, lampA = {widthMm: 5.8, heightMm: 31.65, align: 'bottom'};
+  assert.deepEqual(placeObjects({A: lampA, B: lamp, C: {widthMm: 5.8, heightMm: 55.65, align: 'bottom'}}, {...layout, groundMm: 116}), {A: [120, 30], B: [55, 116 - 63.3 / 2], C: [185, 116 - 55.65 / 2]}, 'upright options stand on the ground line; the reference keeps its centre');
+  assert.deepEqual(placeObjects({A: lampA, B: lamp, C: lamp}, layout).B, [55, 116 - 63.3 / 2], 'the ground line defaults to 4 mm above the stage bottom');
+  // Studies 1 and 3 are untouched by the rules: every screen keeps the layout positions in both side orders.
+  for (const [tr, as, label] of [[trials, assets, 'study 1']]) for (const t of tr) for (const [b, c] of [[t.left, t.right], [t.right, t.left]])
+    assert.deepEqual(placeObjects({A: as[`${t.family}-A`], B: as[`${t.family}-${b}`], C: as[`${t.family}-${c}`]}, {stage: STAGE1, positions: POS1}), POS1, `${label} ${t.id} unchanged by placeObjects`); }
 assert.ok(fits(5.11, 1164, 712) && fits(5.11, 1440, 900) && fits(3.78, 1200, 800) && !fits(3.78, 800, 600));
 assert.deepEqual(requiredPixels(5), {width: 1132, height: 690});
 assert.deepEqual(requiredPixels(5, STAGE1), {width: 1232, height: 690});
@@ -345,7 +360,7 @@ assert.ok(!fs.existsSync(path.join(APP, 'index.html')) && !fs.existsSync(path.jo
 // Each study builds into its own publish folder with the shared runner beside it.
 const {execFileSync} = await import('node:child_process');
 const os = await import('node:os');
-for (const [study, nAssets] of [['1', 35], ['2', 8], ['3', 40]]) {
+for (const [study, nAssets] of [['1', 35], ['2', 8], ['3', 40], ['4', 39]]) {
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'study-'));
   execFileSync('node', [path.join(APP, '../tools/build_site.mjs'), study, outDir]);
   for (const f of ['index.html', 'main.js', 'config.js', 'stimuli.js', 'shared/app.js', 'shared/design.js', 'shared/storage.js', 'shared/geometry.js', 'shared/style.css']) assert.ok(fs.existsSync(path.join(outDir, f)), `study ${study} build has ${f}`);
@@ -357,7 +372,7 @@ for (const [study, nAssets] of [['1', 35], ['2', 8], ['3', 40]]) {
 // The GitHub Pages build serves every study and the preview from one folder.
 { const pagesDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pages-'));
   execFileSync('node', [path.join(APP, '../tools/build_pages.mjs'), pagesDir]);
-  for (const f of ['1/index.html', '1/assets/1-A.svg', '2/index.html', '3/index.html', '3/assets/9-A.svg', '3/assets/13-P.svg', '3/shared/app.js', 'preview/index.html', '.nojekyll']) assert.ok(fs.existsSync(path.join(pagesDir, f)), 'Pages build has ' + f);
+  for (const f of ['1/index.html', '1/assets/1-A.svg', '2/index.html', '3/index.html', '3/assets/9-A.svg', '3/assets/13-P.svg', '3/shared/app.js', '4/index.html', '4/assets/5-A.svg', '4/assets/22-P.svg', '4/shared/geometry.js', 'preview/index.html', '.nojekyll']) assert.ok(fs.existsSync(path.join(pagesDir, f)), 'Pages build has ' + f);
   assert.equal(fs.readdirSync(path.join(pagesDir, '3/assets')).length, 40);
   fs.rmSync(pagesDir, {recursive: true, force: true}); }
 const toml = fs.readFileSync(path.join(APP, '../netlify.toml'), 'utf8');
@@ -408,12 +423,42 @@ assert.deepEqual([config4.storage.supabase.sessionsTable, config4.storage.supaba
 assert.equal(config4.storage.supabase.url, config.storage.supabase.url); assert.equal(config4.storage.mode, 'supabase');
 assert.equal(new Set([config, rotConfig, config3, config4].map(c => c.storage.localKey)).size, 4, 'every study keeps its own stored session');
 assert.equal(new Set([config, rotConfig, config3, config4].map(c => c.experiment.id)).size, 4);
-assert.deepEqual(config4.layout, config.layout); assert.deepEqual(config4.design, config.design); assert.deepEqual(config4.participant, config.participant);
+assert.deepEqual(config4.layout, {...config.layout, groundMm: 116}, 'study 1\'s stage and positions, plus the ground line for the upright family'); assert.deepEqual(config4.design, config.design); assert.deepEqual(config4.participant, config.participant);
 assert.equal(config4.completion.redirectDelayMs, 5000);
 assert.deepEqual(config4.study.consentText.map(t => t.replace('32 screens', '33 screens')), config.study.consentText, 'consent text as study 1 except the screen count');
 assert.ok(consentWords(config4).includes('32 screens') && !consentWords(config4).includes('39 screens'));
 assert.ok(config4.study.consentPage && !config4.study.demographics && !config4.participant.requireCode);
 assert.equal(fs.readFileSync(path.join(APP, '4/index.html'), 'utf8'), fs.readFileSync(path.join(APP, '1/index.html'), 'utf8'), 'study 4 page identical to study 1');
+// Quote-aware CSV to objects (family names contain commas).
+const parseCsv = text => { const rows = text.trim().split('\n').map(l => l.match(/("[^"]*"|[^,]*)(,|$)/g).map(c => c.replace(/,$/, '').replace(/^"|"$/g, ''))); const head = rows[0]; return rows.slice(1).map(r => Object.fromEntries(head.map((h, i) => [h, r[i]]))); };
+{ const s4 = await import(path.join(APP, '4/stimuli.js'));
+  const handoffRows = parseCsv(fs.readFileSync(path.join(APP, '../data/lines-with-edges-3/handoff/assets.csv'), 'utf8'));
+  const handoffTrials = parseCsv(fs.readFileSync(path.join(APP, '../data/lines-with-edges-3/handoff/trials.csv'), 'utf8'));
+  assert.equal(s4.trials.length, 32, 'study 4 has 32 screens'); assert.equal(Object.keys(s4.assets).length, 39);
+  assert.deepEqual(s4.trials.map(t => t.id), handoffTrials.map(r => r.trial_id), 'the handoff\'s trial ids, in its order');
+  assert.deepEqual(s4.trials.map(t => [t.left, t.right]), handoffTrials.map(r => [r.left_condition, r.right_condition]), 'canonical sides as in the handoff');
+  assert.deepEqual([...new Set(s4.trials.map(t => t.family))], [5, 6, 7, 18, 19, 20, 21, 22]);
+  assert.deepEqual(new Set(s4.trials.map(t => t.id)).size, 32, 'each trial once');
+  for (const r of handoffRows) {
+    const a = s4.assets[r.asset_id]; assert.ok(a, 'asset ' + r.asset_id);
+    assert.ok(Math.abs(a.widthMm - Number(r.width_mm)) <= 0.01 && Math.abs(a.heightMm - Number(r.height_mm)) <= 0.01, r.asset_id + ' size equals the handoff');
+    assert.equal(a.align, r.orientation === 'upright' ? 'bottom' : undefined, r.asset_id + ' upright figures stand on the ground line');
+    const file = fs.readFileSync(path.join(APP, '4', a.src), 'utf8');
+    if (r.source === 'experiment 1') assert.equal(file, fs.readFileSync(path.join(APP, '1', assets[r.asset_id].src), 'utf8'), r.asset_id + ' is study 1\'s own file (pooled answers)');
+    else assert.equal(file, fs.readFileSync(path.join(APP, '../data/lines-with-edges-3/handoff', r.svg), 'utf8'), r.asset_id + ' is the handoff\'s file');
+  }
+  for (const t of s4.trials) { const r = handoffTrials.find(x => x.trial_id === t.id); assert.equal(t.name, r.family_name); assert.equal(t.group, r.group_name); assert.equal(t.source, 'figure ' + ({5: 2, 6: 3, 7: 4, 18: 5, 19: 6, 20: 7, 21: 8, 22: 9})[t.family]); }
+  for (const t of s4.trials.filter(t => t.family <= 7)) { const t1 = trials.find(x => x.id === t.id); assert.ok(t1 && t1.left === t.left && t1.right === t.right && t1.name === t.name && t1.group === t.group, t.id + ' repeats study 1\'s screen exactly'); }
+  assert.doesNotThrow(() => validateDesign(config4.design));
+  checkBounds(s4.trials, s4.assets, POS1, STAGE1, 'study 4', {groundMm: config4.layout.groundMm});
+  // Family 19: the 126 mm options are the only screens that leave the fixed positions; family 22 stands on the ground line.
+  for (const t of s4.trials) for (const [b, c] of [[t.left, t.right], [t.right, t.left]]) {
+    const at = placeObjects({A: s4.assets[`${t.family}-A`], B: s4.assets[`${t.family}-${b}`], C: s4.assets[`${t.family}-${c}`]}, config4.layout);
+    const moved = at.B[0] !== POS1.B[0] || at.C[0] !== POS1.C[0];
+    assert.equal(moved, t.family === 19 && (b === 'L' || c === 'L' || b === 'P' || c === 'P'), `${t.id} ${b}/${c} horizontal placement`);
+    assert.equal(at.B[1] !== POS1.B[1] || at.C[1] !== POS1.C[1], t.family === 22, `${t.id} vertical placement`);
+    if (t.family === 22) for (const l of ['B', 'C']) assert.ok(Math.abs(at[l][1] + s4.assets[`${t.family}-${l === 'B' ? b : c}`].heightMm / 2 - 116) < 1e-9, t.id + ' bottoms on the ground line');
+  } }
 const html3 = fs.readFileSync(path.join(APP, '3/index.html'), 'utf8');
 assert.equal(html3, fs.readFileSync(path.join(APP, '1/index.html'), 'utf8'), 'study 3 page identical to study 1');
 assert.ok(config.study.minAge === 18 && config.study.consentVersion !== rotConfig.study.consentVersion || true);
