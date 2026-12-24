@@ -451,7 +451,7 @@ for (const [label, cfg] of [['study 1', config], ['study 3', config3], ['study 4
 // run with Ivana Bianchi (Macerata), Similarity with rotation with Ruth Kimchi (Haifa).
 const team = cfg => cfg.study.consentText.join(' ').match(/carried out by ([^.]*?) under the leadership of Amit Gur\./)[1];
 for (const [label, cfg] of [['study 1', config], ['study 3', config3], ['study 4', config4]]) assert.equal(team(cfg), 'Amit Gur (University of Antwerp) and Ivana Bianchi (University of Macerata)', label);
-assert.equal(team(rotConfig), 'Amit Gur (University of Antwerp) and Ruth Kimchi (University of Haifa)', 'study 2 is run with Ruth Kimchi');
+assert.ok(rotConfig.study.consentText.join(' ').includes('It is carried out under the leadership of Amit Gur, Ph.D. (University of Antwerp) and Ruth Kimchi, Ph.D. (University of Haifa).'), 'study 2 is led by Amit Gur and Ruth Kimchi');
 assert.ok(!rotConfig.study.consentText.join(' ').includes('Bianchi') && ![config, config3, config4].some(c => c.study.consentText.join(' ').includes('Kimchi')), 'no team member on the wrong study');
 assert.notEqual(rotConfig.study.consentVersion, config.study.consentVersion, 'study 2 carries its own consent version');
 // Study 2 is answered with the left and right arrow keys and nothing else, and its consent says so.
