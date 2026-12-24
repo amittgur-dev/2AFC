@@ -4,7 +4,7 @@
 
 Each screen shows a reference object A centred near the top and two comparison
 objects, B on the left and C on the right, with the question "Which is more
-similar to A?". The participant presses the left or right arrow key (also `b` / `c`);
+similar to A?". The participant presses the left or right arrow key (also `b` / `c`, except in experiment 2);
 since December 2026 the studies accept keys only, earlier runs also took
 clicks or taps (`response_method`). One response per screen, no feedback, no
 time limit, then a 500 ms blank and the next screen. Screenshots of real
@@ -212,6 +212,6 @@ responses and is drawn again with timing restarted once the problem clears;
 
 `protocol_version 2026-10-06-v1`, `layout_version 2026-10-07-unit-lines-v2`,
 `consent_version 2026-10-08-v2` (experiment 1; the Prolific runs carry
-`2026-12-20-v5`, experiment 2 `2026-12-24-v6`, experiment 3 `2026-12-21-v1`,
+`2026-12-20-v5`, experiment 2 `2026-12-24-v7`, experiment 3 `2026-12-21-v1`,
 experiment 4 `2026-12-22-v1`), stimulus sets as above. Every
 row carries these, so later changes can be told apart.

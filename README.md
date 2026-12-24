@@ -172,7 +172,7 @@ stage's bottom edge. `npm run build:pdf:4` makes
    small for the stage at this calibration, a notice says how many pixels
    are needed.
 6. **Trials** — one response each, by click/tap on B or C or the ← / →
-   (also b / c) keys. Timing starts in the frame that first paints the three
+   (also b / c, except in study 2) keys. Timing starts in the frame that first paints the three
    decoded images. A 500 ms blank follows each response. No back navigation.
    If the window becomes too small, the tab is hidden, or an image fails to
    load, the screen goes blank, responses are blocked, and the trial is drawn

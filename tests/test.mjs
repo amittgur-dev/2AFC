@@ -433,6 +433,9 @@ for (const [label, cfg] of [['study 1', config], ['study 3', config3], ['study 4
 assert.equal(team(rotConfig), 'Amit Gur (University of Antwerp) and Ruth Kimchi (University of Haifa)', 'study 2 is run with Ruth Kimchi');
 assert.ok(!rotConfig.study.consentText.join(' ').includes('Bianchi') && ![config, config3, config4].some(c => c.study.consentText.join(' ').includes('Kimchi')), 'no team member on the wrong study');
 assert.notEqual(rotConfig.study.consentVersion, config.study.consentVersion, 'study 2 carries its own consent version');
+// Study 2 is answered with the left and right arrow keys and nothing else, and its consent says so.
+assert.deepEqual(rotConfig.design.keys, {left: ['ArrowLeft'], right: ['ArrowRight']}, 'study 2: no other answer keys');
+assert.ok(rotConfig.study.consentText.join(' ').includes('you indicate with the left and right arrow keys which of the two comparison figures') && !/mouse/i.test(rotConfig.study.consentText.join(' ')), 'study 2 consent: arrow keys only');
 assert.deepEqual(config4.study.consentText.map(t => t.replace('32 screens', '33 screens')), config.study.consentText, 'consent text as study 1 except the screen count');
 assert.ok(consentWords(config4).includes('32 screens') && !consentWords(config4).includes('39 screens'));
 assert.ok(config4.study.consentPage && !config4.study.demographics && !config4.participant.requireCode);

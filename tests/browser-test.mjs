@@ -408,6 +408,9 @@ await page4.waitForSelector('#start:not([disabled])'); await page4.click('#start
 await page4.waitForFunction(() => lineSimilarityState().ready);
 const s4 = await page4.evaluate(() => lineSimilarityState());
 assert.equal(s4.total, 24); assert.ok(['sub', 'whole', 'shape'].includes(s4.presentation.left_condition));
+for (const k of ['b', 'B', 'c', 'C']) await page4.keyboard.press(k);
+await page4.click('#stage .object[aria-label="Choose B"]'); await page4.waitForTimeout(150);
+assert.equal((await page4.evaluate(() => lineSimilarityState())).completed, 0, 'study 2: only the left and right arrow keys answer');
 const objs4 = await page4.$$eval('#stage .object', els => els.map(e => ({w: e.getBoundingClientRect().width, src: e.querySelector('img').currentSrc})));
 assert.equal(objs4.length, 3);
 for (const o of objs4) { assert.ok(Math.abs(o.w - 42.64 * ppmm) < .1); assert.ok(/\/2\/assets\/S\d{3}\.svg$/.test(o.src), o.src); }
