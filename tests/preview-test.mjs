@@ -90,6 +90,7 @@ assert.equal(await zoomed.evaluate(() => lineSimilarityState().mode), 'calibrati
 // The studies themselves do not share calibration.
 const study = await context.newPage();
 await study.goto(`http://127.0.0.1:${server.address().port}/?reset=1&pid=PREVIEWTEST`);
+if (await study.isVisible('#consent-page')) { await study.check('#consent-agree'); await study.click('#consent-continue'); }
 await study.click('#begin');
 if (await study.isVisible('#consent-page')) { await study.check('#consent-agree'); await study.click('#consent-continue'); }
 assert.equal(await study.evaluate(() => lineSimilarityState().mode), 'calibration', 'the rotation study still calibrates');

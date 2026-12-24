@@ -18,6 +18,11 @@ const item = i => {
   return i.title ? `<li><strong>${esc(i.title)}.</strong> ${text}</li>` : `<p>${text}</p>`;
 };
 const items = config.study.consentText;
+// The closing lines as the study's own page has them (ids only in study 2).
+const pageHtml = fs.readFileSync(path.join(ROOT, 'site', study, 'index.html'), 'utf8');
+const closing = (id, fallback) => (new RegExp(`id="${id}"[^>]*>([^<]*)<`).exec(pageHtml) ?? [, fallback])[1];
+const agreement = closing('consent-agreement', 'If you do not wish to participate in this study, simply close this window.');
+const statement = closing('consent-statement', 'I have read and understood the information above and I voluntarily agree to participate.');
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -43,8 +48,8 @@ const html = `<!doctype html>
   <div class="card">
     ${items.filter(i => typeof i === 'string' || !i.title).map(item).join('\n    ')}
     ${items.some(i => typeof i !== 'string' && i.title) ? '<ul>' + items.filter(i => typeof i !== 'string' && i.title).map(item).join('') + '</ul>' : ''}
-    <p>If you do not wish to participate in this study, simply close this window.</p>
-    <label><input type="checkbox"> I have read and understood the information above and I voluntarily agree to participate.</label>
+    <p>${agreement}</p>
+    <label><input type="checkbox"> ${statement}</label>
   </div>
 </main>
 </body>

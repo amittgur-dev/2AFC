@@ -31,6 +31,7 @@ for (const study of [1, 2]) {
   const page = await context.newPage();
   await page.goto(`${base}${study}/?reset=1&pid=PREVIEW`);
   await page.screenshot({path: path.join(OUT, `study${study}-first-page.png`)});
+  if (await page.isVisible('#consent-page')) { await page.check('#consent-agree'); await page.click('#consent-continue'); } // study 2 opens on it
   await page.click('#begin');
   if (await page.isVisible('#consent-page')) { await page.check('#consent-agree'); await page.click('#consent-continue'); }
   if (await page.isVisible('#demographics')) { await page.fill('#age', '30'); await page.check('input[name=gender][value=female]'); await page.click('#demographics-continue'); }

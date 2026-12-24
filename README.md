@@ -153,6 +153,13 @@ stage's bottom edge. `npm run build:pdf:4` makes
 
 ## Participant flow
 
+Study 2 (Similarity with rotation) opens on the consent page, followed by the
+welcome page (`study.consentFirst`), and its welcome and instruction pages
+also move on with the SPACE bar (`study.spaceToContinue`). Its texts ask for
+a viewing distance of about 60 cm and say that quitting revokes consent, so
+unfinished sessions (`abandoned`) must stay out of its analysis;
+`handoff/analysis/python/load_data.py` drops them.
+
 1. **Information** — "Similarity judgment", one sentence, the participant
    code when the link carries none, Continue.
 2. **Consent** (study 1; `study.consentPage`) — the consent text from
@@ -167,8 +174,7 @@ stage's bottom edge. `npm run build:pdf:4` makes
    researcher's request; every thin line in the study is 1 mm thick.
 5. **Instructions** — study 1 shows the researcher's instructions in large
    type (reference A and comparisons B and C, left and right arrows or the
-   mouse, no right or wrong answers, number of screens); study 2 a one-line
-   version. All SVGs are preloaded and decoded here. If the window is too
+   mouse, no right or wrong answers, number of screens); study 2 has its own. All SVGs are preloaded and decoded here. If the window is too
    small for the stage at this calibration, a notice says how many pixels
    are needed.
 6. **Trials** — one response each, by click/tap on B or C or the ← / →

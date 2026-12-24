@@ -468,7 +468,10 @@ function init() {
   $('contact-line').textContent = [contact && 'This study is run by ' + contact + '.', config.study.ethicsReference && 'Ethics reference: ' + config.study.ethicsReference + '.', config.study.contactEmail && 'Questions about the experiment can be sent to ' + config.study.contactEmail].filter(Boolean).join(' ');
   $('version-line').textContent = 'Protocol ' + config.protocolVersion + ' · stimulus set ' + config.stimulusSetVersion;
   updateCard(324);
-  show('information');
+  // study.consentFirst: the consent page opens the study and the welcome page
+  // (#information) follows it; otherwise the welcome page comes first.
+  if (config.study.consentFirst && !consentReady()) { renderConsent(); show('consent-page'); }
+  else show('information');
 }
 
 // The code typed on the first page (when the link carried none) becomes the
@@ -526,7 +529,7 @@ $('begin').onclick = () => {
   nextIntroStep();
 };
 $('consent-agree').addEventListener('change', e => { $('consent-continue').disabled = !e.target.checked; });
-$('consent-continue').onclick = () => { if (!$('consent-agree').checked) return; session.consented_at = now(); logEvent('consented'); nextIntroStep(); };
+$('consent-continue').onclick = () => { if (!$('consent-agree').checked) return; session.consented_at = now(); logEvent('consented'); persist(); if (config.study.consentFirst) show('information'); else nextIntroStep(); };
 $('age').addEventListener('input', updateDemographics);
 document.querySelectorAll('input[name=gender]').forEach(r => r.addEventListener('change', updateDemographics));
 $('demographics-continue').onclick = () => { const d = demographicsValues(); if (!d.valid) return; session.demographics = {age: d.age, gender: d.gender, at: now()}; logEvent('demographics'); persist(); nextIntroStep(); };
@@ -553,6 +556,16 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('focus', environmentChanged);
 window.addEventListener('pagehide', leaving);
+// study.spaceToContinue: SPACE moves on from the welcome and instruction pages
+// (never from the consent page, which needs the tick). A held key and a space
+// typed into a field do not count, and a focused button does not catch it.
+document.addEventListener('keydown', e => {
+  const next = {information: 'begin', instructions: 'start'}[mode];
+  if (!config.study.spaceToContinue || !next || e.key !== ' ' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input, textarea, select')) return;
+  e.preventDefault();
+  document.activeElement?.blur?.();
+  if (!$(next).disabled) $(next).click();
+});
 document.addEventListener('keydown', e => {
   if (mode !== 'experiment' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   const {left, right} = design().keys;

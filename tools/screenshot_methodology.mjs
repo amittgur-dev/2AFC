@@ -51,11 +51,16 @@ const state = page => page.evaluate(() => lineSimilarityState());
 const page = await context.newPage();
 page.on('pageerror', e => { throw e; });
 await page.goto(`${base}${STUDY}/?reset=1`);
+const consentStep = async () => {
+  if (!await page.isVisible('#consent-page')) return;
+  await shot(page, '02-consent', {fullPage: true});
+  await page.check('#consent-agree'); await page.click('#consent-continue');
+};
+await consentStep(); // study 2 opens on it; the others show it after the welcome page
 await shot(page, '01-first-page', {fullPage: true});
 if (await page.isVisible('#code-row')) await page.fill('#participant-code', '12345678');
 await page.click('#begin');
-await shot(page, '02-consent', {fullPage: true});
-await page.check('#consent-agree'); await page.click('#consent-continue');
+await consentStep();
 if (await page.isVisible('#demographics')) { await shot(page, '03-age-gender', {fullPage: true}); await page.fill('#age', '34'); await page.check('input[name=gender][value=female]'); await page.click('#demographics-continue'); }
 await shot(page, '04-calibration');
 await page.evaluate(w => { const r = document.getElementById('card-size'); r.value = w; r.dispatchEvent(new Event('input')); }, 85.6 * 5.11);

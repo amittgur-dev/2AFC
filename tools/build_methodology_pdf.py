@@ -65,6 +65,10 @@ PAGES = [
     ('7. End', None, shot('07-finished.png')),
 ]
 
+if study == '2':  # consent opens this study, the welcome page follows
+    welcome, consent = PAGES[0], PAGES[1]
+    PAGES[:2] = [('1. Participant information and consent',) + consent[1:], ('2. Welcome page',) + welcome[1:]]
+
 c = canvas.Canvas(out, pagesize=PAGE)
 c.setTitle(f'Methodology - {study_name}')
 c.setAuthor(f'Amit Gur, {co_author}')
