@@ -212,6 +212,6 @@ responses and is drawn again with timing restarted once the problem clears;
 
 `protocol_version 2026-10-06-v1`, `layout_version 2026-10-07-unit-lines-v2`,
 `consent_version 2026-10-08-v2` (experiment 1; the Prolific runs carry
-`2026-12-20-v5`, experiment 3 `2026-12-21-v1`, experiment 4 `2026-12-22-v1`),
-stimulus sets as above. Every
+`2026-12-20-v5`, experiment 2 `2026-12-24-v6`, experiment 3 `2026-12-21-v1`,
+experiment 4 `2026-12-22-v1`), stimulus sets as above. Every
 row carries these, so later changes can be told apart.

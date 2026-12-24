@@ -31,7 +31,7 @@ export const config = {
     consentPage: true,
     consentText: [
       'Dear participant,',
-      'You wish to participate in a scientific study of visual perception, on how people judge the similarity of simple figures, carried out by Amit Gur (University of Antwerp) and Ivana Bianchi (University of Macerata) under the leadership of Amit Gur.',
+      'You wish to participate in a scientific study of visual perception, on how people judge the similarity of simple figures, carried out by Amit Gur (University of Antwerp) and Ruth Kimchi (University of Haifa) under the leadership of Amit Gur.',
       'In a moment, we will present you a short computer task. First you match an outline on the screen to a card, so that the figures appear at their true size. Then you see 24 screens, each showing a reference figure (A) made of small squares or diamonds and two comparison figures (B and C), and on each screen you indicate with the arrow keys or the mouse which of the two comparison figures looks more similar to the reference. There are no right or wrong answers. This will take about 5 minutes.',
       'This is an anonymous study: we do not collect your name, e-mail address or IP address, and you are not recognizable to the researchers at any time, nor in the data we collect. Your responses are stored together with your Prolific participant number, which only Prolific can link to you and which we remove from the dataset before publication. All data from this study are stored digitally, in a secure, password-protected database, for up to 10 years after the end of the study.',
       'You have the right to refuse to participate or stop participating in the study at any time, by closing this window. You do not have to explain this and this will not bring any disadvantage or loss of benefits. Data that has already been collected can be used for data analysis.',
@@ -43,7 +43,7 @@ export const config = {
     demographics: false,
     minAge: 18,
     maxAge: 120,
-    consentVersion: '2026-12-20-v5',
+    consentVersion: '2026-12-24-v6', // v6: the research team of this study (Ruth Kimchi)
   },
 
   design: {

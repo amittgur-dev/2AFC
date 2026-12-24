@@ -24,7 +24,9 @@ screens = sys.argv[1]
 study = sys.argv[2] if len(sys.argv) > 2 else '1'
 STUDIES = {'1': ('Lines with edges', 33, 'Methodology - Lines with edges.pdf', '1.1'), '2': ('Similarity with rotation', 24, 'Methodology - Similarity with rotation.pdf', '1.1'),
            '3': ('Lines with edges 2', 39, 'Methodology - Lines with edges 2.pdf', '9.1'), '4': ('Lines with edges 3', 32, 'Methodology - Lines with edges 3.pdf', '5.1')}
-study_name, n_screens, default_name, example_trial = STUDIES[study]  # example: the 1 mm plain line / the square of squares / the 1:10 plain line
+study_name, n_screens, default_name, example_trial = STUDIES[study]
+# The research team of each study: the Lines studies with Ivana Bianchi, Similarity with rotation with Ruth Kimchi.
+co_author, co_affiliation = ('Ruth Kimchi', 'University of Haifa') if study == '2' else ('Ivana Bianchi', 'University of Macerata')  # example: the 1 mm plain line / the square of squares / the 1:10 plain line
 out = sys.argv[3] if len(sys.argv) > 3 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', default_name)
 pdfmetrics.registerFont(TTFont('Sans', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
 pdfmetrics.registerFont(TTFont('Sans-Bold', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'))
@@ -65,7 +67,7 @@ PAGES = [
 
 c = canvas.Canvas(out, pagesize=PAGE)
 c.setTitle(f'Methodology - {study_name}')
-c.setAuthor('Amit Gur, Ivana Bianchi')
+c.setAuthor(f'Amit Gur, {co_author}')
 c.setSubject(f'Similarity judgement ({study_name}): an online two-alternative forced-choice experiment')
 
 # Title page.
@@ -76,7 +78,7 @@ c.setFont('Sans', 14)
 c.drawString(M, H - 140, f'Similarity judgement ({study_name}): an online two-alternative forced-choice experiment')
 c.setFont('Sans', 11)
 c.setFillColor(GREY)
-c.drawString(M, H - 162, 'Amit Gur, University of Antwerp  ·  Ivana Bianchi, University of Macerata  ·  ' + datetime.date.today().strftime('%B %Y'))
+c.drawString(M, H - 162, f'Amit Gur, University of Antwerp  ·  {co_author}, {co_affiliation}  ·  ' + datetime.date.today().strftime('%B %Y'))
 c.setFillColor(INK)
 body = ParagraphStyle('body', fontName='Sans', fontSize=11, leading=16, textColor=INK)
 intro = Paragraph('This document shows every page a participant sees, in the order in which the pages appear. '

@@ -425,6 +425,14 @@ assert.equal(new Set([config, rotConfig, config3, config4].map(c => c.storage.lo
 assert.equal(new Set([config, rotConfig, config3, config4].map(c => c.experiment.id)).size, 4);
 assert.deepEqual(config4.layout, {...config.layout, groundMm: 116}, 'study 1\'s stage and positions, plus the ground line for the upright family'); assert.deepEqual(config4.design, config.design); assert.deepEqual(config4.participant, config.participant);
 assert.deepEqual([config4.completion.redirectUrl, config4.completion.redirectDelayMs], ['https://app.prolific.com/submissions/complete?cc=C130AK86', 5000], 'study 4 returns participants to its Prolific study (duplicated from study 3, same completion code)');
+
+// Each study's consent names its own research team: the Lines studies are
+// run with Ivana Bianchi (Macerata), Similarity with rotation with Ruth Kimchi (Haifa).
+const team = cfg => cfg.study.consentText.join(' ').match(/carried out by ([^.]*?) under the leadership of Amit Gur\./)[1];
+for (const [label, cfg] of [['study 1', config], ['study 3', config3], ['study 4', config4]]) assert.equal(team(cfg), 'Amit Gur (University of Antwerp) and Ivana Bianchi (University of Macerata)', label);
+assert.equal(team(rotConfig), 'Amit Gur (University of Antwerp) and Ruth Kimchi (University of Haifa)', 'study 2 is run with Ruth Kimchi');
+assert.ok(!rotConfig.study.consentText.join(' ').includes('Bianchi') && ![config, config3, config4].some(c => c.study.consentText.join(' ').includes('Kimchi')), 'no team member on the wrong study');
+assert.notEqual(rotConfig.study.consentVersion, config.study.consentVersion, 'study 2 carries its own consent version');
 assert.deepEqual(config4.study.consentText.map(t => t.replace('32 screens', '33 screens')), config.study.consentText, 'consent text as study 1 except the screen count');
 assert.ok(consentWords(config4).includes('32 screens') && !consentWords(config4).includes('39 screens'));
 assert.ok(config4.study.consentPage && !config4.study.demographics && !config4.participant.requireCode);
