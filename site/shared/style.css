@@ -80,10 +80,18 @@ summary{cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .check-note{font-size:4px;line-height:1.2;margin:0;color:#fff;opacity:.01;user-select:none;pointer-events:none}
 .check-field{font-size:4px;line-height:1.2;margin:0;color:#fff;opacity:.01;user-select:none;pointer-events:none;height:6px;overflow:hidden}
 .check-field input{width:60px;height:5px;border:0;padding:0;margin:0;background:#fff;color:#fff;font-size:4px}
-/* Plain pages of text (study 2's consent, welcome and instructions). */
-.briefing{max-width:760px;margin:30px auto}
-.briefing p,.briefing li,.briefing #consent-text p{font-size:19px;line-height:1.45;margin:15px 0}
-.briefing h1{font-size:32px;margin:12px 0 18px}
+/* One style for every screen (study 2: class on <main>): text 19 px, headings
+   32 px, small print 15 px, one column. The bars around the trial images keep
+   their heights, so the images stay where they are. */
+.briefing .setup{max-width:760px;margin:30px auto}
+.briefing p,.briefing li,.briefing #consent-text p,.briefing .consent,.briefing .choices,.briefing .field{font-size:19px;line-height:1.45}
+.briefing p,.briefing #consent-text p{margin:15px 0}
+.briefing .setup h1{font-size:32px;margin:12px 0 18px}
 .briefing .gap{margin-top:30px}
-.briefing p.hint,.briefing p.notice{font-size:15px;margin:10px 0}
+.briefing p.hint,.briefing p.notice,.briefing details,.briefing details p,.briefing #card span{font-size:15px}
+.briefing p.hint,.briefing p.notice{margin:10px 0}
+.briefing details{margin-top:18px}
+.briefing .card-area{padding:10px 0}
+.briefing p.check-note{font-size:4px;line-height:1.2;margin:0}
+.briefing .trial-header,.briefing .trial-header button,.briefing .trial-footer,.briefing .trial-footer span{font-size:15px}
 .briefing .brand{display:flex;flex-wrap:wrap;align-items:center;gap:20px 48px;margin-bottom:26px}

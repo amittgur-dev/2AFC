@@ -406,14 +406,16 @@ assert.ok(consentWords(config).includes('33 screens') && consentWords(rotConfig)
   // The same three bot checks as the Lines studies: the final question with its note, the hidden field (same page), the automation counters (shared app).
   const checkPage = h => h.slice(h.indexOf('<section id="check"'), h.indexOf('</section>', h.indexOf('<section id="check"')));
   assert.ok(checkPage(rotHtml).includes('id="check-hidden"') && checkPage(rotHtml).includes('class="check-note"'));
-  assert.equal(checkPage(rotHtml), checkPage(html), 'study 2 has the last-question page of the Lines studies');
+  const withoutLabel = h => checkPage(h).replace(/ *<p class="eyebrow">.*\n/, '');
+  assert.equal(withoutLabel(rotHtml), withoutLabel(html), 'study 2 has the last-question page of the Lines studies, without the small label');
+  assert.ok(!rotHtml.includes('eyebrow'), 'study 2: no small capital labels, on any page');
   const consentHtml = rotHtml.slice(rotHtml.indexOf('id="consent-page"'), rotHtml.indexOf('</section>', rotHtml.indexOf('id="consent-page"')));
   for (const [file, alt] of [['ua-logo.svg', 'University of Antwerp'], ['haifa-logo.png', 'University of Haifa']]) {
     assert.ok(consentHtml.includes(`src="../shared/${file}" alt="${alt}"`), 'study 2: the consent page shows the logo of the ' + alt);
     assert.ok(fs.existsSync(new URL('../site/shared/' + file, import.meta.url)), file + ' exists');
   }
   const text = rotHtml.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
-  for (const phrase of ['Welcome to the experiment!', 'This experiment consists of two sections:', 'at a distance of about 60 centimeters (24 inches) from your monitor', 'Please keep the same distance from your monitor throughout the experiment', 'in a quiet environment', 'Instructions will be given before each section', 'desktop or laptop computer', 'Thank you for taking part in this study', 'Your task is to decide which of the two images, B or C, is more similar to A.', 'press the LEFT arrow key (←)', 'press the RIGHT arrow key (→)', 'There are no right or wrong answers']) assert.ok(text.includes(phrase), 'study 2 page says "' + phrase + '"');
+  for (const phrase of ['Welcome to the experiment!', 'Screen calibration', 'Match a card to the outline.', 'This experiment consists of two sections:', 'at a distance of about 60 centimeters (24 inches) from your monitor', 'Please keep the same distance from your monitor throughout the experiment', 'in a quiet environment', 'Instructions will be given before each section', 'desktop or laptop computer', 'Thank you for taking part in this study', 'Your task is to decide which of the two images, B or C, is more similar to A.', 'press the LEFT arrow key (←)', 'press the RIGHT arrow key (→)', 'There are no right or wrong answers']) assert.ok(text.includes(phrase), 'study 2 page says "' + phrase + '"');
   for (const phrase of ['plus sign', 'same or different', 'as quickly', 'beep', 'speaker', 'J key', 'Identification', 'ESCAPE', 'SPACE', 'dimly']) assert.ok(!(text + words).includes(phrase), 'left over from the priming experiment: ' + phrase);
 }
 // Study 3 is study 1's configuration with its own identity, tables and screen count.

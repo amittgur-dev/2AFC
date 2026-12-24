@@ -559,6 +559,38 @@ assert.ok(posts4[1].rows.some(r => r.side_assignment === 'reversed') && posts4[1
 configVariant4 = null;
 await pageS4.close();
 
+// Study 2: every screen shares one style (font, text and heading size, column).
+{
+  const u = await pilot.newPage(); await u.setViewportSize({width: 1300, height: 820});
+  await u.goto(base + '2/'); await u.waitForFunction(() => globalThis.lineSimilarityState?.().mode);
+  const styles = await u.evaluate(() => {
+    const ids = ['consent-page', 'information', 'calibration', 'instructions', 'check', 'complete'], out = {};
+    const px = (el, k) => parseFloat(getComputedStyle(el)[k]);
+    for (const id of ids) {
+      for (const s of document.querySelectorAll('#app > section')) s.hidden = s.id !== id;
+      const shown = [...document.querySelectorAll(`#${id} p, #${id} label.consent, #${id} .choices`)].filter(e => e.getClientRects().length && (e.matches('.choices') || e.textContent.trim()) && !e.closest('.check-note, .check-field, details, .hint, .notice'));
+      const h = document.querySelector(`#${id} h1`);
+      out[id] = {text: [...new Set(shown.map(e => px(e, 'fontSize')))], heading: px(h, 'fontSize'), left: h.getBoundingClientRect().left, width: document.getElementById(id).getBoundingClientRect().width, family: [...new Set([...shown, h].map(e => getComputedStyle(e).fontFamily))].length,
+        small: [...new Set([...document.querySelectorAll(`#${id} .hint, #${id} summary, #${id} #card span`)].filter(e => e.getClientRects().length && e.textContent.trim()).map(e => px(e, 'fontSize')))]};
+    }
+    const note = document.querySelector('.check-note'); document.getElementById('check').hidden = false; document.getElementById('complete').hidden = true;
+    out.note = [px(note, 'fontSize'), getComputedStyle(note).opacity, px(note, 'marginTop')];
+    document.getElementById('experiment').hidden = false;
+    out.trial = ['.trial-header span', '.trial-header button', '.trial-footer span'].map(q => px(document.querySelector(q), 'fontSize'));
+    out.bars = ['.trial-header', '#question', '.trial-footer'].map(q => document.querySelector(q).getBoundingClientRect().height);
+    return out;
+  });
+  const {note, trial, bars, ...screens} = styles, first = screens['consent-page'];
+  for (const [id, s] of Object.entries(screens)) {
+    assert.deepEqual([s.text, s.heading, s.left, s.width, s.family], [[19], 32, first.left, first.width, 1], 'study 2, ' + id + ': same text, heading and column as the consent page: ' + JSON.stringify(s));
+    assert.ok(s.small.every(v => v === 15), 'study 2, ' + id + ': one size for small print: ' + s.small);
+  }
+  assert.deepEqual(note, [4, '0.01', 0], 'the note for automated agents stays invisible to people');
+  assert.deepEqual(trial, [15, 15, 15], 'trial screens use the same small print');
+  assert.deepEqual(bars, [28, 28, 28], 'the space around the images is unchanged');
+  await u.close();
+}
+
 // The deployed form of a study: built into its own folder and served at the root.
 const {execFileSync} = await import('node:child_process');
 const os = await import('node:os');
