@@ -556,16 +556,6 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('focus', environmentChanged);
 window.addEventListener('pagehide', leaving);
-// study.spaceToContinue: SPACE moves on from the welcome and instruction pages
-// (never from the consent page, which needs the tick). A held key and a space
-// typed into a field do not count, and a focused button does not catch it.
-document.addEventListener('keydown', e => {
-  const next = {information: 'begin', instructions: 'start'}[mode];
-  if (!config.study.spaceToContinue || !next || e.key !== ' ' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input, textarea, select')) return;
-  e.preventDefault();
-  document.activeElement?.blur?.();
-  if (!$(next).disabled) $(next).click();
-});
 document.addEventListener('keydown', e => {
   if (mode !== 'experiment' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   const {left, right} = design().keys;

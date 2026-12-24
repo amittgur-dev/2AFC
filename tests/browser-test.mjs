@@ -389,14 +389,12 @@ const page4 = await pilot.newPage();
 page4.on('pageerror', e => errors.push(String(e)));
 await page4.goto(base + '2/?reset=1');
 // With requireCode on (test variant): without an id in the link a code is required before continuing.
-// Consent comes first; nothing moves on without the tick, SPACE included.
+// Consent comes first; nothing moves on without the tick.
 assert.equal((await page4.evaluate(() => lineSimilarityState())).mode, 'consent-page', 'study 2 opens on its consent page');
-await page4.keyboard.press('Space'); assert.ok(await page4.isDisabled('#consent-continue'));
-assert.equal((await page4.evaluate(() => lineSimilarityState())).mode, 'consent-page', 'SPACE does not give consent');
+assert.ok(await page4.isDisabled('#consent-continue'));
 await page4.check('#consent-agree'); await page4.click('#consent-continue');
 assert.equal((await page4.evaluate(() => lineSimilarityState())).mode, 'information', 'the welcome page follows the consent page');
 assert.ok(await page4.isVisible('#code-row'));
-await page4.keyboard.press('Space'); assert.equal((await page4.evaluate(() => lineSimilarityState())).mode, 'information', 'SPACE does not skip a missing code');
 assert.ok(await page4.isDisabled('#begin'));
 assert.ok((await page4.textContent('#code-row')).includes('make up an 8-digit number'));
 await page4.fill('#participant-code', '1234567');
@@ -405,17 +403,14 @@ await page4.fill('#participant-code', 'K7P3QM');
 assert.ok(await page4.isDisabled('#begin'), 'letters are not a valid code');
 await page4.fill('#participant-code', ' 12345678 ');
 assert.ok(!(await page4.isDisabled('#begin')));
-await page4.focus('#participant-code'); await page4.keyboard.press('Space');
-assert.equal((await page4.evaluate(() => lineSimilarityState())).mode, 'information', 'a space typed in a field is not SPACE to continue');
-await page4.evaluate(() => { document.activeElement.blur(); window.dispatchEvent(new KeyboardEvent('keydown', {key: ' ', code: 'Space', repeat: true, bubbles: true})); document.dispatchEvent(new KeyboardEvent('keydown', {key: ' ', code: 'Space', repeat: true, bubbles: true})); });
-assert.equal((await page4.evaluate(() => lineSimilarityState())).mode, 'information', 'a held key does not run through the pages');
-await page4.keyboard.press('Space');
+await page4.evaluate(() => document.activeElement.blur()); await page4.keyboard.press('Space');
+assert.equal((await page4.evaluate(() => lineSimilarityState())).mode, 'information', 'the pages move on with their buttons, not with SPACE');
+await page4.click('#begin');
 assert.equal((await page4.evaluate(() => lineSimilarityState())).mode, 'calibration', 'study 2 has no demographics page');
 await page4.evaluate(w => { const r = document.getElementById('card-size'); r.value = w; r.dispatchEvent(new Event('input')); }, 85.6 * target);
 await page4.click('#confirm-card');
 await page4.waitForSelector('#start:not([disabled])');
-await page4.focus('#instructions .fullscreen'); await page4.keyboard.press('Space'); // the last button used must not catch the key
-assert.ok(!(await page4.evaluate(() => !!document.fullscreenElement)), 'SPACE starts the trials, it does not press the focused button');
+await page4.click('#start');
 await page4.waitForFunction(() => lineSimilarityState().ready);
 const s4 = await page4.evaluate(() => lineSimilarityState());
 assert.equal(s4.total, 24); assert.ok(['sub', 'whole', 'shape'].includes(s4.presentation.left_condition));

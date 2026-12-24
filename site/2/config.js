@@ -29,10 +29,8 @@ export const config = {
     // checkbox before anything else (consentPage), and an age and gender page
     // (demographics) before calibration.
     consentPage: true,
-    // The consent page opens the study, before the welcome page; SPACE moves
-    // on from the welcome and instruction pages (the buttons work too).
+    // The consent page opens the study, before the welcome page.
     consentFirst: true,
-    spaceToContinue: true,
     consentText: [
       'Before we begin, please read the following information regarding this experiment and the use of the data obtained in it.',
       'This is a study of visual perception, on how people judge the similarity of simple figures. It is carried out by Amit Gur (University of Antwerp) and Ruth Kimchi (University of Haifa) under the leadership of Amit Gur. You will see 24 screens with three images each, and indicate with the left and right arrow keys which of two images is more similar to the third. The experiment takes about 5 minutes.',

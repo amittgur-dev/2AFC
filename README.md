@@ -154,8 +154,7 @@ stage's bottom edge. `npm run build:pdf:4` makes
 ## Participant flow
 
 Study 2 (Similarity with rotation) opens on the consent page, followed by the
-welcome page (`study.consentFirst`), and its welcome and instruction pages
-also move on with the SPACE bar (`study.spaceToContinue`). Its texts ask for
+welcome page (`study.consentFirst`). Its texts ask for
 a viewing distance of about 60 cm and say that quitting revokes consent, so
 unfinished sessions (`abandoned`) must stay out of its analysis;
 `handoff/analysis/python/load_data.py` drops them.

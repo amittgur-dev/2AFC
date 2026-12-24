@@ -397,20 +397,24 @@ for (const [label, cfg] of [['study 1', config]]) {
 }
 assert.ok(consentWords(config).includes('33 screens') && consentWords(rotConfig).includes('24 screens'));
 // Study 2's pages follow the format of Ruth Kimchi's lab: consent first, then a
-// welcome page, calibration and instructions, with SPACE to continue.
+// welcome page, calibration and instructions, each with a button to go on.
 {
   const words = consentWords(rotConfig);
   for (const phrase of ['Before we begin, please read the following information', 'This is an anonymous study: we will not store any personal data by which you could be recognized, such as your name, e-mail address or IP address', 'alongside your Prolific participant ID, which only Prolific can link to you', 'without any disadvantage or loss of benefits', 'researchers at other scientific institutions', 'not accessible to other parties', 'secure, password-protected server for up to 10 years after the end of the study', 'Only general data or completely anonymous data', 'quit the experiment at any moment by closing this window', 'consent will be considered to be revoked and your data will not be used in the study', 'withdraw consent after completing the experiment', 'project “A study on similarity perception between rotated objects”, reference SHW_2026_234, 14 December 2026', 'Amit.Gur@UAntwerpen.be']) assert.ok(words.includes(phrase), 'study 2: consent mentions "' + phrase + '"');
   assert.ok(!words.includes('Data that has already been collected can be used'), 'study 2 does not contradict its promise about quitting');
-  assert.ok(rotConfig.study.consentFirst === true && rotConfig.study.spaceToContinue === true);
+  assert.ok(rotConfig.study.consentFirst === true);
+  // The same three bot checks as the Lines studies: the final question with its note, the hidden field (same page), the automation counters (shared app).
+  const checkPage = h => h.slice(h.indexOf('<section id="check"'), h.indexOf('</section>', h.indexOf('<section id="check"')));
+  assert.ok(checkPage(rotHtml).includes('id="check-hidden"') && checkPage(rotHtml).includes('class="check-note"'));
+  assert.equal(checkPage(rotHtml), checkPage(html), 'study 2 has the last-question page of the Lines studies');
   const consentHtml = rotHtml.slice(rotHtml.indexOf('id="consent-page"'), rotHtml.indexOf('</section>', rotHtml.indexOf('id="consent-page"')));
   for (const [file, alt] of [['ua-logo.svg', 'University of Antwerp'], ['haifa-logo.png', 'University of Haifa']]) {
     assert.ok(consentHtml.includes(`src="../shared/${file}" alt="${alt}"`), 'study 2: the consent page shows the logo of the ' + alt);
     assert.ok(fs.existsSync(new URL('../site/shared/' + file, import.meta.url)), file + ' exists');
   }
   const text = rotHtml.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
-  for (const phrase of ['Welcome to the experiment!', 'This experiment consists of two sections:', 'at a distance of about 60 centimeters (24 inches) from your monitor', 'Please keep the same distance from your monitor throughout the experiment', 'in a quiet environment', 'Instructions will be given before each section', 'desktop or laptop computer', 'Thank you for taking part in this study', 'Your task is to decide which of the two images, B or C, is more similar to A.', 'press the LEFT arrow key (←)', 'press the RIGHT arrow key (→)', 'There are no right or wrong answers', 'Press the SPACE bar to start']) assert.ok(text.includes(phrase), 'study 2 page says "' + phrase + '"');
-  for (const phrase of ['plus sign', 'same or different', 'as quickly', 'beep', 'speaker', 'J key', 'Identification', 'ESCAPE', 'dimly']) assert.ok(!(text + words).includes(phrase), 'left over from the priming experiment: ' + phrase);
+  for (const phrase of ['Welcome to the experiment!', 'This experiment consists of two sections:', 'at a distance of about 60 centimeters (24 inches) from your monitor', 'Please keep the same distance from your monitor throughout the experiment', 'in a quiet environment', 'Instructions will be given before each section', 'desktop or laptop computer', 'Thank you for taking part in this study', 'Your task is to decide which of the two images, B or C, is more similar to A.', 'press the LEFT arrow key (←)', 'press the RIGHT arrow key (→)', 'There are no right or wrong answers']) assert.ok(text.includes(phrase), 'study 2 page says "' + phrase + '"');
+  for (const phrase of ['plus sign', 'same or different', 'as quickly', 'beep', 'speaker', 'J key', 'Identification', 'ESCAPE', 'SPACE', 'dimly']) assert.ok(!(text + words).includes(phrase), 'left over from the priming experiment: ' + phrase);
 }
 // Study 3 is study 1's configuration with its own identity, tables and screen count.
 const config3 = (await import(path.join(APP, '3/config.js'))).config;
@@ -442,7 +446,7 @@ assert.equal(new Set([config, rotConfig, config3, config4].map(c => c.experiment
 assert.deepEqual(config4.layout, {...config.layout, groundMm: 116}, 'study 1\'s stage and positions, plus the ground line for the upright family'); assert.deepEqual(config4.design, config.design); assert.deepEqual(config4.participant, config.participant);
 assert.deepEqual([config4.completion.redirectUrl, config4.completion.redirectDelayMs], ['https://app.prolific.com/submissions/complete?cc=C130AK86', 5000], 'study 4 returns participants to its Prolific study (duplicated from study 3, same completion code)');
 
-for (const [label, cfg] of [['study 1', config], ['study 3', config3], ['study 4', config4]]) assert.ok(!cfg.study.consentFirst && !cfg.study.spaceToContinue, label + ' keeps its page order and buttons');
+for (const [label, cfg] of [['study 1', config], ['study 3', config3], ['study 4', config4]]) assert.ok(!cfg.study.consentFirst, label + ' keeps its page order');
 // Each study's consent names its own research team: the Lines studies are
 // run with Ivana Bianchi (Macerata), Similarity with rotation with Ruth Kimchi (Haifa).
 const team = cfg => cfg.study.consentText.join(' ').match(/carried out by ([^.]*?) under the leadership of Amit Gur\./)[1];
