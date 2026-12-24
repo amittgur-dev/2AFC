@@ -36,11 +36,11 @@ export const config = {
     consentText: [
       'Before we begin, please read the following information regarding this experiment and the use of the data obtained in it.',
       'This is a study of visual perception, on how people judge the similarity of simple figures. It is carried out by Amit Gur (University of Antwerp) and Ruth Kimchi (University of Haifa) under the leadership of Amit Gur. You will see 24 screens with three images each, and indicate with the left and right arrow keys which of two images is more similar to the third. The experiment takes about 5 minutes.',
-      'We will not store any personal data, such as your name, e-mail address or IP address. We only store your answers and response times, and technical information about your screen, your browser and the use of the page, alongside your Prolific participant ID.',
-      'This data will be stored on a secure, password-protected server for up to 10 years after the end of the study, and will only be available to the research team. Only general data or completely anonymous data, without your participant ID, will ever be published or shared with other researchers.',
-      'Taking part is voluntary. You may decide to quit the experiment at any moment by closing this window, without giving a reason and without any disadvantage. If you do so, consent will be considered to be revoked and your data will not be used in the study.',
+      'This is an anonymous study: we will not store any personal data by which you could be recognized, such as your name, e-mail address or IP address. We only store your answers and response times, and technical information about your screen, your browser and the use of the page, alongside your Prolific participant ID, which only Prolific can link to you.',
+      'This data will be stored on a secure, password-protected server for up to 10 years after the end of the study, and will only be available to the research team. Only general data or completely anonymous data, without your participant ID, will ever be published or shared with researchers at other scientific institutions. The data files are not accessible to other parties, such as companies.',
+      'Taking part is voluntary. You may decide to quit the experiment at any moment by closing this window, without giving a reason and without any disadvantage or loss of benefits. If you do so, consent will be considered to be revoked and your data will not be used in the study.',
       'If, for any reason, you decide to withdraw consent after completing the experiment, you may do so by contacting the research team with your Prolific participant ID, before the data are published.',
-      'This study has been approved by the Ethics Committee for the Social Sciences and Humanities of the University of Antwerp (reference SHW_2026_234, 14 December 2026). For any questions or comments, please contact Amit Gur, Amit.Gur@UAntwerpen.be.',
+      'This study has been approved by the Ethics Committee for the Social Sciences and Humanities of the University of Antwerp (project “A study on similarity perception between rotated objects”, reference SHW_2026_234, 14 December 2026). For any questions or comments, please contact Amit Gur, Amit.Gur@UAntwerpen.be.',
     ],
     // Age and gender come from Prolific, so the page is off.
     demographics: false,
@@ -48,7 +48,7 @@ export const config = {
     maxAge: 120,
     // v6: the research team of this study (Ruth Kimchi); v7: left and right arrow keys only;
     // v8: the lab's wording; quitting now revokes consent (the analysis drops unfinished sessions).
-    consentVersion: '2026-12-24-v8',
+    consentVersion: '2026-12-24-v9', // v9: the project's name as in the ethics clearance; anonymity, benefits and data sharing as the ethics committee's guidance asks
   },
 
   design: {

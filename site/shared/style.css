@@ -86,3 +86,4 @@ summary{cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .briefing h1{font-size:32px;margin:12px 0 18px}
 .briefing .gap{margin-top:30px}
 .briefing p.hint,.briefing p.notice{font-size:15px;margin:10px 0}
+.briefing .brand{display:flex;flex-wrap:wrap;align-items:center;gap:20px 48px;margin-bottom:26px}
