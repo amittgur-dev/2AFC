@@ -1,6 +1,6 @@
 // Assembles everything GitHub Pages serves for this repository into one
 // folder: study 1 at /1/, study 2 at /2/, study 3 at /3/, the colleagues' preview at
-// /preview/ (with the shared runner at /shared/), a blank root page and
+// /preview/, the colleagues' copy of study 2 at /2-try/ (with the shared runner at /shared/), a blank root page and
 // .nojekyll. Each study is the same build as tools/build_site.mjs makes for
 // a single-site host, so a study works the same wherever it is served.
 //
@@ -17,9 +17,10 @@ fs.mkdirSync(out, {recursive: true});
 for (const study of ['1', '2', '3', '4']) execFileSync('node', [path.join(ROOT, 'tools/build_site.mjs'), study, path.join(out, study)], {stdio: 'inherit'});
 fs.rmSync(path.join(out, '2', 'preview'), {recursive: true, force: true}); // served at /preview/ instead
 fs.cpSync(path.join(ROOT, 'site', 'preview'), path.join(out, 'preview'), {recursive: true});
+fs.cpSync(path.join(ROOT, 'site', '2-try'), path.join(out, '2-try'), {recursive: true}); // study 2 for colleagues; reads /2/ and /shared/
 fs.cpSync(path.join(ROOT, 'site', 'shared'), path.join(out, 'shared'), {recursive: true});
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Studies</title></head><body></body></html>\n');
 const count = dir => fs.readdirSync(dir, {withFileTypes: true}).reduce((n, e) => n + (e.isDirectory() ? count(path.join(dir, e.name)) : 1), 0);
-for (const f of ['1/index.html', '1/shared/app.js', '2/index.html', '2/shared/app.js', '3/index.html', '3/shared/app.js', 'preview/index.html', 'preview/main.js', 'shared/app.js', 'shared/style.css', '.nojekyll']) if (!fs.existsSync(path.join(out, f))) throw new Error('missing ' + f);
-console.log(`Built the Pages site into ${out} (${count(out)} files): /1/, /2/, /3/, /preview/`);
+for (const f of ['1/index.html', '1/shared/app.js', '2/index.html', '2/shared/app.js', '3/index.html', '3/shared/app.js', 'preview/index.html', 'preview/main.js', '2-try/index.html', '2-try/main.js', 'shared/app.js', 'shared/style.css', '.nojekyll']) if (!fs.existsSync(path.join(out, f))) throw new Error('missing ' + f);
+console.log(`Built the Pages site into ${out} (${count(out)} files): /1/, /2/, /2-try/, /3/, /4/, /preview/`);

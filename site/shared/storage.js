@@ -43,13 +43,17 @@ const csvCell = v => {
   if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 };
+// Studies with blocks (config.design.blocks) add which block a trial belongs
+// to, whether it was training, and whether it was answered in time.
+const BLOCK_COLUMNS = ['block', 'phase', 'response_status', 'time_limit_ms'];
 export function trialsToCsv(session) {
+  const columns = session.design?.blocks ? [...TRIAL_COLUMNS, ...BLOCK_COLUMNS] : TRIAL_COLUMNS;
   const rows = session.trials.map(t => ({
     experiment_id: session.experiment_id, session_id: session.session_id, participant_id: session.participant_id,
     protocol_version: session.protocol_version, stimulus_set_version: session.stimulus_set_version, layout_version: session.layout_version,
-    ...t, interruptions: t.interruptions?.length ? t.interruptions : '',
+    ...t, interruptions: t.interruptions?.length ? t.interruptions : '', time_limit_ms: session.design?.responseWindowMs,
   }));
-  return [TRIAL_COLUMNS.join(','), ...rows.map(r => TRIAL_COLUMNS.map(c => csvCell(r[c])).join(','))].join('\n') + '\n';
+  return [columns.join(','), ...rows.map(r => columns.map(c => csvCell(r[c])).join(','))].join('\n') + '\n';
 }
 
 // Browsers cap keepalive fetches and sendBeacon payloads at 64 KiB in total.
@@ -89,9 +93,10 @@ export function minimalRecord(session, status) {
   return {
     ...rest, minimal: true,
     calibration: c.calibration ? {card_width_px: c.calibration.card_width_px, pixels_per_mm: c.calibration.pixels_per_mm, at: c.calibration.at} : null,
-    trials: c.trials.map(t => ({
+    trials: c.trials.map((t, i) => ({
       presentation_index: t.presentation_index, trial_id: t.trial_id, chosen_side: t.chosen_side, chosen_condition: t.chosen_condition, chosen_asset_id: t.chosen_asset_id,
       response_method: t.response_method, reaction_time_ms: t.reaction_time_ms, response_iso: t.response_iso, attempts: t.attempts, interruption_count: t.interruptions?.length ?? 0,
+      ...(session.design?.blocks ? {block: session.trials[i].block, phase: session.trials[i].phase, response_status: t.response_status} : {}),
     })),
   };
 }
@@ -117,6 +122,7 @@ export function sessionRow(session, status, record = {...session, completion_sta
     untrusted_events: Number.isInteger(session.behaviour?.untrusted_events) ? session.behaviour.untrusted_events : null,
     pointer_moves: Number.isInteger(session.behaviour?.pointer_moves) ? session.behaviour.pointer_moves : null,
     pointer_clicks: Number.isInteger(session.behaviour?.pointer_clicks) ? session.behaviour.pointer_clicks : null,
+    ...(session.design?.blocks ? {first_block: session.design.first_block ?? null} : {}), // migration 0006
     record,
   };
 }
@@ -133,6 +139,7 @@ export function trialRows(session, {essential = false} = {}) {
     stimulus_onset_at: t.stimulus_onset_iso, response_at: t.response_iso, attempts: t.attempts,
     interruptions: essential ? (t.interruptions?.length ? t.interruptions.map(i => i.type) : null) : (t.interruptions ?? null),
     pixels_per_mm: t.pixels_per_mm,
+    ...(session.design?.blocks ? {block_number: t.block, phase: t.phase, response_status: t.response_status, time_limit_ms: session.design.responseWindowMs ?? null} : {}), // migration 0006
     ...(essential ? {} : {
       viewport: t.viewport ?? null,
       reference_width_mm: t.reference_width_mm, reference_height_mm: t.reference_height_mm,
@@ -180,7 +187,14 @@ function supabaseBeacon(session, config, status) {
   const rows = trialRows(session, {essential: true});
   const trialsBody = JSON.stringify(rows);
   const size = text => new Blob([text]).size;
-  if (size(trialsBody) + 2000 > BEACON_LIMIT_BYTES) return {ok: false, status: 'keepalive-too-large'};
+  if (size(trialsBody) + 2000 > BEACON_LIMIT_BYTES) {
+    // Too many trials for rows of their own: send the session row alone, its minimal record holding every trial so far.
+    const minimal = minimalRecord(session, status);
+    if (size(JSON.stringify(minimal)) + 4000 > BEACON_LIMIT_BYTES) return {ok: false, status: 'keepalive-too-large'};
+    const sent = supabaseInsert(config, sb.sessionsTable, [sessionRow(session, status, minimal)], {keepalive: true});
+    sent.promise.catch(() => {});
+    return {ok: true, status: 'keepalive-session-only', bytes: sent.bytes};
+  }
   let record = null, label = 'keepalive-no-record';
   for (const [candidate, name] of [[compactRecord(session, status), 'keepalive-compact'], [minimalRecord(session, status), 'keepalive-minimal']]) {
     if (size(JSON.stringify(candidate)) + size(trialsBody) + 2000 <= BEACON_LIMIT_BYTES) { record = candidate; label = name; break; }

@@ -254,10 +254,36 @@ for (const t of rot.trials) for (const reversed of [false, true]) {
   for (const b of boxes) assert.ok(b.x0 > 0 && b.x1 < STAGE.width && b.y0 - LABEL.offsetAboveMm > 0 && b.y1 < STAGE.height, `rotation ${t.id} inside stage`);
   assert.ok(boxes[2].x0 - boxes[1].x1 >= 13.4);
 }
-for (let seed = 0; seed < 100; seed++) {
-  const s = buildDesign(rotConfig.design, seed, rot.trials);
-  assert.equal(s.sequence.length, 24); assert.ok(s.interleaved);
-  assert.deepEqual(s.sequence.map(p => p.trial_id).sort(), rot.trials.map(t => t.id).sort());
+// Study 2's design: two blocks (texture, four figurative parts), each opened by
+// a training of 6 of its own trials; every question with its two comparison
+// objects both ways round, all of it twice: 24 x 2 x 2 = 96 trials, 48 a block.
+{
+  const groups = ['texture', 'four figurative parts'];
+  assert.deepEqual(rotConfig.design.blocks.groups, groups);
+  assert.equal(rotConfig.design.responseWindowMs, 3500);
+  const firsts = [], trainings = new Set(), orders = new Set();
+  for (let seed = 0; seed < 200; seed++) {
+    const first = groups[seed % 2];
+    const s = buildDesign({...rotConfig.design, first_block: first}, seed, rot.trials);
+    assert.ok(s.interleaved, 'the same reference never twice in a row, seed ' + seed);
+    assert.deepEqual(s.sequence.map(p => p.presentation_index), [...Array(108).keys()]);
+    const runs = s.sequence.reduce((r, p) => { const k = [p.block, p.phase, p.group].join('/'); if (r.length && r.at(-1)[0] === k) r.at(-1)[1]++; else r.push([k, 1]); return r; }, []);
+    const second = groups[1 - seed % 2];
+    assert.deepEqual(runs, [['1/training/' + first, 6], ['1/main/' + first, 48], ['2/training/' + second, 6], ['2/main/' + second, 48]]);
+    const main = s.sequence.filter(p => p.phase === 'main');
+    for (const t of rot.trials) for (const left of [t.left, t.right]) assert.equal(main.filter(p => p.trial_id === t.id && p.left_condition === left).length, 2, t.id + ' with ' + left + ' on the left: twice');
+    assert.deepEqual([0, 1].map(r => main.filter(p => p.repetition_index === r).length), [48, 48]);
+    for (const b of [1, 2]) { const tr = s.sequence.filter(p => p.phase === 'training' && p.block === b); assert.equal(new Set(tr.map(p => p.trial_id)).size, 6, 'six different training trials'); trainings.add(tr.map(p => p.trial_id + p.left_condition).join()); }
+    orders.add(main.map(p => p.trial_id + p.left_condition).join());
+    firsts.push(buildDesign(rotConfig.design, seed, rot.trials).sequence[0].group);
+  }
+  assert.ok(trainings.size > 390 && orders.size === 200, 'training trials and order drawn anew for every participant');
+  const share = firsts.filter(g => g === 'texture').length;
+  assert.ok(share > 70 && share < 130, 'without an assigned first block, a coin flip decides: ' + share + ' of 200');
+  assert.deepEqual(buildDesign({...rotConfig.design, first_block: 'texture'}, 5, rot.trials), buildDesign({...rotConfig.design, first_block: 'texture'}, 5, rot.trials), 'reproducible from the seed and the first block');
+  assert.throws(() => buildDesign({...rotConfig.design, first_block: 'triangles'}, 1, rot.trials), /first_block/);
+  assert.throws(() => buildDesign({...rotConfig.design, blocks: {groups: ['texture'], trainingTrials: 6}}, 1, rot.trials), /blocks.groups/);
+  assert.throws(() => buildDesign({...rotConfig.design, responseWindowMs: 0}, 1, rot.trials), /responseWindowMs/);
 }
 const rotHtml = fs.readFileSync(path.join(APP, '2/index.html'), 'utf8');
 assert.ok(rotHtml.includes('../shared/style.css') && rotHtml.includes('main.js') && fs.existsSync(path.join(APP, '2/main.js')));
@@ -265,7 +291,7 @@ assert.ok(rotHtml.includes('../shared/style.css') && rotHtml.includes('main.js')
 // Randomisation is on in both experiments: question order shuffled with a
 // recorded seed, the two comparison objects assigned to left/right at random.
 for (const [label, cfg, t] of [['lines with edges', config, trials], ['similarity with rotation', rotConfig, rot.trials]]) {
-  assert.ok(cfg.design.randomizeTrialOrder && cfg.design.sideAssignment === 'random' && cfg.design.controlPosition === 'random', label + ' randomised');
+  assert.ok(cfg.design.randomizeTrialOrder && cfg.design.sideAssignment === (cfg === config ? 'random' : 'both') && cfg.design.controlPosition === 'random', label + ' randomised');
   assert.deepEqual(cfg.design.responseMethods, ['keyboard'], label + ': arrow keys only');
   assert.ok(cfg.check.enabled && cfg.check.options.length === 4 && cfg.check.options.includes('Written stories') && cfg.check.options.includes(cfg === config ? 'Lines and simple figures' : 'Figures made of small squares') && cfg.check.options.some(o => fs.readFileSync(path.join(APP, '../supabase/migrations/0002_bot_checks.sql'), 'utf8').includes(`then '${o}'`)), label + ': final question with the server-side correct option');
   assert.ok(!/correct|trap/.test(JSON.stringify(cfg.check)), label + ': the page code does not say which option is right');
@@ -295,6 +321,36 @@ for (const prefix of ['lines_with_edges', 'similarity_with_rotation']) assert.ok
 assert.ok(sql.includes('create or replace function public.record_rows(p_table text, p_rows jsonb)') && sql.includes('security definer') && sql.includes('on conflict do nothing'), 'inserts go through record_rows');
 assert.ok(sql.includes("revoke all on %I from anon, authenticated") && !sql.includes('create policy'), 'the anon key has no table privileges');
 { const st = fs.readFileSync(path.join(APP, 'shared/storage.js'), 'utf8'); assert.ok(st.includes("'/rest/v1/rpc/record_rows'") && st.includes('p_table: table, p_rows: rows'), 'the app calls record_rows'); }
+// Study 2's own columns (migration 0006): block, phase, whether the trial was answered, the time limit, and the first block.
+{ const sql6 = fs.readFileSync(path.join(APP, '../supabase/migrations/0006_similarity_with_rotation_blocks.sql'), 'utf8');
+  const added = Object.fromEntries(['_sessions', '_trials'].map(t => [t, [...sql6.matchAll(new RegExp(`alter table public\\.similarity_with_rotation_prolific${t} add column if not exists (\\w+) `, 'g'))].map(m => m[1])]));
+  assert.deepEqual(added, {_sessions: ['first_block'], _trials: ['block_number', 'phase', 'response_status', 'time_limit_ms']});
+  assert.ok(!/(alter|drop|update|delete|truncate)[^;]*lines_with_edges/i.test(sql6), '0006 leaves the Lines tables alone');
+  assert.ok(sql6.includes(`function public.${rotConfig.design.blocks.assign}(`) && rotConfig.design.blocks.groups.every(g => sql6.includes(`'${g}'`)), 'the server assigns the first block');
+  const [p, q] = buildDesign({...rotConfig.design, first_block: 'texture'}, 1, rot.trials).sequence;
+  const session = {session_id: 's', experiment_id: 'e', design: {...rotConfig.design, first_block: 'texture'}, submissions: [], sequence: [p, q], events: [], trials: [
+    {...p, response_status: 'answered', chosen_side: 'left', chosen_condition: p.left_condition, chosen_asset_id: p.left_asset_id, response_method: 'keyboard', reaction_time_ms: 900, attempts: 1, interruptions: []},
+    {...q, response_status: 'no response', chosen_side: null, chosen_condition: null, chosen_asset_id: null, response_method: null, reaction_time_ms: null, attempts: 1, interruptions: []}]};
+  for (const essential of [false, true]) {
+    const rows = trialRows(session, {essential});
+    assert.deepEqual(rows.map(r => [r.block_number, r.phase, r.response_status, r.time_limit_ms, r.chosen_side, r.reaction_time_ms]), [[1, 'training', 'answered', 3500, 'left', 900], [1, 'training', 'no response', 3500, null, null]]);
+    assert.deepEqual(Object.keys(rows[0]).filter(k => ![...trialCols, ...added._trials].includes(k)), [], 'study 2 trial row keys exist as columns');
+  }
+  assert.equal(sessionRow(session, 'complete').first_block, 'texture');
+  const csv = trialsToCsv(session).trim().split('\n').map(l => l.split(','));
+  const col = name => csv.slice(1).map(l => l[csv[0].indexOf(name)]);
+  assert.deepEqual([col('block'), col('phase'), col('response_status'), col('chosen_side')], [['1', '1'], ['training', 'training'], ['answered', 'no response'], ['left', '']], 'the spreadsheet says which trials got no response');
+  assert.deepEqual(minimalRecord(session, 'abandoned').trials.map(t => [t.block, t.phase, t.response_status]), [[1, 'training', 'answered'], [1, 'training', 'no response']]); }
+// Leaving study 2 late, after 107 of its 108 trials: the rows no longer fit the browser's 64 KiB for a page being left, so the session row goes alone and carries the trials.
+{ const {beaconSession} = await import(path.join(APP, 'shared/storage.js'));
+  const design = {...rotConfig.design, first_block: 'texture'}, sequence = buildDesign(design, 3, rot.trials).sequence;
+  const session = {...bigSession, experiment_id: 'exp2-similarity-with-rotation', session_id: 'abcdefghjkmnpqrs', participant_id: '5f3b2c9d8e7a6b5c4d3e2f1c', design, sequence, submissions: [], events: [], completion_status: 'in_progress',
+    trials: sequence.slice(0, 107).map(p => ({...bigSession.trials[0], ...p, response_status: 'answered', chosen_side: 'right', chosen_condition: p.right_condition, chosen_asset_id: p.right_asset_id}))};
+  const sent = [], real = globalThis.fetch; globalThis.fetch = (url, o) => { sent.push({...JSON.parse(o.body), bytes: Buffer.byteLength(o.body), keepalive: o.keepalive}); return Promise.resolve({ok: true}); };
+  const r = beaconSession(session, rotConfig, 'abandoned'); globalThis.fetch = real;
+  assert.equal(r.status, 'keepalive-session-only', JSON.stringify(r));
+  assert.ok(sent.length === 1 && sent[0].keepalive && sent[0].bytes < 64 * 1024 && sent[0].p_table === 'similarity_with_rotation_prolific_sessions', sent.map(x => x.bytes).join());
+  assert.equal(sent[0].p_rows[0].record.trials.length, 107); assert.equal(sent[0].p_rows[0].submitted_status, 'abandoned'); assert.equal(sent[0].p_rows[0].record.trials[106].block, 2); }
 for (const [label, c] of [['study 1', config], ['study 2', rotConfig]]) {
   assert.equal(c.storage.mode, 'supabase', label + ' records to Supabase');
   assert.equal(c.storage.supabase.url, 'https://yrgwlvqkqgqxcfcyxkta.supabase.co');
@@ -349,7 +405,7 @@ const essential = trialRows({...bigSession, experiment_id: 'e'}, {essential: tru
 assert.ok(!('viewport' in essential[0]) && essential[0].reaction_time_ms === 1234.5 && Object.keys(essential[0]).every(k => trialCols.includes(k)));
 const essential66 = trialRows({...bigSession, experiment_id: 'e', trials: bigSession.trials.slice(0, 66)}, {essential: true});
 assert.ok(JSON.stringify(essential66).length + 2000 < BEACON_LIMIT_BYTES, 'essential rows for 66 screens (every pair in both orders) fit the keepalive cap: ' + JSON.stringify(essential66).length);
-assert.ok(JSON.stringify(essential).length + 2000 > BEACON_LIMIT_BYTES, '132 screens would not fit: the app then sends no leaving-page rows (keepalive-too-large)');
+assert.ok(JSON.stringify(essential).length + 2000 > BEACON_LIMIT_BYTES, '132 screens would not fit as rows of their own');
 const appSource = fs.readFileSync(path.join(APP, 'shared/app.js'), 'utf8');
 assert.ok(appSource.includes('s.ok && !s.unconfirmed'), 'only confirmed sends suppress the completion send');
 
@@ -395,7 +451,7 @@ for (const [label, cfg] of [['study 1', config]]) {
   for (const phrase of ['for up to 10 years after the end of the study', 'Data that has already been collected can be used for data analysis', 'Prolific participant number', 'secure, password-protected database', 'reference SHW_2026_207, 14 December 2026', 'Amit.Gur@UAntwerpen.be', 'stop participating in the study at any time', 'share anonymous data files', 'under the leadership of Amit Gur']) assert.ok(words.includes(phrase), label + ': consent mentions "' + phrase + '"');
   assert.equal(cfg.study.contactEmail, 'Amit.Gur@UAntwerpen.be');
 }
-assert.ok(consentWords(config).includes('33 screens') && consentWords(rotConfig).includes('24 screens'));
+assert.ok(consentWords(config).includes('33 screens') && !/\d+ (screens|trials)/.test(consentWords(rotConfig)));
 // Study 2's pages follow the format of Ruth Kimchi's lab: consent first, then a
 // welcome page, calibration and instructions, each with a button to go on.
 {
@@ -414,9 +470,21 @@ assert.ok(consentWords(config).includes('33 screens') && consentWords(rotConfig)
     assert.ok(consentHtml.includes(`src="../shared/${file}" alt="${alt}"`), 'study 2: the consent page shows the logo of the ' + alt);
     assert.ok(fs.existsSync(new URL('../site/shared/' + file, import.meta.url)), file + ' exists');
   }
-  const text = rotHtml.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
-  for (const phrase of ['Welcome to the experiment!', 'Screen calibration', 'Match a card to the outline.', 'This experiment consists of two sections:', 'at a distance of about 60 centimeters (24 inches) from your monitor', 'Please keep the same distance from your monitor throughout the experiment', 'in a quiet environment', 'Instructions will be given before each section', 'desktop or laptop computer', 'Thank you for taking part in this study', 'Your task is to decide which of the two images, B or C, is more similar to A.', 'press the LEFT arrow key (←)', 'press the RIGHT arrow key (→)', 'There are no right or wrong answers']) assert.ok(text.includes(phrase), 'study 2 page says "' + phrase + '"');
+  const text = rotHtml.replace(/<!--.*?-->/gs, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([.,)])/g, '$1');
+  for (const phrase of ['Welcome to the experiment!', 'Screen calibration', 'Match a card to the outline.', 'This experiment consists of two sections:', 'at a distance of about 60 centimeters (24 inches) from your monitor', 'Please keep the same distance from your monitor throughout the experiment', 'in a quiet environment', 'keep the sound of your computer on', 'Instructions will be given before each section', 'desktop or laptop computer', 'Thank you for taking part in this study',
+    'The upper object is the reference', 'one on the left and one on the right, are the comparison objects', 'which of the two comparison objects, the left one or the right one, is more similar to the upper object', 'press the LEFT arrow key (←)', 'press the RIGHT arrow key (→)', 'There are no right or wrong answers',
+    'at most 3.5 seconds', 'you will hear a short sound and the next trial will begin', 'You have passed the first stage of the experiment', 'The training is completed']) assert.ok(text.includes(phrase), 'study 2 page says "' + phrase + '"');
   for (const phrase of ['plus sign', 'same or different', 'as quickly', 'beep', 'speaker', 'J key', 'Identification', 'ESCAPE', 'SPACE', 'dimly']) assert.ok(!(text + words).includes(phrase), 'left over from the priming experiment: ' + phrase);
+  assert.ok(!/Ph\.?D/i.test(words), 'no titles');
+  // Participants are not told what the study is about, beyond the project's approved name on the consent page.
+  assert.ok(!/rotat/i.test(text + rotConfig.study.title + words.replace('“A study on similarity perception between rotated objects”', '')), 'no mention of rotation on any page');
+  // Letters, trial counts, Recalibrate and the full-screen buttons are gone (only the "window too small" warning still has the two buttons).
+  const pages = rotHtml.slice(0, rotHtml.indexOf('id="fit-overlay"'));
+  assert.ok(!/\b[ABC]\b/.test(text.replace(/\bA (short|study)\b/g, '')), 'no letters A, B, C: ' + (/.{20}\b[ABC]\b.{20}/.exec(text) ?? ''));
+  assert.ok(!/id="(progress|trial-count|recalibrate|adjust-again)"/.test(rotHtml) && !pages.includes('class="fullscreen'), 'no counter, no Recalibrate, no full-screen buttons');
+  assert.ok(!/\d+ (trials|screens)/.test(text), 'no trial numbers');
+  assert.equal(rotConfig.layout.labels, false);
+  assert.ok(words.includes('at most 3.5 seconds') && words.includes('a short sound') && words.includes('about 10 minutes'), 'the consent page mentions the time limit, the sound and the duration');
 }
 // Study 3 is study 1's configuration with its own identity, tables and screen count.
 const config3 = (await import(path.join(APP, '3/config.js'))).config;
@@ -453,12 +521,12 @@ for (const [label, cfg] of [['study 1', config], ['study 3', config3], ['study 4
 // run with Ivana Bianchi (Macerata), Similarity with rotation with Ruth Kimchi (Haifa).
 const team = cfg => cfg.study.consentText.join(' ').match(/carried out by ([^.]*?) under the leadership of Amit Gur\./)[1];
 for (const [label, cfg] of [['study 1', config], ['study 3', config3], ['study 4', config4]]) assert.equal(team(cfg), 'Amit Gur (University of Antwerp) and Ivana Bianchi (University of Macerata)', label);
-assert.ok(rotConfig.study.consentText.join(' ').includes('It is carried out under the leadership of Amit Gur, Ph.D. (University of Antwerp) and Ruth Kimchi, Ph.D. (University of Haifa).'), 'study 2 is led by Amit Gur and Ruth Kimchi');
+assert.ok(rotConfig.study.consentText.join(' ').includes('It is carried out under the leadership of Ruth Kimchi (University of Haifa) and Amit Gur (University of Antwerp).'), 'study 2 is led by Ruth Kimchi and Amit Gur');
 assert.ok(!rotConfig.study.consentText.join(' ').includes('Bianchi') && ![config, config3, config4].some(c => c.study.consentText.join(' ').includes('Kimchi')), 'no team member on the wrong study');
 assert.notEqual(rotConfig.study.consentVersion, config.study.consentVersion, 'study 2 carries its own consent version');
 // Study 2 is answered with the left and right arrow keys and nothing else, and its consent says so.
 assert.deepEqual(rotConfig.design.keys, {left: ['ArrowLeft'], right: ['ArrowRight']}, 'study 2: no other answer keys');
-assert.ok(rotConfig.study.consentText.join(' ').includes('indicate with the left and right arrow keys') && !/mouse/i.test(rotConfig.study.consentText.join(' ')), 'study 2 consent: arrow keys only');
+assert.ok(rotConfig.study.consentText.join(' ').includes('indicate with the left and right arrow keys which of the two lower images is more similar to the upper one') && !/mouse/i.test(rotConfig.study.consentText.join(' ')), 'study 2 consent: arrow keys only');
 assert.deepEqual(config4.study.consentText.map(t => t.replace('32 screens', '33 screens')), config.study.consentText, 'consent text as study 1 except the screen count');
 assert.ok(consentWords(config4).includes('32 screens') && !consentWords(config4).includes('39 screens'));
 assert.ok(config4.study.consentPage && !config4.study.demographics && !config4.participant.requireCode);
@@ -555,7 +623,7 @@ console.log('Passed: experiment 1 (35 drawings, 33 questions) and experiment 2 (
 {
   const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pages-'));
   execFileSync('node', [path.join(APP, '../tools/build_pages.mjs'), outDir]);
-  for (const f of ['1/index.html', '1/shared/app.js', '1/assets/1-A.svg', '2/index.html', '2/assets/S001.svg', 'preview/index.html', 'preview/variations/squares-diamonds/stimuli.js', 'shared/app.js', 'shared/style.css', '.nojekyll', 'index.html']) assert.ok(fs.existsSync(path.join(outDir, f)), 'pages build has ' + f);
+  for (const f of ['1/index.html', '1/shared/app.js', '1/assets/1-A.svg', '2/index.html', '2/assets/S001.svg', 'preview/index.html', 'preview/variations/squares-diamonds/stimuli.js', '2-try/index.html', '2-try/main.js', 'shared/app.js', 'shared/style.css', '.nojekyll', 'index.html']) assert.ok(fs.existsSync(path.join(outDir, f)), 'pages build has ' + f);
   assert.ok(!fs.existsSync(path.join(outDir, '2/preview')), 'the preview is served at /preview/ only');
   assert.ok(fs.readFileSync(path.join(outDir, 'preview/index.html'), 'utf8').includes('../shared/style.css'), 'preview resolves the runner at /shared/');
   fs.rmSync(outDir, {recursive: true, force: true});

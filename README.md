@@ -33,6 +33,7 @@ page.
 |---|---|
 | Lines with edges | <https://amittgur-dev.github.io/2AFC/1/> |
 | Similarity with rotation | <https://amittgur-dev.github.io/2AFC/2/> |
+| Similarity with rotation, copy for colleagues (time per trial adjustable, nothing recorded) | <https://amittgur-dev.github.io/2AFC/2-try/> |
 | Lines with edges 2 | <https://amittgur-dev.github.io/2AFC/3/> |
 | Lines with edges 3 | <https://amittgur-dev.github.io/2AFC/4/> |
 | Previews for colleagues | <https://amittgur-dev.github.io/2AFC/preview/> |
@@ -93,11 +94,24 @@ Runs the squares-and-diamonds set from the designer's handoff of 31 October
 four 4 x 4 textures of small squares and four figures of four larger
 squares, each with three comparisons that differ by a 45° rotation of the
 sub-shapes (`sub`), of the whole object (`whole`) or of the global shape
-(`shape`). Each reference yields three 2AFC screens in the handoff's pair
-order: 24 in all, interleaved, sides random, no control question. Every
-image is a 42.64 mm square centred on its rotation centre. The pages are
-the same as experiment 1's (welcome, consent, calibration, instructions,
-Prolific return), without the age and gender page. `site/2/stimuli.js` and
+(`shape`). Each reference yields three questions: 24 in all, no control
+question. Every question is shown with its two comparison objects both ways
+round, and all of that twice: 96 trials, in two blocks of 48 (textures; four
+figurative parts). Half of the participants start with each block. Before
+each block comes a reminder of the task and a training of 6 of the block's own
+questions, drawn at random; before the second one also a page that says the
+first stage is passed. A trial lasts at most 3.5 s
+(`design.responseWindowMs`); then a short sound plays, the trial is stored
+with `response_status = 'no response'`, and the next one begins. Within a
+block the same reference never comes twice in a row. Trials carry no letters,
+counter or buttons (`layout.labels: false`). Every
+image is a 42.64 mm square centred on its rotation centre.
+`supabase/migrations/0006_similarity_with_rotation_blocks.sql` adds the
+columns for this design and the function that hands out the first block; if
+the function does not answer, the page flips a coin. `site/2-try/` is the
+copy for colleagues: it loads study 2's own page, settings and stimuli,
+lets the visitor set the time per trial (`?limit=<ms>` in the link fills it
+in), and records nothing. `site/2/stimuli.js` and
 `site/2/assets/` are the output of `tools/build_variation.py` for that set;
 `npm run build:pdf:rotation` makes
 `data/preview/squares-diamonds/questions-by-reference.pdf`. The earlier
@@ -171,7 +185,9 @@ unfinished sessions (`abandoned`) must stay out of its analysis;
 4. **Calibration** — match a card to the outline; pixels per mm = matched
    width / 85.60. The separate 1 mm ruler check was removed at the
    researcher's request; every thin line in the study is 1 mm thick.
-5. **Instructions** — study 1 shows the researcher's instructions in large
+5. **Instructions** — study 2's name the upper object as the reference and
+   the lower left and right ones as the comparison objects, and are followed
+   by the reminder, training and block pages described above; study 1 shows the researcher's instructions in large
    type (reference A and comparisons B and C, left and right arrows or the
    mouse, no right or wrong answers, number of screens); study 2 has its own. All SVGs are preloaded and decoded here. If the window is too
    small for the stage at this calibration, a notice says how many pixels

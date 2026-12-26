@@ -52,7 +52,7 @@ read, changed or deleted from the participant side.
 | `protocol_version`, `stimulus_set_version`, `layout_version` | text | versions in force (see doc 1) |
 | `submitted_status` | text | what this send claimed: `complete` or `abandoned` |
 | `completion_status` | text | state of the session when sent: `in_progress` or `complete` |
-| `trials_completed`, `trials_total` | integer | screens answered / screens in the session (33 or 24; 19 and 48 in the pilot sets) |
+| `trials_completed`, `trials_total` | integer | screens answered / screens in the session (33; experiment 2: 108, that is 96 trials and two trainings of 6; 19 and 48 in the pilot sets) |
 | `started_at` | timestamptz | first page loaded (participant's clock, UTC) |
 | `consented_at` | timestamptz | consent checkbox confirmed (experiment 1) or Continue pressed on the first page (experiment 2) |
 | `first_trial_at` | timestamptz | first screen presented |
@@ -64,6 +64,7 @@ read, changed or deleted from the participant side.
 | `environment_at_start`, `environment_at_end` | jsonb | device snapshot at page load and at completion (below); `environment_at_end` is null in abandoned rows |
 | `storage_available` | boolean | whether the browser allowed localStorage (false: the participant was warned not to reload) |
 | `age` | integer | experiment 1 only, 18 to 120; null in experiment 2 |
+| `first_block` | text | experiment 2 only: the block shown first, `texture` or `four figurative parts` |
 | `gender` | text | experiment 1 only: `male`, `female`, `non-binary`; null in experiment 2 |
 | `ai_check_answer` | text | the option chosen on the final question ("Finally, which of these appeared in this study?"); null if the participant never reached it |
 | `ai_check` | text | set by the database from the answer: `correct` (the study's true option), `trap` ("Written stories", the option named in a note only a machine reading the page would follow), `other` (a wrong answer without the trap, which points to inattention rather than automation) |
@@ -132,13 +133,17 @@ here; beyond that the row carries `record = null`): additionally no `calibration
 | `family_id` | integer | experiment 1: figure 1 to 8; experiment 2: question 1 to 8 |
 | `family_name` | text | object name (experiment 1) or reference name such as "Square of squares" (experiment 2) |
 | `group_name` | text | experiment 1: `plain line`, `line with edges`, `snake`, `curve`; experiment 2: `texture`, `four figurative parts` |
-| `repetition_index` | integer | always 0 (one presentation of each screen) |
+| `repetition_index` | integer | 0 (one presentation of each screen); experiment 2: 0 or 1 |
+| `block_number` | integer | experiment 2 only: 1 or 2 |
+| `phase` | text | experiment 2 only: `training` (leave out of the analysis) or `main` |
+| `response_status` | text | experiment 2 only: `answered`, or `no response` when the 3.5 s ran out; the choice, method, reaction time and `response_at` are then empty |
+| `time_limit_ms` | integer | experiment 2 only: the limit in force, 3500 |
 | `reference_asset_id` | text | `<family>-A` |
 | `left_asset_id`, `right_asset_id` | text | the objects shown as B (left) and C (right), e.g. `3-E` / `3-P`, `7-whole` / `7-sub`; look them up in `stimuli/.../assets.csv` |
 | `left_condition`, `right_condition` | text | experiment 1: `E`, `L`, `P`, `T`; experiment 2: `sub`, `whole`, `shape` |
 | `side_assignment` | text | `canonical` (left = first comparison in `comparisons.csv`) or `reversed` |
 | `chosen_side` | text | `left` or `right` |
-| `chosen_label` | text | `B` (left) or `C` (right) |
+| `chosen_label` | text | `B` (left) or `C` (right); empty in experiment 2, which shows no letters |
 | `chosen_condition` | text | the condition of the chosen object (the primary dependent variable) |
 | `chosen_asset_id` | text | the chosen object |
 | `response_method` | text | `pointer` (click or tap on the object) or `keyboard` (arrow or letter key) |
@@ -161,7 +166,8 @@ here; beyond that the row carries `record = null`): additionally no `calibration
 4. Trials of those sessions only; add `pair_type` (the two conditions in
    alphabetical order, e.g. `E-P`, `sub-whole`), `unchosen_condition`, and
    `interrupted` (`attempts > 1` or any interruption). Interrupted screens
-   are flagged, not removed.
+   are flagged, not removed. Experiment 2: training trials are left out;
+   trials without a response stay, with `answered` false.
 5. Check that every clean session has `trials_total` trial rows (the loader
    reports `sessions_with_missing_trial_rows`); if not, rebuild from
    `record.trials` (query 7).

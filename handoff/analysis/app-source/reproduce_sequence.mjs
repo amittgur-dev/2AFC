@@ -6,9 +6,12 @@
 //
 // Usage: node reproduce_sequence.mjs <1|2> <seed> [design-json]
 //   node reproduce_sequence.mjs 1 259228569
-//   node reproduce_sequence.mjs 2 123456 '{"controlPosition":"random","randomizeTrialOrder":true,"avoidConsecutiveSameFamily":true,"sideAssignment":"random","repetitions":1}'
-// The design JSON defaults to the deployed design; pass the session row's
+//   node reproduce_sequence.mjs 2 123456 '{"first_block":"texture"}'
+// The design JSON is laid over the deployed design; pass the session row's
 // `design` column to be exact (extra keys such as seed/keys are ignored).
+// Study 2 needs its first_block (which block that participant started with);
+// for its sessions before 26 December 2026 pass the whole design column with
+// "blocks":null added.
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -22,7 +25,8 @@ const find = (bundled, inRepo) => fs.existsSync(path.join(here, bundled)) ? path
 const {buildDesign} = await import(pathToFileURL(find('design.js', '../../../site/shared/design.js')).href);
 const {trials} = await import(pathToFileURL(find(`stimuli-${study}.js`, `../../../site/${study}/stimuli.js`)).href);
 const defaults = {controlPosition: 'random', randomizeTrialOrder: true, avoidConsecutiveSameFamily: true, sideAssignment: 'random', repetitions: 1, interTrialIntervalMs: 500};
-const design = {...defaults, ...(designText ? JSON.parse(designText) : {})};
+const study2 = {sideAssignment: 'both', repetitions: 2, blocks: {groups: ['texture', 'four figurative parts'], trainingTrials: 6}};
+const design = {...defaults, ...(study === '2' ? study2 : {}), ...(designText ? JSON.parse(designText) : {})};
 const {sequence, interleaved} = buildDesign(design, Number(seedText), trials);
 console.error(`${sequence.length} screens, interleaved: ${interleaved}`);
 for (const p of sequence) console.log(JSON.stringify(p));

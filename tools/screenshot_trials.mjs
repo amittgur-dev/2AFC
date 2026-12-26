@@ -41,6 +41,7 @@ for (const study of [1, 2]) {
   await page.waitForSelector('#start:not([disabled])');
   if (study === 1) await page.screenshot({path: path.join(OUT, `study1-instructions.png`)});
   await page.click('#start');
+  if (study === 2) { await page.waitForSelector('#reminder:not([hidden])'); await page.click('#reminder .page-read'); }
   for (let i = 0; i < 3; i++) {
     await page.waitForFunction(n => lineSimilarityState().ready && lineSimilarityState().completed === n, i);
     await page.waitForTimeout(150);

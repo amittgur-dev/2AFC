@@ -16,6 +16,7 @@ const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../site'
 const {chromium} = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml'};
 const posts = [];   // Netlify-style form posts
+const firstBlockAsked = []; // session ids that asked which block comes first (study 2)
 const sbPosts = []; // Supabase-style inserts: {table, query, apikey, auth, prefer, rows}
 // The pilot config sends nothing; the main run is served a config that
 // records to a fake Supabase on this server, with the download buttons and
@@ -30,7 +31,7 @@ let configVariant3 = null; // study 3: null (deployed config) or 'supabase' (poi
 const configSource4 = fs.readFileSync(path.join(APP, '4/config.js'), 'utf8');
 let configVariant4 = null; // study 4: as study 3
 const REDIRECT4 = /redirectUrl: '([^']+)'/.exec(configSource4)[1];
-const configFor2 = () => { const c = configSource2.replace(/supabase: \{url: '[^']*', anonKey: '[^']*'/, `supabase: {url: '${base}supabase/', anonKey: 'test-anon-key'`).replace('requireCode: false', 'requireCode: true'); assert.notEqual(c, configSource2); return c; }; // study 2 run keeps exercising the typed code
+const configFor2 = () => { const c = configSource2.replace(/supabase: \{url: '[^']*', anonKey: '[^']*'/, `supabase: {url: '${base}supabase/', anonKey: 'test-anon-key'`).replace('requireCode: false', 'requireCode: true').replace('interTrialIntervalMs: 500', 'interTrialIntervalMs: 60').replace('leadInMs: 1500', 'leadInMs: 100'); assert.notEqual(c, configSource2); return c; }; // study 2 run keeps exercising the typed code
 // Variants: 'supabase' (deployed settings with the download buttons, code
 // and session memory on, pointed at this server's fake Supabase), 'netlify'
 // (Netlify Forms mode, for the failure path), 'deployed' (exactly the
@@ -52,6 +53,7 @@ const server = http.createServer((req, res) => {
     let body = ''; req.on('data', c => body += c); req.on('end', () => {
       const u = new URL(req.url, 'http://x');
       if (u.pathname === '/supabase/rest/v1/rpc/record_rows') { const b = JSON.parse(body); sbPosts.push({table: b.p_table, rows: b.p_rows, apikey: req.headers.apikey, auth: req.headers.authorization, prefer: req.headers.prefer}); res.writeHead(200, {'Content-Type': 'application/json'}); return res.end(String(b.p_rows.length)); }
+      if (u.pathname === '/supabase/rest/v1/rpc/assign_similarity_with_rotation_first_block') { firstBlockAsked.push(JSON.parse(body).p_session_id); res.writeHead(200, {'Content-Type': 'application/json'}); return res.end('"four figurative parts"'); }
       if (u.pathname.startsWith('/supabase/')) { res.writeHead(404); return res.end('unexpected supabase path ' + u.pathname); }
       posts.push({url: req.url, body}); res.writeHead(200); res.end('ok');
     }); return;
@@ -385,8 +387,10 @@ assert.notEqual((await page3.evaluate(() => lineSimilarityState())).session_id, 
 // Experiment 2: 24 questions, 42.64 mm images, consent page, and registration into its own tables.
 configVariant2 = 'supabase';
 const sbBefore = sbPosts.length;
+const countSounds = p => p.addInitScript(() => { globalThis.tones = 0; const start = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (...a) { globalThis.tones++; return start.apply(this, a); }; });
 const page4 = await pilot.newPage();
 page4.on('pageerror', e => errors.push(String(e)));
+await countSounds(page4);
 await page4.goto(base + '2/?reset=1');
 // With requireCode on (test variant): without an id in the link a code is required before continuing.
 // Consent comes first; nothing moves on without the tick.
@@ -410,35 +414,67 @@ assert.equal((await page4.evaluate(() => lineSimilarityState())).mode, 'calibrat
 await page4.evaluate(w => { const r = document.getElementById('card-size'); r.value = w; r.dispatchEvent(new Event('input')); }, 85.6 * target);
 await page4.click('#confirm-card');
 await page4.waitForSelector('#start:not([disabled])');
+const st4 = () => page4.evaluate(() => lineSimilarityState());
+const at4 = (mode, completed) => page4.waitForFunction(([m, n]) => lineSimilarityState().mode === m && lineSimilarityState().completed === n, [mode, completed], {timeout: 15000});
 await page4.click('#start');
+// A screen of its own with the keys before the training; the arrow keys do nothing there.
+await at4('reminder', 0);
+assert.equal(firstBlockAsked.length, 1, 'the server is asked once which block comes first');
+await page4.keyboard.press('ArrowLeft'); assert.equal((await st4()).mode, 'reminder');
+assert.ok((await page4.innerText('#reminder')).includes('Press the LEFT arrow key if the left object is more similar.'));
+await page4.click('#reminder .page-read');
 await page4.waitForFunction(() => lineSimilarityState().ready);
-const s4 = await page4.evaluate(() => lineSimilarityState());
-assert.equal(s4.total, 24); assert.ok(['sub', 'whole', 'shape'].includes(s4.presentation.left_condition));
+const s4 = await st4();
+assert.equal(s4.total, 108, '96 trials and two trainings of 6'); assert.ok(['sub', 'whole', 'shape'].includes(s4.presentation.left_condition));
+assert.deepEqual([s4.presentation.block, s4.presentation.phase, s4.presentation.group], [1, 'training', 'four figurative parts'], 'the training comes from the block the server chose');
 for (const k of ['b', 'B', 'c', 'C']) await page4.keyboard.press(k);
-await page4.click('#stage .object[aria-label="Choose B"]'); await page4.waitForTimeout(150);
-assert.equal((await page4.evaluate(() => lineSimilarityState())).completed, 0, 'study 2: only the left and right arrow keys answer');
-const objs4 = await page4.$$eval('#stage .object', els => els.map(e => ({w: e.getBoundingClientRect().width, src: e.querySelector('img').currentSrc})));
+await page4.click('#stage .object[aria-label="Left object"]'); await page4.waitForTimeout(150);
+assert.equal((await st4()).completed, 0, 'study 2: only the left and right arrow keys answer');
+const objs4 = await page4.$$eval('#stage .object', els => els.map(e => ({w: e.getBoundingClientRect().width, src: e.querySelector('img').currentSrc, text: e.textContent, x: e.getBoundingClientRect().x, y: e.getBoundingClientRect().y})));
 assert.equal(objs4.length, 3);
-for (const o of objs4) { assert.ok(Math.abs(o.w - 42.64 * ppmm) < .1); assert.ok(/\/2\/assets\/S\d{3}\.svg$/.test(o.src), o.src); }
+for (const o of objs4) { assert.ok(Math.abs(o.w - 42.64 * ppmm) < .1); assert.ok(/\/2\/assets\/S\d{3}\.svg$/.test(o.src), o.src); assert.equal(o.text, '', 'no letters'); }
+assert.ok(objs4[0].y < objs4[1].y && objs4[1].x < objs4[0].x && objs4[2].x > objs4[0].x, 'reference above, comparison objects left and right');
+assert.equal((await page4.innerText('#experiment')).trim(), 'Which is more similar to the upper object?', 'nothing else is written on a trial: no counter, no buttons, no letters');
 if (shots) await page4.screenshot({path: path.join(shots, 'rotation-trial-1.png')});
-for (let i = 0; i < 24; i++) { await page4.waitForFunction(n => lineSimilarityState().ready && lineSimilarityState().completed === n, i); await page4.keyboard.press(i % 3 ? 'ArrowLeft' : 'ArrowRight'); }
+// No answer: after 3.5 s the sound plays and the next trial comes.
+assert.equal(await page4.evaluate(() => tones), 0);
+await at4('experiment', 1);
+assert.ok(await page4.evaluate(() => tones) > 0, 'the sound tells that the time is up');
+// Hidden for longer than the limit: the clock stops, and the trial is shown again with its full time.
+await page4.waitForFunction(() => lineSimilarityState().ready && lineSimilarityState().completed === 1);
+await page4.evaluate(() => { Object.defineProperty(document, 'hidden', {get: () => true, configurable: true}); document.dispatchEvent(new Event('visibilitychange')); });
+await page4.waitForTimeout(3800); assert.equal((await st4()).completed, 1, 'no time runs out while the page is hidden');
+await page4.evaluate(() => { Object.defineProperty(document, 'hidden', {get: () => false, configurable: true}); document.dispatchEvent(new Event('visibilitychange')); });
+const pages4 = [];
+for (let i = 1; i < 108; i++) {
+  if ([6, 54, 60].includes(i)) {
+    await page4.waitForFunction(n => lineSimilarityState().mode !== 'experiment' && lineSimilarityState().completed === n, i);
+    for (let m; (m = (await st4()).mode) !== 'experiment';) { pages4.push([i, m]); await page4.click(`#${m} .page-read`); }
+  }
+  await page4.waitForFunction(n => lineSimilarityState().ready && lineSimilarityState().completed === n, i); await page4.keyboard.press(i % 3 ? 'ArrowLeft' : 'ArrowRight');
+}
+assert.deepEqual(pages4, [[6, 'ready'], [54, 'halfway'], [54, 'reminder'], [60, 'ready']], 'the pages between the parts');
 await answerCheck(page4, {option: 'Figures made of small squares'});
 await page4.waitForFunction(() => lineSimilarityState().mode === 'complete' && lineSimilarityState().submitted, null, {timeout: 60000})
   .catch(async e => { throw new Error('study 2 completion wait failed: state=' + JSON.stringify(await page4.evaluate(() => lineSimilarityState())) + ' status="' + await page4.textContent('#submit-status') + '" sbPosts=' + JSON.stringify(sbPosts.slice(sbBefore).map(p => [p.table, p.rows.length])) + ' ' + e.message); });
 assert.ok(!(await page4.evaluate(() => document.getElementById('complete').innerText)).includes('redirected to Prolific'), 'the test configs carry no completion URL, so no redirect is promised'); assert.ok(await page4.isHidden('#redirect-note'));
 const rotSaved = await page4.evaluate(() => JSON.parse(localStorage.getItem('line-similarity:rotation:session:v1')));
-assert.equal(rotSaved.experiment_id, 'exp2-similarity-with-rotation'); assert.equal(rotSaved.experiment_name, 'Similarity with rotation'); assert.equal(rotSaved.trials.length, 24);
+assert.equal(rotSaved.experiment_id, 'exp2-similarity-with-rotation'); assert.equal(rotSaved.experiment_name, 'Similarity with rotation'); assert.equal(rotSaved.trials.length, 108); assert.deepEqual([rotSaved.design.first_block, rotSaved.design.first_block_source], ['four figurative parts', 'server']);
 assert.equal(rotSaved.submissions.at(-1).status, 'supabase'); assert.equal(rotSaved.submissions.at(-1).ok, true);
 const rotPosts = sbPosts.slice(sbBefore);
 assert.deepEqual(rotPosts.map(p => p.table), ['similarity_with_rotation_prolific_sessions', 'similarity_with_rotation_prolific_trials'], 'study 2 writes to its own tables');
 assert.equal(rotPosts[0].rows[0].ai_check_answer, 'Figures made of small squares');
-assert.equal(rotPosts[0].rows[0].submitted_status, 'complete'); assert.equal(rotPosts[0].rows[0].trials_completed, 24); assert.equal(rotPosts[0].rows[0].experiment_name, 'Similarity with rotation'); assert.equal(rotPosts[0].rows[0].participant_id, '12345678');
-assert.equal(rotPosts[1].rows.length, 24);
-assert.ok(rotPosts[1].rows.every(r => ['sub', 'whole', 'shape'].includes(r.chosen_condition) && r.family_name && r.reaction_time_ms > 0 && r.participant_id === '12345678' && r.experiment_id === 'exp2-similarity-with-rotation'));
-assert.equal(new Set(rotPosts[1].rows.map(r => r.trial_id)).size, 24, 'every one of the 24 questions answered once');
+assert.equal(rotPosts[0].rows[0].submitted_status, 'complete'); assert.equal(rotPosts[0].rows[0].trials_completed, 108); assert.equal(rotPosts[0].rows[0].first_block, 'four figurative parts'); assert.equal(rotPosts[0].rows[0].experiment_name, 'Similarity with rotation'); assert.equal(rotPosts[0].rows[0].participant_id, '12345678');
+const rows4 = rotPosts[1].rows;
+assert.equal(rows4.length, 108);
+assert.deepEqual([rows4[0].response_status, rows4[0].chosen_side, rows4[0].chosen_condition, rows4[0].reaction_time_ms, rows4[0].response_at, rows4[0].time_limit_ms], ['no response', null, null, null, null, 3500], 'the missed trial is in the table, marked');
+assert.equal(rows4[1].attempts, 2); assert.deepEqual(rows4[1].interruptions.map(i => i.type), ['hidden']);
+assert.ok(rows4.slice(1).every(r => r.response_status === 'answered' && ['sub', 'whole', 'shape'].includes(r.chosen_condition) && r.family_name && r.reaction_time_ms > 0 && r.participant_id === '12345678' && r.experiment_id === 'exp2-similarity-with-rotation'));
+const main4 = rows4.filter(r => r.phase === 'main');
+assert.deepEqual([main4.length, main4.filter(r => r.block_number === 1).length, new Set(main4.map(r => r.trial_id + r.left_condition)).size], [96, 48, 48], '96 trials, 48 a block, every question both ways round');
 configVariant2 = null;
 assert.equal(rotSaved.participant_id, '12345678', 'typed code is trimmed'); assert.equal(rotSaved.participant_id_source, 'typed');
-assert.ok(rotSaved.design.randomizeTrialOrder && rotSaved.design.sideAssignment === 'random' && rotSaved.design.controlPosition === 'random');
+assert.ok(rotSaved.design.randomizeTrialOrder && rotSaved.design.sideAssignment === 'both' && rotSaved.design.controlPosition === 'random');
 
 // Study 3 (Lines with edges 2) is study 1's flow with the handoff's 39
 // screens and its own tables: Prolific link, consent page, calibration,
@@ -564,7 +600,7 @@ await pageS4.close();
   const u = await pilot.newPage(); await u.setViewportSize({width: 1300, height: 820});
   await u.goto(base + '2/'); await u.waitForFunction(() => globalThis.lineSimilarityState?.().mode);
   const styles = await u.evaluate(() => {
-    const ids = ['consent-page', 'information', 'calibration', 'instructions', 'check', 'complete'], out = {};
+    const ids = ['consent-page', 'information', 'calibration', 'instructions', 'halfway', 'reminder', 'ready', 'check', 'complete'], out = {};
     const px = (el, k) => parseFloat(getComputedStyle(el)[k]);
     for (const id of ids) {
       for (const s of document.querySelectorAll('#app > section')) s.hidden = s.id !== id;
@@ -576,8 +612,8 @@ await pageS4.close();
     const note = document.querySelector('.check-note'); document.getElementById('check').hidden = false; document.getElementById('complete').hidden = true;
     out.note = [px(note, 'fontSize'), getComputedStyle(note).opacity, px(note, 'marginTop')];
     document.getElementById('experiment').hidden = false;
-    out.trial = ['.trial-header span', '.trial-header button', '.trial-footer span'].map(q => px(document.querySelector(q), 'fontSize'));
-    out.bars = ['.trial-header', '#question', '.trial-footer'].map(q => document.querySelector(q).getBoundingClientRect().height);
+    out.trial = ['.trial-footer span'].map(q => px(document.querySelector(q), 'fontSize'));
+    out.bars = ['#question', '.trial-footer'].map(q => document.querySelector(q).getBoundingClientRect().height);
     return out;
   });
   const {note, trial, bars, ...screens} = styles, first = screens['consent-page'];
@@ -586,8 +622,8 @@ await pageS4.close();
     assert.ok(s.small.every(v => v === 15), 'study 2, ' + id + ': one size for small print: ' + s.small);
   }
   assert.deepEqual(note, [4, '0.01', 0], 'the note for automated agents stays invisible to people');
-  assert.deepEqual(trial, [15, 15, 15], 'trial screens use the same small print');
-  assert.deepEqual(bars, [28, 28, 28], 'the space around the images is unchanged');
+  assert.deepEqual(trial, [15], 'trial screens use the same small print');
+  assert.deepEqual(bars, [28, 28], 'the space around the images is unchanged');
   await u.close();
 }
 
@@ -606,6 +642,7 @@ const server2 = http.createServer((req, res) => {
 await new Promise(r => server2.listen(0, r));
 const page5 = await pilot.newPage();
 page5.on('pageerror', e => errors.push(String(e)));
+await page5.route(/supabase\.co/, r => r.abort()); // the deployed config names the real database; nothing from a test may reach it
 await page5.goto(`http://127.0.0.1:${server2.address().port}/?pid=BUILT1`);
 assert.equal(await page5.textContent('#study-title'), 'Similarity judgment');
 await page5.check('#consent-agree'); await page5.click('#consent-continue');
@@ -613,11 +650,18 @@ await page5.click('#begin');
 await page5.evaluate(w => { const r = document.getElementById('card-size'); r.value = w; r.dispatchEvent(new Event('input')); }, 85.6 * target);
 await page5.click('#confirm-card');
 await page5.waitForSelector('#start:not([disabled])'); await page5.click('#start');
+await page5.waitForSelector('#reminder:not([hidden])'); await page5.click('#reminder .page-read'); // the server gave no first block: a coin flip, and the study goes on
 await page5.waitForFunction(() => lineSimilarityState().ready);
 const s5 = await page5.evaluate(() => lineSimilarityState());
-assert.equal(s5.total, 24); assert.equal(s5.participant_id, 'BUILT1');
+assert.equal(s5.total, 108); assert.equal(s5.participant_id, 'BUILT1');
 const srcs5 = await page5.$$eval('#stage img', els => els.map(e => new URL(e.currentSrc).pathname));
 assert.ok(srcs5.length === 3 && srcs5.every(p => /^\/assets\/S\d{3}\.svg$/.test(p)), 'a built study serves its assets at the root: ' + srcs5.join());
+// The deployed time limit, measured: 3.5 s of display, then the next trial.
+const onset5 = await page5.evaluate(() => new Promise(done => { const t0 = performance.now(); const tick = () => lineSimilarityState().completed === 1 ? done(performance.now() - t0) : setTimeout(tick, 5); tick(); }));
+assert.ok(onset5 > 2500 && onset5 < 3700, 'a trial without an answer ends by itself: ' + onset5);
+await page5.waitForFunction(() => lineSimilarityState().ready && lineSimilarityState().completed === 1);
+const onset5b = await page5.evaluate(() => new Promise(done => { const t0 = performance.now(); const tick = () => lineSimilarityState().completed === 2 ? done(performance.now() - t0) : setTimeout(tick, 5); tick(); }));
+assert.ok(onset5b > 3350 && onset5b < 3700, 'after 3.5 s: ' + onset5b);
 server2.close(); fs.rmSync(built, {recursive: true, force: true});
 const built1 = fs.mkdtempSync(path.join(os.tmpdir(), 'study1-'));
 execFileSync('node', [path.join(APP, '../tools/build_site.mjs'), '1', built1]);

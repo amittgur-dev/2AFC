@@ -50,6 +50,9 @@ export function validateDesign(design) {
   if (design.groupOrder !== undefined && design.groupOrder !== 'random' && !Array.isArray(design.groupOrder)) throw new Error('design.groupOrder must be "random" or an array of group names');
   if (!SIDE_ASSIGNMENTS.includes(design.sideAssignment)) throw new Error(`design.sideAssignment must be one of ${SIDE_ASSIGNMENTS.join(', ')}; got "${design.sideAssignment}"`);
   if (!Number.isInteger(design.repetitions) || design.repetitions < 1) throw new Error(`design.repetitions must be a positive integer; got ${design.repetitions}`);
+  if (design.responseWindowMs !== undefined && !(Number.isFinite(design.responseWindowMs) && design.responseWindowMs > 0)) throw new Error(`design.responseWindowMs must be a positive number of milliseconds; got ${design.responseWindowMs}`);
+  if (design.blocks && !(Array.isArray(design.blocks.groups) && design.blocks.groups.length)) throw new Error('design.blocks.groups must list the trial groups, one per block');
+  if (design.first_block != null && !design.blocks?.groups.includes(design.first_block)) throw new Error(`design.first_block must be one of design.blocks.groups; got "${design.first_block}"`);
 }
 function variants(trial, design, random, rep) {
   if (design.sideAssignment === 'both') return [presentation(trial, false, rep), presentation(trial, true, rep)];
@@ -114,6 +117,28 @@ export function buildDesign(design, seed, trials) {
     if (constrained && (hasConsecutiveSameFamily(mixed) || (prev && mixed.length && mixed[0].family_id === prev.family_id))) interleaved = false;
     return mixed;
   };
+  // Blocks with training (design.blocks: {groups, trainingTrials}): one block
+  // per trial group, holding every presentation of that group (all repetitions
+  // and side orders shuffled together), opened by a training of trainingTrials
+  // different questions of the same block, drawn at random with random sides.
+  // design.first_block names the group that comes first; without it a coin flip
+  // from the seed decides. The other groups follow in the order listed.
+  if (design.blocks) {
+    const {groups, trainingTrials = 0} = design.blocks;
+    const pool = design.controlPosition === 'excluded' ? others : trials;
+    const unknown = [...new Set(pool.map(t => t.group))].filter(g => !groups.includes(g));
+    if (unknown.length) throw new Error('design.blocks.groups does not list the group(s) ' + unknown.join(', '));
+    const first = design.first_block ?? groups[Math.floor(random() * groups.length)];
+    const from = groups.indexOf(first);
+    [...groups.slice(from), ...groups.slice(0, from)].forEach((g, i) => {
+      const own = pool.filter(t => t.group === g);
+      const training = shuffle(own, random).slice(0, trainingTrials).map(t => presentation(t, random() < .5, 0));
+      sequence.push(...mix(training).map(p => ({block: i + 1, phase: 'training', ...p})));
+      const all = Array.from({length: design.repetitions}, (_, rep) => own.flatMap(t => variants(t, design, random, rep))).flat();
+      sequence.push(...mix(all).map(p => ({block: i + 1, phase: 'main', ...p})));
+    });
+    return {sequence: sequence.map((p, i) => ({presentation_index: i, ...p})), interleaved};
+  }
   // Presentation order (design.order):
   //   'interleaved' (default): every screen shuffled together, the control
   //     placed per controlPosition.

@@ -22,7 +22,7 @@ from reportlab.platypus import Paragraph
 
 screens = sys.argv[1]
 study = sys.argv[2] if len(sys.argv) > 2 else '1'
-STUDIES = {'1': ('Lines with edges', 33, 'Methodology - Lines with edges.pdf', '1.1'), '2': ('Similarity with rotation', 24, 'Methodology - Similarity with rotation.pdf', '1.1'),
+STUDIES = {'1': ('Lines with edges', 33, 'Methodology - Lines with edges.pdf', '1.1'), '2': ('Similarity with rotation', 96, 'Methodology - Similarity with rotation.pdf', '1.1'),
            '3': ('Lines with edges 2', 39, 'Methodology - Lines with edges 2.pdf', '9.1'), '4': ('Lines with edges 3', 32, 'Methodology - Lines with edges 3.pdf', '5.1')}
 study_name, n_screens, default_name, example_trial = STUDIES[study]
 # The research team of each study: the Lines studies with Ivana Bianchi, Similarity with rotation with Ruth Kimchi.
@@ -67,11 +67,22 @@ PAGES = [
 
 if study == '2':  # consent opens this study, the welcome page follows
     welcome, consent = PAGES[0], PAGES[1]
+    judgement = ('Similarity judgement trial (example)',
+                 'The 96 trials come in two stages of 48, one with textures and one with figures of four parts; half of the participants start with each. Every question appears with its two '
+                 'comparison objects both ways round, twice, in random order. The left arrow key chooses the left object, the right arrow key the right one. After 3.5 seconds without an answer '
+                 'a short sound is played and the next trial begins. There is no feedback on the answers.', shot(f'06-trial-*-{example_trial}-*.png'))
+    PAGES[4:5] = [
+        ('5. Reminder before each training', 'Followed by a training of 6 trials taken at random from the stage that comes next.', shot('05-reminder.png')),
+        ('6. After each training', None, shot('05-ready.png')),
+        ('7. ' + judgement[0],) + judgement[1:],
+        ('8. Between the two stages', 'After this page the reminder (page 5), a new training and page 6 are shown again, and then the second stage.', shot('05-halfway.png')),
+    ]
+    PAGES[8:] = [(f'{9 + i}. ' + p[0].split('. ', 1)[1],) + p[1:] for i, p in enumerate(PAGES[8:])]
     PAGES[:2] = [('1. Participant information and consent',) + consent[1:], ('2. Welcome page',) + welcome[1:]]
 
 c = canvas.Canvas(out, pagesize=PAGE)
 c.setTitle(f'Methodology - {study_name}')
-c.setAuthor(f'Amit Gur, {co_author}')
+c.setAuthor(f'{co_author}, Amit Gur' if study == '2' else f'Amit Gur, {co_author}')
 c.setSubject(f'Similarity judgement ({study_name}): an online two-alternative forced-choice experiment')
 
 # Title page.
@@ -82,12 +93,13 @@ c.setFont('Sans', 14)
 c.drawString(M, H - 140, f'Similarity judgement ({study_name}): an online two-alternative forced-choice experiment')
 c.setFont('Sans', 11)
 c.setFillColor(GREY)
-c.drawString(M, H - 162, f'Amit Gur, University of Antwerp  ·  {co_author}, {co_affiliation}  ·  ' + datetime.date.today().strftime('%B %Y'))
+c.drawString(M, H - 162, '  ·  '.join([f'{co_author}, {co_affiliation}', 'Amit Gur, University of Antwerp'][::1 if study == '2' else -1]) + '  ·  ' + datetime.date.today().strftime('%B %Y'))
 c.setFillColor(INK)
 body = ParagraphStyle('body', fontName='Sans', fontSize=11, leading=16, textColor=INK)
 intro = Paragraph('This document shows every page a participant sees, in the order in which the pages appear. '
-                  'The experiment runs in the participant\'s own web browser and takes 1 to 3 minutes. '
-                  f'Pages 1 to 4 and 6 to 7 are shown once; page 5 is repeated for each of the {n_screens} questions.', body)
+                  'The experiment runs in the participant\'s own web browser and takes '
+                  + ('about 10 minutes. It has two stages; each starts with a reminder of the task and a short training.' if study == '2' else
+                     f'1 to 3 minutes. Pages 1 to 4 and 6 to 7 are shown once; page 5 is repeated for each of the {n_screens} questions.'), body)
 w, h = intro.wrap(W - 2 * M - 200, H)
 intro.drawOn(c, M, H - 200 - h)
 y = H - 215 - h

@@ -60,6 +60,14 @@ three pairwise screens, so the same per-question scaling applies: estimate for
 every question which rotation (of the sub-shapes, of the whole figure, of the
 global shape only) preserves similarity best.
 
+From 26 December 2026 every participant gives up to four answers per question
+(two side orders, twice), in two blocks whose order is counterbalanced:
+model participant as a random effect, check side bias and consistency from
+the repeats, and test `first_block` as a between-participants factor. Leave
+out `phase = 'training'`. Report how many trials had `no response`, per
+participant and per question, and fix the exclusion rule for participants
+with many of them before looking at the choices.
+
 | Pair | Contrast |
 |---|---|
 | sub vs whole | rotating only the sub-shapes against rotating everything |
@@ -131,7 +139,7 @@ ids present in only one experiment. Report the overlap.
   `pointer_clicks`) mean something only in combination, for example zero
   pointer moves on a desktop together with another flag. Decide the exclusion
   rule before looking at the choices and report how many sessions it removes.
-- There are no repeated screens, so consistency cannot be measured within a
+- There are no repeated screens (except in experiment 2), so consistency cannot be measured within a
   participant; reaction time and side bias are the other quality signals.
 
 ## Reporting

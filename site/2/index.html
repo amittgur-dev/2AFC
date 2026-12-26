@@ -21,7 +21,7 @@
       <p class="gap"><strong>You need to participate on a desktop or laptop computer with a keyboard. Tablets and smartphones are not allowed.</strong></p>
       <p>Please sit at a distance of about 60 centimeters (24 inches) from your monitor (use the length of your arm).</p>
       <p>Please keep the same distance from your monitor throughout the experiment.</p>
-      <p>We also recommend that you complete the experiment in a quiet environment.</p>
+      <p>We also recommend that you complete the experiment in a quiet environment. Please keep the sound of your computer on.</p>
       <p>Instructions will be given before each section.</p>
       <span id="pid-note" hidden></span><span id="duration" hidden></span>
       <p id="storage-note" class="notice" role="status"></p>
@@ -66,31 +66,60 @@
         <button id="larger" aria-label="Make card one pixel larger">+</button>
       </div>
       <p class="hint">Use − and + for fine adjustments.</p>
-      <div class="actions"><button id="confirm-card" class="primary">The edges match</button><button class="fullscreen">Full screen</button></div>
+      <div class="actions"><button id="confirm-card" class="primary">The edges match</button></div>
       <p id="calibration-notice" class="notice" role="status"></p>
-      <details><summary>About physical size</summary><p>The outline represents a standard <a href="https://www.iso.org/standard/31432.html" target="_blank" rel="noopener">85.60 × 53.98 mm card</a>. The match determines pixels per millimetre for this screen so that the objects appear at their intended physical size. Recalibrate after changing screen or zoom.</p></details>
+      <details><summary>About physical size</summary><p>The outline represents a standard <a href="https://www.iso.org/standard/31432.html" target="_blank" rel="noopener">85.60 × 53.98 mm card</a>. The match determines pixels per millimetre for this screen so that the objects appear at their intended physical size. If you change the screen or the zoom later on, you will be asked to match the card again.</p></details>
     </section>
 
     <section id="instructions" class="setup" hidden>
       <h1>Instructions</h1>
       <p>Thank you for taking part in this study.</p>
       <p>Please turn off or silence your cell phone before you begin.</p>
-      <p class="gap">This study includes a series of <span id="trial-count">24</span> trials. In each trial, three images appear on the screen: a reference image (<strong>A</strong>) at the top, and a pair of images (<strong>B</strong> and <strong>C</strong>) below it.</p>
-      <p class="gap"><strong>Your task is to decide which of the two images, B or C, is more similar to A.</strong></p>
-      <p>If <strong>B</strong> is more similar to A, press the <strong>LEFT arrow key (←)</strong> on your keyboard.</p>
-      <p>If <strong>C</strong> is more similar to A, press the <strong>RIGHT arrow key (→)</strong> on your keyboard.</p>
+      <p class="gap">In each trial, three objects appear on the screen. The <strong>upper object</strong> is the reference. The two objects below it, one on the <strong>left</strong> and one on the <strong>right</strong>, are the comparison objects.</p>
+      <p class="gap"><strong>Your task is to decide which of the two comparison objects, the left one or the right one, is more similar to the upper object.</strong></p>
+      <p>If the <strong>left</strong> object is more similar, press the <strong>LEFT arrow key (←)</strong> on your keyboard.</p>
+      <p>If the <strong>right</strong> object is more similar, press the <strong>RIGHT arrow key (→)</strong> on your keyboard.</p>
       <p class="gap">There are no right or wrong answers. Please rely on your first visual impression.</p>
-      <p>After your response, the next trial will begin.</p>
+      <p>Each trial stays on the screen for at most <strong class="time-limit">3.5 seconds</strong>. After your response, the next trial will begin. If you do not respond in time, you will hear a short sound and the next trial will begin.</p>
+      <p>The task has two stages. Each stage starts with a short training.</p>
       <p id="instructions-notice" class="notice" role="status"></p>
       <p id="preload-status" class="hint" role="status"></p>
-      <div class="actions"><button id="start" class="primary">Start</button><button class="fullscreen">Full screen</button><button id="adjust-again">Adjust calibration</button></div>
+      <div class="actions"><button id="start" class="primary">Continue</button></div>
+    </section>
+
+    <section id="halfway" class="setup" hidden>
+      <h1>You have passed the first stage of the experiment.</h1>
+      <p>Well done, and thank you. There is one more stage.</p>
+      <p>Take a moment to rest your eyes and stretch. When you feel fresh and ready to concentrate again, press Continue.</p>
+      <p class="gap">In the second stage you will see a different kind of object. The task stays the same: you will first see a reminder of the instructions, and then a short training.</p>
+      <div class="actions"><button class="primary page-read">Continue</button></div>
+    </section>
+
+    <section id="reminder" class="setup" hidden>
+      <h1>Which object is more similar to the upper one?</h1>
+      <div class="key-map">
+        <div class="key-object key-upper"><strong>Upper object</strong><span>the reference</span></div>
+        <div class="key-side"><div class="key-object"><strong>Left object</strong></div><kbd aria-hidden="true">←</kbd><p>Press the <strong>LEFT</strong> arrow key if the <strong>left</strong> object is more similar.</p></div>
+        <div class="key-side"><div class="key-object"><strong>Right object</strong></div><kbd aria-hidden="true">→</kbd><p>Press the <strong>RIGHT</strong> arrow key if the <strong>right</strong> object is more similar.</p></div>
+      </div>
+      <p>You have <span class="time-limit">3.5 seconds</span> for each trial. If the time runs out, you will hear a short sound and the next trial will begin.</p>
+      <p>We start with a short training. Please place your fingers on the left and right arrow keys as soon as you have pressed the button.</p>
+      <div class="actions"><button class="primary page-read">Start the training</button></div>
+    </section>
+
+    <section id="ready" class="setup" hidden>
+      <h1>The training is completed.</h1>
+      <p>The task itself begins now. It works exactly like the training:</p>
+      <p><strong>LEFT arrow key (←)</strong> if the <strong>left</strong> object is more similar to the upper object.</p>
+      <p><strong>RIGHT arrow key (→)</strong> if the <strong>right</strong> object is more similar to the upper object.</p>
+      <p class="gap">Please place your fingers on the arrow keys as soon as you have pressed the button.</p>
+      <div class="actions"><button class="primary page-read">Start</button></div>
     </section>
 
     <section id="experiment" hidden>
-      <header class="trial-header"><span id="progress"></span><button id="recalibrate">Recalibrate</button></header>
-      <h1 id="question">Which is more similar to A?</h1>
-      <div id="stage-wrap"><div id="stage" aria-label="Reference A above comparison B on the left and C on the right"></div></div>
-      <footer class="trial-footer"><span id="trial-notice" role="status"></span><span>Press ← for B,&emsp;or press → for C</span></footer>
+      <h1 id="question">Which is more similar to the upper object?</h1>
+      <div id="stage-wrap"><div id="stage" aria-label="Reference object above, comparison objects below it on the left and on the right"></div></div>
+      <footer class="trial-footer"><span id="trial-notice" role="status"></span></footer>
     </section>
 
     <section id="check" class="setup" hidden>

@@ -10,9 +10,11 @@ export const config = {
   // changes. A session stored in a participant's browser is continued only if
   // protocolVersion, stimulusSetVersion, layoutVersion and the whole `design`
   // block match; otherwise a fresh session starts.
-  protocolVersion: '2026-12-24-v2', // v2: consent page first, viewing distance asked for, new instructions
+  protocolVersion: '2026-12-26-v3', // v2: consent page first, viewing distance asked for, new instructions; v3: two blocks with training, both side orders twice, 3.5 s limit
   stimulusSetVersion: 'squares-diamonds-2026-10-31',
-  layoutVersion: '2026-10-07-unit-lines-v2',
+  layoutVersion: '2026-12-26-no-letters-v1',
+  // The objects carry no letters: the upper one is the reference, the lower two are "left" and "right".
+  layout: {labels: false},
 
   study: {
     title: 'Similarity judgment',
@@ -21,7 +23,7 @@ export const config = {
     researcher: '',
     contactEmail: 'Amit.Gur@UAntwerpen.be',
     ethicsReference: '',
-    durationMinutes: 3,
+    durationMinutes: 10,
     // DECISION: the pilot uses a plain Continue button. Set true to require an
     // "I agree to take part" checkbox before continuing.
     requireConsentCheckbox: false,
@@ -33,7 +35,7 @@ export const config = {
     consentFirst: true,
     consentText: [
       'Before we begin, please read the following information regarding this experiment and the use of the data obtained in it.',
-      'This is a study of visual perception, on how people judge the similarity of simple figures. It is carried out under the leadership of Amit Gur, Ph.D. (University of Antwerp) and Ruth Kimchi, Ph.D. (University of Haifa). You will see 24 screens with three images each, and indicate with the left and right arrow keys which of two images is more similar to the third. The experiment takes about 5 minutes.',
+      'This is a study of visual perception, on how people judge the similarity of simple figures. It is carried out under the leadership of Ruth Kimchi (University of Haifa) and Amit Gur (University of Antwerp). You will see a series of screens with three images each, and indicate with the left and right arrow keys which of the two lower images is more similar to the upper one. Each screen is shown for at most 3.5 seconds, and a short sound tells you when the time is over. The experiment takes about 10 minutes.',
       'This is an anonymous study: we will not store any personal data by which you could be recognized, such as your name, e-mail address or IP address. We only store your answers and response times, and technical information about your screen, your browser and the use of the page, alongside your Prolific participant ID, which only Prolific can link to you.',
       'This data will be stored on a secure, password-protected server for up to 10 years after the end of the study, and will only be available to the research team. Only general data or completely anonymous data, without your participant ID, will ever be published or shared with researchers at other scientific institutions. The data files are not accessible to other parties, such as companies.',
       'Taking part is voluntary. You may decide to quit the experiment at any moment by closing this window, without giving a reason and without any disadvantage or loss of benefits. If you do so, consent will be considered to be revoked and your data will not be used in the study.',
@@ -47,7 +49,8 @@ export const config = {
     // v6: the research team of this study (Ruth Kimchi); v7: left and right arrow keys only;
     // v8: the lab's wording; quitting now revokes consent (the analysis drops unfinished sessions).
     // v10: led by Amit Gur and Ruth Kimchi.
-    consentVersion: '2026-12-24-v10', // v9: the project's name as in the ethics clearance; anonymity, benefits and data sharing as the ethics committee's guidance asks
+    // v11: led by Ruth Kimchi and Amit Gur; time limit, sound and duration; no screen count.
+    consentVersion: '2026-12-26-v11', // v9: the project's name as in the ethics clearance; anonymity, benefits and data sharing as the ethics committee's guidance asks
   },
 
   design: {
@@ -68,11 +71,25 @@ export const config = {
     //             record sent on leaving is then too large for the browser's
     //             64 KiB beacon limit, so a compact version is sent (a minimal
     //             one from about 70 answered screens); see EXPERIMENT_DATA.md.
-    sideAssignment: 'random',
+    // Here 'both', and all of it twice: 24 questions x 2 x 2 = 96 trials.
+    sideAssignment: 'both',
     // DECISION: how many times the whole set is presented. Each pass is
     // interleaved separately; the family constraint is also enforced across
-    // the boundary between passes.
-    repetitions: 1,
+    // the boundary between passes. (With blocks, below, the repetitions of a
+    // block are shuffled together.)
+    repetitions: 2,
+    // Two blocks, one per kind of figure, 48 trials each. Every block opens
+    // with a training of 6 of its own questions, drawn at random and recorded
+    // as phase 'training'. `assign` is the database function that gives half
+    // of the participants each block first (supabase/migrations/0006); if it
+    // does not answer, a coin flip decides.
+    blocks: {groups: ['texture', 'four figurative parts'], trainingTrials: 6, assign: 'assign_similarity_with_rotation_first_block'},
+    // How long a trial waits for an answer. Then a short sound plays, the
+    // trial is stored as 'no response' and the next one begins. The texts
+    // (consent above; class "time-limit" in index.html) name it too.
+    responseWindowMs: 3500,
+    // Blank moment between the button of an in-between page and the first trial.
+    leadInMs: 1500,
     // Blank stage between a response and the next presentation.
     interTrialIntervalMs: 500,
     // Keys accepted for the left (B) and right (C) object.

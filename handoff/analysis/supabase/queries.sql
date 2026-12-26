@@ -65,6 +65,28 @@ from lines_with_edges_prolific_trials t
 join clean_sessions s using (session_id)
 order by t.participant_id, t.session_id, t.presentation_index;
 
+-- 2b. The same for Similarity with rotation as run from 26 December 2026
+--     (two blocks, training, 3.5 s limit): training left out; answered = false
+--     marks the trials whose time ran out (no choice, no reaction time).
+with clean_sessions as (
+  select distinct on (participant_id) session_id, participant_id, started_at, first_block
+  from similarity_with_rotation_prolific_latest_sessions
+  where submitted_status = 'complete' and completion_status = 'complete' and trials_completed = trials_total
+  order by participant_id, started_at
+)
+select
+  t.session_id, t.participant_id, s.first_block, t.block_number, t.group_name,
+  t.presentation_index, t.trial_id, t.repetition_index, t.family_id, t.family_name,
+  t.left_condition, t.right_condition, t.side_assignment,
+  least(t.left_condition, t.right_condition) || '-' || greatest(t.left_condition, t.right_condition) as pair_type,
+  t.response_status = 'answered' as answered, t.chosen_side, t.chosen_condition, t.reaction_time_ms, t.time_limit_ms,
+  t.attempts, t.interruptions,
+  (coalesce(t.attempts, 1) > 1 or coalesce(jsonb_array_length(t.interruptions), 0) > 0) as interrupted
+from similarity_with_rotation_prolific_trials t
+join clean_sessions s using (session_id)
+where t.phase = 'main'
+order by t.participant_id, t.session_id, t.presentation_index;
+
 -- 3. Choice proportions per question (all complete sessions, uninterrupted
 --    screens): how often each condition was chosen as more similar.
 with clean_sessions as (

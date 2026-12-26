@@ -33,7 +33,7 @@ import pandas as pd
 JSON_COLUMNS = {'url_parameters', 'design', 'calibration', 'environment_at_start', 'environment_at_end', 'record', 'interruptions', 'viewport'}
 BOOL_COLUMNS = {'storage_available', 'hidden_field_filled', 'auto_webdriver'}
 TIME_COLUMNS = {'created_at', 'started_at', 'consented_at', 'first_trial_at', 'ended_at', 'stimulus_onset_at', 'response_at'}
-INT_COLUMNS = {'attempt', 'trials_completed', 'trials_total', 'age', 'presentation_index', 'family_id', 'repetition_index', 'attempts', 'untrusted_events', 'pointer_moves', 'pointer_clicks'}
+INT_COLUMNS = {'attempt', 'trials_completed', 'trials_total', 'age', 'presentation_index', 'family_id', 'repetition_index', 'attempts', 'block_number', 'time_limit_ms', 'untrusted_events', 'pointer_moves', 'pointer_clicks'}
 FLOAT_COLUMNS = {'pixels_per_mm', 'card_width_px', 'reaction_time_ms', 'reference_width_mm', 'reference_height_mm',
                  'left_width_mm', 'left_height_mm', 'right_width_mm', 'right_height_mm'}
 
@@ -93,8 +93,10 @@ def clean(sessions, trials, one_per_participant=True):
     sessions_clean: completed sessions (last attempt per session is 'complete',
       every screen answered), one per participant (earliest complete session of
       that participant code) unless one_per_participant is False.
-    trials_clean: the answered screens of those sessions, with pair_type,
+    trials_clean: the screens of those sessions, with pair_type,
       unchosen_condition and an `interrupted` flag (not excluded: decide the rule).
+      Experiment 2 from 26 December 2026: training trials are left out, and
+      trials whose time ran out stay in with answered = False and no choice.
     """
     report = {}
     report['session_rows'] = len(sessions)
@@ -122,9 +124,16 @@ def clean(sessions, trials, one_per_participant=True):
     complete['trial_phase_seconds'] = (complete['ended_at'] - complete['first_trial_at']).dt.total_seconds()
 
     t = trials[trials['session_id'].isin(complete['session_id'])].copy()
+    counts = t.groupby('session_id').size()
+    if 'phase' in t.columns:  # experiment 2 with blocks: the training is practice, not data
+        training = t['phase'] == 'training'
+        report['training_trials_dropped'] = int(training.sum())
+        t = t[~training].copy()
+    t['answered'] = t['chosen_side'].notna()
+    report['trials_without_response'] = int((~t['answered']).sum())
     t = t.merge(complete[['session_id', 'age', 'gender']] if 'age' in complete.columns else complete[['session_id']], on='session_id', how='left')
     t['pair_type'] = [('-'.join(sorted([a, b])) if isinstance(a, str) and isinstance(b, str) else None) for a, b in zip(t['left_condition'], t['right_condition'])]
-    t['unchosen_condition'] = [r if s == 'left' else l for s, l, r in zip(t['chosen_side'], t['left_condition'], t['right_condition'])]
+    t['unchosen_condition'] = [(r if s == 'left' else l if s == 'right' else None) for s, l, r in zip(t['chosen_side'], t['left_condition'], t['right_condition'])]
     n_int = t['interruptions'].map(lambda v: len(v) if isinstance(v, list) else 0)
     t['interrupted'] = (t['attempts'].fillna(1) > 1) | (n_int > 0)
     t['interruption_types'] = t['interruptions'].map(lambda v: ','.join(i['type'] if isinstance(i, dict) else str(i) for i in v) if isinstance(v, list) and v else '')
@@ -132,7 +141,6 @@ def clean(sessions, trials, one_per_participant=True):
     report['trials'] = len(t)
     report['interrupted_trials'] = int(t['interrupted'].sum())
     report['trials_without_viewport'] = int(t['viewport'].isna().sum()) if 'viewport' in t.columns else None
-    counts = t.groupby('session_id').size()
     short = complete.set_index('session_id')['trials_total']
     report['sessions_with_missing_trial_rows'] = int((counts.reindex(short.index).fillna(0) < short).sum())
     return complete, t, report

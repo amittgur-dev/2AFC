@@ -69,12 +69,18 @@ await page.click('#confirm-card');
 await page.waitForSelector('#start:not([disabled])');
 await shot(page, '05-instructions', {fullPage: true});
 await page.click('#start');
+// Study 2: the pages between its parts, photographed as they come up.
+const between = async () => { for (let m; ['halfway', 'reminder', 'ready'].includes(m = (await state(page)).mode);) { if (!fs.existsSync(path.join(OUT, `05-${m}.png`))) await shot(page, `05-${m}`); await page.click(`#${m} .page-read`); } };
+if (STUDY === '2') { await page.waitForSelector('#reminder:not([hidden])'); await between(); }
+const seen = new Set();
 const n = (await state(page)).total ?? 19;
 for (let i = 0; i < n; i++) {
-  await page.waitForFunction(k => lineSimilarityState().ready && lineSimilarityState().completed === k, i);
-  await page.waitForTimeout(150);
+  await page.waitForFunction(k => lineSimilarityState().completed === k && (lineSimilarityState().ready || ['halfway', 'ready'].includes(lineSimilarityState().mode)), i);
+  if (!(await state(page)).ready) { await between(); await page.waitForFunction(() => lineSimilarityState().ready); }
   const s = await state(page);
-  await shot(page, `06-trial-${String(i + 1).padStart(2, '0')}-${s.presentation.trial_id}-${s.presentation.left_condition}-vs-${s.presentation.right_condition}`);
+  if (!seen.has(s.presentation.trial_id)) await page.waitForTimeout(150);
+  if (!seen.has(s.presentation.trial_id)) await shot(page, `06-trial-${String(i + 1).padStart(2, '0')}-${s.presentation.trial_id}-${s.presentation.left_condition}-vs-${s.presentation.right_condition}`);
+  seen.add(s.presentation.trial_id);
   if (i === 0) { await page.waitForTimeout(100); }
   await page.keyboard.press(i % 2 ? 'ArrowRight' : 'ArrowLeft');
   if (i === 0) { await page.waitForTimeout(120); await shot(page, '06b-between-trials'); }

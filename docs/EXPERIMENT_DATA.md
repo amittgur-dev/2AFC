@@ -101,6 +101,15 @@ ignored. The leaving-page send uses keepalive requests and writes the trial
 rows without the diagnostic columns (`viewport`, `*_mm`) and the session row
 with a compact or minimal `record`; the completion send writes everything.
 
+Study 2 has four more trial columns (migration 0006): `block_number` (1 or 2;
+`block` in the record and CSV), `phase` (`training` or `main`),
+`response_status` (`answered`, or `no response` when the time ran out: then
+`chosen_*`, `response_method`, `reaction_time_ms` and `response_at` are empty)
+and `time_limit_ms`, and one more session column, `first_block`. Its
+`trials_total` is 108: 96 trials and two trainings of 6. A participant who
+leaves after about 60 trials sends the session row alone, with the trials in
+its minimal `record`.
+
 ## Netlify Forms submission fields
 
 `form-name`, `session_id`, `participant_id`, `protocol_version`,

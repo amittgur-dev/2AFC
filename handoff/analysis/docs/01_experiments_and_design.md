@@ -178,7 +178,28 @@ stage with a 40 mm gap instead of sitting at the fixed centres, and family
 than being centred vertically. Participant flow as experiment 1, with 32
 screens.
 
+## Experiment 2: blocks, training and time limit (from 26 December 2026)
+
+Protocol `2026-12-26-v3`. The 24 questions are each shown with the two
+comparison objects both ways round, and all of that twice: 96 trials in two
+blocks of 48, `texture` and `four figurative parts`. The server gives each
+participant the first block that fewer participants have had
+(`first_block`; `design.first_block_source = 'server'`, or `'random'` when it
+did not answer and a coin was flipped). Each block opens with a training of 6
+different questions of that block, drawn at random with random sides
+(`phase = 'training'`; not data). Trials of a block are shuffled together with
+the same reference never twice in a row; `repetition_index` is 0 or 1. A trial
+lasts at most 3500 ms (`time_limit_ms`); without an answer by then a short
+sound plays, the row gets `response_status = 'no response'` and no choice or
+reaction time, and the next trial begins after the usual 500 ms. If the page
+is hidden or the window too small, the clock stops and the trial is shown
+again with its full time (`attempts`). The objects carry no letters, so
+`chosen_label` is empty; use `chosen_side`.
+
 ## Randomisation and counterbalancing (all experiments)
+
+Experiment 2 differs as described just above; this section holds for the others.
+
 
 - All screens are shuffled per participant with a seeded random generator;
   the seed is in `design.seed` of the session row and the resulting order in
@@ -203,15 +224,15 @@ onset, rounded to 0.1 ms. Onset is the animation frame that first paints the
 three objects, after all three SVGs were loaded and decoded and two blank
 frames passed; it precedes the physical appearance by at most one display
 refresh. Wall-clock copies are `stimulus_onset_at` and `response_at`. There
-is no deadline. A screen that was interrupted (tab hidden, window too small,
+is no deadline, except experiment 2's 3.5 s. A screen that was interrupted (tab hidden, window too small,
 zoom or screen change, recalibration, image failed to load) goes blank, blocks
 responses and is drawn again with timing restarted once the problem clears;
 `attempts` counts the drawings and `interruptions` lists what happened.
 
 ## Versions
 
-`protocol_version 2026-10-06-v1` (experiment 2 on Prolific: `2026-12-24-v2`), `layout_version 2026-10-07-unit-lines-v2`,
+`protocol_version 2026-10-06-v1` (experiment 2 on Prolific: `2026-12-26-v3`, layout `2026-12-26-no-letters-v1`), `layout_version 2026-10-07-unit-lines-v2`,
 `consent_version 2026-10-08-v2` (experiment 1; the Prolific runs carry
-`2026-12-20-v5`, experiment 2 `2026-12-24-v10`, experiment 3 `2026-12-21-v1`,
+`2026-12-20-v5`, experiment 2 `2026-12-26-v11`, experiment 3 `2026-12-21-v1`,
 experiment 4 `2026-12-22-v1`), stimulus sets as above. Every
 row carries these, so later changes can be told apart.

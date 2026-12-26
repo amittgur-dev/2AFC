@@ -3,13 +3,18 @@
 import {CARD, STAGE, LABEL, pixelsPerMm, dimensions, fits, requiredPixels, changedScreen, zoomSuspected, placeObjects} from './geometry.js';
 import {buildDesign, allAssetIds, shuffle} from './design.js';
 import {loadSession, saveSession, clearSession, storageAvailable, randomId, trialsToCsv, submitSession, beaconSession, download} from './storage.js';
+import {assignFirstBlock} from './first-block.js';
+import {unlockSound, gling} from './sound.js';
 
 export function run({config, assets, trials}) {
 const $ = id => document.getElementById(id);
 const KEY = config.storage.localKey;
-const SECTIONS = ['information', 'consent-page', 'demographics', 'calibration', 'instructions', 'experiment', 'check', 'complete'];
+// 'halfway', 'reminder' and 'ready' are the pages between the parts of a study with blocks (see pagesBefore).
+const SECTIONS = ['information', 'consent-page', 'demographics', 'calibration', 'instructions', 'halfway', 'reminder', 'ready', 'experiment', 'check', 'complete'].filter(id => $(id));
 // Object centres on the stage, in mm: the shared layout unless the study's config.layout.positions overrides them.
 const positions = () => ({...STAGE.positions, ...(config.layout?.positions ?? {})});
+// The letters A, B and C above the objects; config.layout.labels: false leaves them out.
+const LETTERS = config.layout?.labels !== false;
 // ---------- attention / automation signals (recorded only; nothing is blocked) ----------
 // Counted from page load: trusted pointer moves and presses, synthetic
 // (untrusted) input events, and whether the browser announces automation.
@@ -39,6 +44,8 @@ let current = null;      // the presentation on screen: {index, attempts, interr
 let resumeAfterCalibration = false;
 let decodedAssets = null; // Promise resolving when every SVG is decoded
 let itiTimer = 0;
+let limitTimer = 0;      // runs out design.responseWindowMs after the onset of a trial
+let pagesRead = {index: -1, count: 0}; // how many of the pages before trial `index` the participant has read
 let submitting = false;
 let starting = false;
 let calibrationGeneration = 0; // bumped by every calibrate(); lets start() notice a recalibration during preload
@@ -92,7 +99,7 @@ function newSession() {
 function resumable(existing) {
   if (!existing || existing.schema_version !== 1) return false;
   if (existing.experiment_id !== config.experiment.id || existing.protocol_version !== config.protocolVersion || existing.stimulus_set_version !== config.stimulusSetVersion || existing.layout_version !== config.layoutVersion) return false;
-  const stored = {...existing.design}; delete stored.seed; delete stored.interleaved;
+  const stored = {...existing.design}; for (const k of ['seed', 'interleaved', 'first_block', 'first_block_source']) delete stored[k];
   if (JSON.stringify(stored) !== JSON.stringify(config.design)) return false;
   const {participant_id} = urlIdentity();
   if (participant_id && existing.participant_id !== participant_id) return false;
@@ -120,6 +127,7 @@ function updateCard(value) {
   $('card').style.borderRadius = w * 3.18 / CARD.width + 'px';
 }
 function calibrate(message = '', reason = 'recalibration') {
+  if (['halfway', 'reminder', 'ready'].includes(mode)) resumeAfterCalibration = true;
   if (mode === 'experiment') { resumeAfterCalibration = true; interrupt(reason); }
   calibrationGeneration++;
   clearTimeout(itiTimer);
@@ -185,7 +193,7 @@ function environmentChanged() {
   if (fingerprint) {
     const after = snapshot();
     if (changedScreen(fingerprint, after) || zoomSuspected(fingerprint, after)) {
-      if (['instructions', 'experiment'].includes(mode)) calibrate('The screen or zoom changed. Please match the card again.', 'screen-change');
+      if (['instructions', 'halfway', 'reminder', 'ready', 'experiment'].includes(mode)) calibrate('The screen or zoom changed. Please match the card again.', 'screen-change');
       else fingerprint = null;
       return;
     }
@@ -225,7 +233,7 @@ function preload() {
   decodedAssets = Promise.all(allAssetIds(assets).map(id => { const img = new Image(); img.src = assets[id].src; return loadImage(img).then(ok => ok ? null : id); })).then(results => {
     const failed = results.filter(Boolean);
     $('start').disabled = false;
-    if (failed.length) { $(target).textContent = 'Some objects could not be loaded. Check your connection, then press ' + (target === 'instructions-notice' ? 'Start' : 'The edges match') + ' to try again.'; logEvent('preload-failed', {failed}); decodedAssets = null; return false; }
+    if (failed.length) { $(target).textContent = 'Some objects could not be loaded. Check your connection, then press ' + (target === 'instructions-notice' ? $('start').textContent : 'The edges match') + ' to try again.'; logEvent('preload-failed', {failed}); decodedAssets = null; return false; }
     if ($(target).textContent === 'Loading objects…') $(target).textContent = '';
     return true;
   });
@@ -242,16 +250,19 @@ function object(assetId, label, at) {
   const [x, y] = at;
   el.style.left = x * scale + 'px'; el.style.top = y * scale + 'px';
   el.dataset.asset = assetId; el.dataset.widthMm = asset.widthMm; el.dataset.heightMm = asset.heightMm;
-  const text = document.createElement('span');
-  text.className = 'label'; text.textContent = label;
-  text.style.top = -LABEL.offsetAboveMm * scale + 'px'; text.style.fontSize = LABEL.fontSizeMm * scale + 'px';
   const img = document.createElement('img');
   img.src = asset.src; img.alt = ''; img.draggable = false;
-  el.append(text, img);
-  if (label === 'A') el.setAttribute('aria-label', 'Reference A');
+  if (LETTERS) {
+    const text = document.createElement('span');
+    text.className = 'label'; text.textContent = label;
+    text.style.top = -LABEL.offsetAboveMm * scale + 'px'; text.style.fontSize = LABEL.fontSizeMm * scale + 'px';
+    el.append(text);
+  }
+  el.append(img);
+  if (label === 'A') el.setAttribute('aria-label', LETTERS ? 'Reference A' : 'Reference object');
   else {
     el.type = 'button'; el.tabIndex = -1; // keyboard responses go through the arrow keys only
-    el.setAttribute('aria-label', 'Choose ' + label);
+    el.setAttribute('aria-label', LETTERS ? 'Choose ' + label : (label === 'B' ? 'Left' : 'Right') + ' object');
     el.addEventListener('click', e => {
       const method = e.detail === 0 ? 'keyboard' : 'pointer';
       if (!(config.design.responseMethods ?? ['keyboard', 'pointer']).includes(method)) return; // e.g. arrow keys only
@@ -261,19 +272,42 @@ function object(assetId, label, at) {
   return el;
 }
 function interrupt(type) {
+  clearTimeout(limitTimer);
   if (!current) return;
   current.interruptions.push({type, at: now(), after_onset_ms: current.ready ? Math.round(perf() - current.onsetPerf) : null});
   current.ready = false;
   $('stage').classList.add('blank');
   logEvent('interruption', {interruption: type});
 }
+// The pages shown before trial `index` in a study with blocks: the reminder of
+// the task before each training, preceded in the later blocks by the page that
+// says a stage is passed, and a page between the training and its block.
+function pagesBefore(index) {
+  if (!design().blocks) return [];
+  const p = session.sequence[index], before = session.sequence[index - 1];
+  if (before && before.block === p.block && before.phase === p.phase) return [];
+  return p.phase !== 'training' ? ['ready'] : p.block > 1 ? ['halfway', 'reminder'] : ['reminder'];
+}
+function pageRead() {
+  pagesRead.count++;
+  if (pagesRead.count < pagesBefore(pagesRead.index).length) return present();
+  // On to the trials, after a blank moment to move the hand from the mouse to the arrow keys.
+  unlockSound();
+  $('stage').replaceChildren();
+  show('experiment');
+  clearTimeout(itiTimer);
+  itiTimer = setTimeout(present, design().leadInMs ?? 0);
+}
 // Draw the presentation at session.trials.length. Response timing starts in
 // the animation frame that first paints the objects, after every image has
 // loaded and decoded.
 async function present() {
-  clearTimeout(itiTimer);
+  clearTimeout(itiTimer); clearTimeout(limitTimer);
   const index = session.trials.length;
   if (index >= session.sequence.length) return config.check?.enabled && !session.check ? showCheck() : finish();
+  const pages = pagesBefore(index);
+  if (pagesRead.index !== index) pagesRead = {index, count: 0};
+  if (pagesRead.count < pages.length) { current = null; return show(pages[pagesRead.count]); }
   const p = session.sequence[index];
   if (!current || current.index !== index) current = {index, attempts: 0, interruptions: [], ready: false};
   current.attempts++; current.ready = false;
@@ -286,7 +320,7 @@ async function present() {
   const at = placeObjects({A: assets[p.reference_asset_id], B: assets[p.left_asset_id], C: assets[p.right_asset_id]}, {...config.layout, stage: stageSize(), positions: positions()});
   const nodes = [object(p.reference_asset_id, 'A', at.A), object(p.left_asset_id, 'B', at.B), object(p.right_asset_id, 'C', at.C)];
   stage.append(...nodes);
-  $('progress').textContent = `${index + 1} / ${session.sequence.length}`;
+  if ($('progress')) $('progress').textContent = `${index + 1} / ${session.sequence.length}`;
   $('trial-notice').textContent = '';
   const wasBlocked = !$('fit-overlay').hidden; // a block that began during the inter-trial blank, when nothing could record it
   show('experiment');
@@ -305,21 +339,31 @@ async function present() {
   requestAnimationFrame(() => {
     if (current?.token !== token) return;
     current.onsetPerf = perf(); current.onsetIso = now(); current.ready = true;
+    if (design().responseWindowMs) limitTimer = setTimeout(() => { if (current?.token === token && current.ready) record(null, null, perf()); }, design().responseWindowMs);
   });
 }
 function represent() { if (current) present(); }
 function choose(side, method) {
   if (mode !== 'experiment' || !current?.ready || !$('fit-overlay').hidden) return;
   const responsePerf = perf();
+  if (design().responseWindowMs && responsePerf - current.onsetPerf >= design().responseWindowMs) return; // too late: the timer is about to record it as missed
+  record(side, method, responsePerf);
+}
+// Stores the trial on screen and moves on. side null: the time ran out
+// without an answer; the trial is kept with empty choice and reaction time,
+// marked 'no response', and the sound tells the participant.
+function record(side, method, at) {
+  clearTimeout(limitTimer);
   const p = session.sequence[current.index];
   const mm = id => assets[id];
   session.trials.push({
     ...p,
-    chosen_side: side, chosen_label: side === 'left' ? 'B' : 'C', chosen_condition: side === 'left' ? p.left_condition : p.right_condition,
-    chosen_asset_id: side === 'left' ? p.left_asset_id : p.right_asset_id,
+    ...(design().responseWindowMs ? {response_status: side ? 'answered' : 'no response'} : {}),
+    chosen_side: side, chosen_label: !side || !LETTERS ? null : side === 'left' ? 'B' : 'C', chosen_condition: !side ? null : side === 'left' ? p.left_condition : p.right_condition,
+    chosen_asset_id: !side ? null : side === 'left' ? p.left_asset_id : p.right_asset_id,
     response_method: method,
-    reaction_time_ms: Math.round((responsePerf - current.onsetPerf) * 10) / 10,
-    stimulus_onset_iso: current.onsetIso, response_iso: now(),
+    reaction_time_ms: side ? Math.round((at - current.onsetPerf) * 10) / 10 : null,
+    stimulus_onset_iso: current.onsetIso, response_iso: side ? now() : null,
     attempts: current.attempts, interruptions: current.interruptions,
     pixels_per_mm: scale, viewport: {inner_width: innerWidth, inner_height: innerHeight, fullscreen: !!document.fullscreenElement},
     reference_width_mm: mm(p.reference_asset_id).widthMm, reference_height_mm: mm(p.reference_asset_id).heightMm,
@@ -327,10 +371,26 @@ function choose(side, method) {
     right_width_mm: mm(p.right_asset_id).widthMm, right_height_mm: mm(p.right_asset_id).heightMm,
   });
   current = null;
+  if (!side) gling();
   if (session.trials.length >= session.sequence.length) markComplete();
   persist();
   $('stage').classList.add('blank');
   itiTimer = setTimeout(present, design().interTrialIntervalMs);
+}
+// Which block comes first: assigned by the server so that half of the
+// participants get each order, by a coin flip when the server gives no answer.
+// The order of the trials is then drawn (reproducible from design.seed and
+// design.first_block).
+async function chooseFirstBlock() {
+  $('start').disabled = true;
+  const assigned = await assignFirstBlock(session, config);
+  $('start').disabled = false;
+  const groups = config.design.blocks.groups;
+  session.design.first_block = assigned ?? groups[Math.floor(Math.random() * groups.length)];
+  session.design.first_block_source = assigned ? 'server' : 'random';
+  const built = buildDesign(session.design, session.design.seed, trials);
+  session.sequence = built.sequence; session.design.interleaved = built.interleaved;
+  persist();
 }
 async function start() {
   if (starting) return;
@@ -339,7 +399,8 @@ async function start() {
   const generation = calibrationGeneration;
   $('confirm-card').disabled = true;
   let loaded = false;
-  try { loaded = await preload(); } finally { starting = false; $('confirm-card').disabled = false; }
+  unlockSound();
+  try { loaded = await preload(); if (loaded && design().blocks && !design().first_block) await chooseFirstBlock(); } finally { starting = false; $('confirm-card').disabled = false; }
   if (generation !== calibrationGeneration) return; // the participant recalibrated while loading
   if (!loaded) return;
   resumeAfterCalibration = false;
@@ -458,7 +519,8 @@ function init() {
     persist();
   }
   $('study-title').textContent = config.study.title; document.title = config.study.title;
-  $('trial-count').textContent = String(session.sequence.length);
+  if ($('trial-count')) $('trial-count').textContent = String(session.sequence.length);
+  if (config.design.responseWindowMs) document.querySelectorAll('.time-limit').forEach(e => { const s = config.design.responseWindowMs / 1000; e.textContent = s + (s === 1 ? ' second' : ' seconds'); });
   $('pid-note').textContent = session.participant_id ? ' Your responses are stored under the participant identifier in your study link.' : '';
   $('storage-note').textContent = session.storage_available ? '' : 'This browser does not allow the page to store progress, so please do not reload or close it until you have finished.';
   $('consent-row').hidden = !config.study.requireConsentCheckbox;
@@ -537,9 +599,10 @@ $('card-size').addEventListener('input', e => updateCard(e.target.value));
 $('smaller').onclick = () => updateCard(Number($('card-size').value) - 1);
 $('larger').onclick = () => updateCard(Number($('card-size').value) + 1);
 $('confirm-card').onclick = confirmCard;
-$('adjust-again').onclick = () => calibrate();
+if ($('adjust-again')) $('adjust-again').onclick = () => calibrate();
 $('start').onclick = start;
-$('recalibrate').onclick = () => calibrate();
+if ($('recalibrate')) $('recalibrate').onclick = () => calibrate();
+document.querySelectorAll('.page-read').forEach(b => b.onclick = pageRead);
 $('fit-calibrate').onclick = () => calibrate();
 $('retry-submit').onclick = () => submit('complete');
 $('download-json').onclick = () => download(`line-similarity-${session.session_id}.json`, JSON.stringify(session, null, 2), 'application/json');

@@ -18,13 +18,15 @@ const OUT = process.argv[2] ? path.resolve(process.argv[2]) : path.join(ROOT, 'h
 const {chromium} = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml'};
 const posts = [];
+let starts = 0;
 let base = '';
 const configs = {1: fs.readFileSync(path.join(APP, '1/config.js'), 'utf8'), 2: fs.readFileSync(path.join(APP, '2/config.js'), 'utf8')};
-const fake = c => { const r = c.replace(/supabase: \{url: '[^']*'/, `supabase: {url: '${base}supabase/'`); if (r === c) throw new Error('config not rewritten'); return r; };
+const fake = c => { const r = c.replace(/supabase: \{url: '[^']*'/, `supabase: {url: '${base}supabase/'`); if (r === c) throw new Error('config not rewritten'); return r.replace(/redirectUrl: '[^']*'/, "redirectUrl: ''"); };
 const server = http.createServer((req, res) => {
   const p = req.url.split('?')[0];
   if (req.method === 'POST') {
     let body = ''; req.on('data', c => body += c); req.on('end', () => {
+      if (p.endsWith('_first_block')) { res.writeHead(200, {'Content-Type': 'application/json'}); return res.end(JSON.stringify(['texture', 'four figurative parts'][starts++ % 2])); } // study 2 asks which block comes first
       if (p !== '/supabase/rest/v1/rpc/record_rows') { res.writeHead(404); return res.end('unexpected ' + p); }
       const b = JSON.parse(body);
       posts.push({received_at: new Date().toISOString(), table: b.p_table, rows: b.p_rows});
@@ -68,14 +70,20 @@ async function intro(page, code, demo) {
   await page.click('#confirm-card');
   await page.waitForSelector('#start:not([disabled])');
   await page.click('#start');
+  await page.waitForFunction(() => lineSimilarityState().ready || lineSimilarityState().mode === 'reminder');
+  await pagesBetween(page);
   await page.waitForFunction(() => lineSimilarityState().ready);
 }
-async function answer(page, i, {method = 'keyboard', side} = {}) {
+// Study 2's pages between its parts.
+async function pagesBetween(page) { for (let m; ['halfway', 'reminder', 'ready'].includes(m = (await state(page)).mode);) await page.click(`#${m} .page-read`); }
+async function answer(page, i, {side, miss = false} = {}) {
+  await page.waitForFunction(n => lineSimilarityState().completed === n && (lineSimilarityState().ready || ['halfway', 'ready'].includes(lineSimilarityState().mode)), i);
+  await pagesBetween(page);
   await page.waitForFunction(n => lineSimilarityState().ready && lineSimilarityState().completed === n, i);
+  if (miss) return; // study 2: the time runs out
   await page.waitForTimeout(rand(350, 1100));
   side ??= Math.random() < 0.5 ? 'left' : 'right';
-  if (method === 'pointer') await page.click(`#stage .object[aria-label="Choose ${side === 'left' ? 'B' : 'C'}"]`);
-  else await page.keyboard.press(side === 'left' ? 'ArrowLeft' : 'ArrowRight');
+  await page.keyboard.press(side === 'left' ? 'ArrowLeft' : 'ArrowRight');
 }
 async function hideAndShow(page) {
   await page.evaluate(() => { Object.defineProperty(document, 'hidden', {get: () => true, configurable: true}); Object.defineProperty(document, 'visibilityState', {get: () => 'hidden', configurable: true}); document.dispatchEvent(new Event('visibilitychange')); });
@@ -100,9 +108,9 @@ await intro(p1, '11223344', {age: 29, gender: 'male'});
 await answer(p1, 0);
 await page1Interrupt(p1);
 async function page1Interrupt(page) { await page.waitForFunction(() => lineSimilarityState().ready && lineSimilarityState().completed === 1); await hideAndShow(page); }
-await answer(p1, 1, {method: 'pointer'});
+await answer(p1, 1);
 await answer(p1, 2);
-await answer(p1, 3, {method: 'pointer'});
+await answer(p1, 3);
 await p1.waitForFunction(() => lineSimilarityState().completed === 4);
 await p1.waitForTimeout(200);
 const before = posts.length;
@@ -111,24 +119,24 @@ await waitPosts(before + 2);
 // ... and starts again from the first page (pilot setting: every visit is a new session).
 await intro(p1, '11223344', {age: 29, gender: 'male'});
 const n1 = await total(p1);
-for (let i = 0; i < n1; i++) await answer(p1, i, {method: i % 5 === 2 ? 'pointer' : 'keyboard'});
+for (let i = 0; i < n1; i++) await answer(p1, i);
 await finish(p1, 'study 1 / 11223344');
 
-// Study 1, participant 55667788: completes in one go, mostly with the mouse.
+// Study 1, participant 55667788: completes in one go.
 const p2 = await newPage(1);
 await intro(p2, '55667788', {age: 41, gender: 'female'});
-for (let i = 0; i < n1; i++) await answer(p2, i, {method: i % 4 === 3 ? 'keyboard' : 'pointer'});
+for (let i = 0; i < n1; i++) await answer(p2, i);
 await finish(p2, 'study 1 / 55667788');
 
 // Study 2, both participants.
 const p3 = await newPage(2);
 await intro(p3, '11223344', {});
 const n2 = await total(p3);
-for (let i = 0; i < n2; i++) await answer(p3, i);
+for (let i = 0; i < n2; i++) await answer(p3, i, {miss: [2, 20, 75].includes(i)});
 await finish(p3, 'study 2 / 11223344');
 const p4 = await newPage(2);
 await intro(p4, '55667788', {});
-for (let i = 0; i < n2; i++) await answer(p4, i, {method: i % 3 === 0 ? 'pointer' : 'keyboard'});
+for (let i = 0; i < n2; i++) await answer(p4, i);
 await finish(p4, 'study 2 / 55667788');
 
 await browser.close();
