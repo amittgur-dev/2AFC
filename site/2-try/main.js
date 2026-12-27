@@ -36,6 +36,7 @@ document.getElementById('try-form').addEventListener('submit', async e => {
       design: {...config.design, responseWindowMs: limit},
       participant: {...config.participant, requireCode: false, rememberSession: false},
       calibration: {shared: true}, // the card is matched once per screen, not at every try
+      soundCheck: {...config.soundCheck, src: '../2/' + config.soundCheck.src},
       storage: {...config.storage, mode: 'local', supabase: null, submitPartialOnLeave: false, allowDownload: false, localKey: 'line-similarity:rotation-try:session:v1'},
       completion: {...config.completion, redirectUrl: ''},
     },

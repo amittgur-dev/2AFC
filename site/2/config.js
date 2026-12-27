@@ -10,7 +10,7 @@ export const config = {
   // changes. A session stored in a participant's browser is continued only if
   // protocolVersion, stimulusSetVersion, layoutVersion and the whole `design`
   // block match; otherwise a fresh session starts.
-  protocolVersion: '2026-12-27-v4', // v2: consent page first, viewing distance asked for, new instructions; v3: two blocks with training, both side orders twice, 3.5 s limit; v4: other sound, a training without any response is repeated once
+  protocolVersion: '2026-12-27-v6', // v2: consent page first, viewing distance asked for, new instructions; v3: two blocks with training, both side orders twice, 3.5 s limit; v4: other sound, a training without any response is repeated once; v5: sound check, the time-up sound is heard as the objects disappear; v6: 3 s limit
   stimulusSetVersion: 'squares-diamonds-2026-10-31',
   layoutVersion: '2026-12-26-no-letters-v1',
   // The objects carry no letters: the upper one is the reference, the lower two are "left" and "right".
@@ -35,7 +35,7 @@ export const config = {
     consentFirst: true,
     consentText: [
       'Before we begin, please read the following information regarding this experiment and the use of the data obtained in it.',
-      'This is a study of visual perception, on how people judge the similarity of simple figures. It is carried out under the leadership of Ruth Kimchi (University of Haifa) and Amit Gur (University of Antwerp). You will see a series of screens with three images each, and indicate with the left and right arrow keys which of the two lower images is more similar to the upper one. Each screen is shown for at most 3.5 seconds, and a short sound tells you when the time is over. The experiment takes about 10 minutes.',
+      'This is a study of visual perception, on how people judge the similarity of simple figures. It is carried out under the leadership of Ruth Kimchi (University of Haifa) and Amit Gur (University of Antwerp). You will see a series of screens with three images each, and indicate with the left and right arrow keys which of the two lower images is more similar to the upper one. Each screen is shown for at most 3 seconds, and a short sound tells you when the time is over. The experiment takes about 10 minutes.',
       'This is an anonymous study: we will not store any personal data by which you could be recognized, such as your name, e-mail address or IP address. We only store your answers and response times, and technical information about your screen, your browser and the use of the page, alongside your Prolific participant ID, which only Prolific can link to you.',
       'This data will be stored on a secure, password-protected server for up to 10 years after the end of the study, and will only be available to the research team. Only general data or completely anonymous data, without your participant ID, will ever be published or shared with researchers at other scientific institutions. The data files are not accessible to other parties, such as companies.',
       'Taking part is voluntary. You may decide to quit the experiment at any moment by closing this window, without giving a reason and without any disadvantage or loss of benefits. If you do so, consent will be considered to be revoked and your data will not be used in the study.',
@@ -51,7 +51,7 @@ export const config = {
     // v10: led by Amit Gur and Ruth Kimchi.
     // v11: led by Ruth Kimchi and Amit Gur; time limit, sound and duration; no screen count.
     // v12: the ethics approval by its reference and date only; the project's name would tell participants what the study is about.
-    consentVersion: '2026-12-27-v12', // v9: anonymity, benefits and data sharing as the ethics committee's guidance asks
+    consentVersion: '2026-12-27-v13', // v13: 3 seconds; v9: anonymity, benefits and data sharing as the ethics committee's guidance asks
   },
 
   design: {
@@ -88,7 +88,7 @@ export const config = {
     // How long a trial waits for an answer. Then a short sound plays, the
     // trial is stored as 'no response' and the next one begins. The texts
     // (consent above; class "time-limit" in index.html) name it too.
-    responseWindowMs: 3500,
+    responseWindowMs: 3000,
     // Blank moment between the button of an in-between page and the first trial.
     leadInMs: 1500,
     // Blank stage between a response and the next presentation.
@@ -149,6 +149,11 @@ export const config = {
     // localStorage key for crash/reload recovery.
     localKey: 'line-similarity:rotation:session:v1', // keep distinct per experiment
   },
+
+  // Sound check after the instructions: the participant types the numbers heard
+  // (the sound is on, and a person listens). src: the numbers 1 to 9, one
+  // second each (sounds/LICENSE.txt); count: how many are played.
+  soundCheck: {src: 'sounds/numbers.wav', count: 4},
 
   // Final question (a check that a person did the study). The options are
   // shown in random order; which one is right is decided on the server

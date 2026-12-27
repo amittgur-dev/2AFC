@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {listen, passSoundCheck} from '../tests/sound-check.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const APP = path.join(ROOT, 'site');
 const OUT = process.argv[2] ? path.resolve(process.argv[2]) : path.join(ROOT, 'handoff/analysis/previews');
@@ -25,6 +26,7 @@ await new Promise(r => server.listen(0, r));
 const base = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch();
 const context = await browser.newContext({viewport: {width: 1300, height: 820}});
+await listen(context);
 await context.addInitScript(() => { Object.defineProperty(screen, 'width', {get: () => 1920}); Object.defineProperty(screen, 'height', {get: () => 1080}); });
 fs.mkdirSync(OUT, {recursive: true});
 for (const study of [1, 2]) {
@@ -41,7 +43,7 @@ for (const study of [1, 2]) {
   await page.waitForSelector('#start:not([disabled])');
   if (study === 1) await page.screenshot({path: path.join(OUT, `study1-instructions.png`)});
   await page.click('#start');
-  if (study === 2) { await page.waitForSelector('#reminder:not([hidden])'); await page.click('#reminder .page-read'); }
+  if (study === 2) { await passSoundCheck(page); await page.waitForSelector('#reminder:not([hidden])'); await page.click('#reminder .page-read'); }
   for (let i = 0; i < 3; i++) {
     await page.waitForFunction(n => lineSimilarityState().ready && lineSimilarityState().completed === n, i);
     await page.waitForTimeout(150);

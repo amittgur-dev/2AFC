@@ -180,7 +180,9 @@ screens.
 
 ## Experiment 2: blocks, training and time limit (from 26 December 2026)
 
-Protocol `2026-12-27-v4`. The 24 questions are each shown with the two
+Protocol `2026-12-27-v6`. After the instructions a sound check plays four random
+numbers, which the participant types (new numbers after a wrong answer; without
+a right answer nobody goes on). The 24 questions are each shown with the two
 comparison objects both ways round, and all of that twice: 96 trials in two
 blocks of 48, `texture` and `four figurative parts`. The server gives each
 participant the first block that fewer participants have had
@@ -192,7 +194,7 @@ is given once more (`repetition_index` 1, so `trials_total` grows by 6); if that
 gets no response either, the session ends and is stored as `abandoned`, with
 `record.stopped`. Trials of a block are shuffled together with
 the same reference never twice in a row; `repetition_index` is 0 or 1. A trial
-lasts at most 3500 ms (`time_limit_ms`); without an answer by then a short
+lasts at most 3000 ms (`time_limit_ms`); without an answer by then a short
 sound plays, the row gets `response_status = 'no response'` and no choice or
 reaction time, and the next trial begins after the usual 500 ms. If the page
 is hidden or the window too small, the clock stops and the trial is shown
@@ -227,14 +229,14 @@ onset, rounded to 0.1 ms. Onset is the animation frame that first paints the
 three objects, after all three SVGs were loaded and decoded and two blank
 frames passed; it precedes the physical appearance by at most one display
 refresh. Wall-clock copies are `stimulus_onset_at` and `response_at`. There
-is no deadline, except experiment 2's 3.5 s. A screen that was interrupted (tab hidden, window too small,
+is no deadline, except experiment 2's 3 s. A screen that was interrupted (tab hidden, window too small,
 zoom or screen change, recalibration, image failed to load) goes blank, blocks
 responses and is drawn again with timing restarted once the problem clears;
 `attempts` counts the drawings and `interruptions` lists what happened.
 
 ## Versions
 
-`protocol_version 2026-10-06-v1` (experiment 2 on Prolific: `2026-12-27-v4`, layout `2026-12-26-no-letters-v1`), `layout_version 2026-10-07-unit-lines-v2`,
+`protocol_version 2026-10-06-v1` (experiment 2 on Prolific: `2026-12-27-v6`, layout `2026-12-26-no-letters-v1`), `layout_version 2026-10-07-unit-lines-v2`,
 `consent_version 2026-10-08-v2` (experiment 1; the Prolific runs carry
 `2026-12-20-v5`, experiment 2 `2026-12-27-v12`, experiment 3 `2026-12-21-v1`,
 experiment 4 `2026-12-22-v1`), stimulus sets as above. Every

@@ -80,10 +80,24 @@
       <p>If the <strong>left</strong> object is more similar, press the <strong>LEFT arrow key (←)</strong> on your keyboard.</p>
       <p>If the <strong>right</strong> object is more similar, press the <strong>RIGHT arrow key (→)</strong> on your keyboard.</p>
       <p class="gap">There are no right or wrong answers. Please rely on your first visual impression.</p>
-      <p>Each trial stays on the screen for at most <strong class="time-limit">3.5 seconds</strong>. After your response, the next trial will begin. If you do not respond in time, you will hear a short sound and the next trial will begin.</p>
+      <p>Each trial stays on the screen for at most <strong class="time-limit">3 seconds</strong>. After your response, the next trial will begin. If you do not respond in time, you will hear a short sound and the next trial will begin.</p>
       <p id="instructions-notice" class="notice" role="status"></p>
       <p id="preload-status" class="hint" role="status"></p>
       <div class="actions"><button id="start" class="primary">Continue</button></div>
+    </section>
+
+    <section id="sound" class="setup" hidden>
+      <h1>Sound check</h1>
+      <p>The experiment uses sound. Please make sure that the sound of your computer is on.</p>
+      <p class="gap">Press the button to hear <strong>four numbers</strong>. You can play them more than once.</p>
+      <div class="actions"><button id="sound-play" type="button">Play the numbers</button></div>
+      <form id="sound-form">
+        <p class="gap"><label for="sound-answer">Type the four numbers, in the order in which you hear them:</label></p>
+        <p><input id="sound-answer" type="text" inputmode="numeric" autocomplete="off" maxlength="20"></p>
+        <p id="sound-notice" class="notice" role="status"></p>
+        <p id="sound-help" hidden>If you cannot hear the numbers, you cannot take part in this experiment. Please return your submission on Prolific.</p>
+        <div class="actions"><button id="sound-continue" class="primary" disabled>Continue</button></div>
+      </form>
     </section>
 
     <section id="halfway" class="setup" hidden>

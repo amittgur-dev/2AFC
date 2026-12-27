@@ -11,12 +11,17 @@
 --                    the chosen_* columns and reaction_time_ms are empty)
 --   time_limit_ms    the time limit that was in force
 -- Sessions table:
---   first_block      the group shown first
+--   first_block           the group shown first
+--   sound_check           'passed', or 'not passed' when the participant left before
+--   sound_check_attempts  how many answers it took (1 = right at once); the
+--                         answers themselves are in record.sound_check
 alter table public.similarity_with_rotation_prolific_trials add column if not exists block_number integer;
 alter table public.similarity_with_rotation_prolific_trials add column if not exists phase text;
 alter table public.similarity_with_rotation_prolific_trials add column if not exists response_status text;
 alter table public.similarity_with_rotation_prolific_trials add column if not exists time_limit_ms integer;
 alter table public.similarity_with_rotation_prolific_sessions add column if not exists first_block text;
+alter table public.similarity_with_rotation_prolific_sessions add column if not exists sound_check text;
+alter table public.similarity_with_rotation_prolific_sessions add column if not exists sound_check_attempts integer;
 
 -- The view lists its columns when it is made, so make it again.
 create or replace view public.similarity_with_rotation_prolific_latest_sessions with (security_invoker = true) as

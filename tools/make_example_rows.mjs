@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {listen, passSoundCheck} from '../tests/sound-check.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const APP = path.join(ROOT, 'site');
@@ -46,6 +47,7 @@ base = `http://127.0.0.1:${server.address().port}/`;
 
 const browser = await chromium.launch();
 const context = await browser.newContext({viewport: {width: 1300, height: 820}});
+await listen(context);
 await context.addInitScript(() => { Object.defineProperty(screen, 'width', {get: () => 1920}); Object.defineProperty(screen, 'height', {get: () => 1080}); });
 const errors = [];
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -70,6 +72,8 @@ async function intro(page, code, demo) {
   await page.click('#confirm-card');
   await page.waitForSelector('#start:not([disabled])');
   await page.click('#start');
+  await page.waitForFunction(() => lineSimilarityState().ready || lineSimilarityState().mode === 'sound');
+  if ((await state(page)).mode === 'sound') await passSoundCheck(page); // study 2
   await page.waitForFunction(() => lineSimilarityState().ready || lineSimilarityState().mode === 'reminder');
   await pagesBetween(page);
   await page.waitForFunction(() => lineSimilarityState().ready);

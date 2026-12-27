@@ -69,17 +69,18 @@ if study == '2':  # consent opens this study, the welcome page follows
     welcome, consent = PAGES[0], PAGES[1]
     judgement = ('Similarity judgement trial (example)',
                  'The 96 trials come in two stages of 48, one with textures and one with figures of four parts; half of the participants start with each. Every question appears with its two '
-                 'comparison objects both ways round, twice, in random order. The left arrow key chooses the left object, the right arrow key the right one. After 3.5 seconds without an answer '
+                 'comparison objects both ways round, twice, in random order. The left arrow key chooses the left object, the right arrow key the right one. After 3 seconds without an answer '
                  'a short sound is played and the next trial begins. There is no feedback on the answers.', shot(f'06-trial-*-{example_trial}-*.png'))
     PAGES[4:5] = [
-        ('5. Reminder before each training', 'Followed by a training of 6 trials taken at random from the stage that comes next.', shot('05-reminder.png')),
-        ('6. After each training', None, shot('05-ready.png')),
-        ('7. ' + judgement[0],) + judgement[1:],
-        ('8. Between the two stages', 'After this page the reminder (page 5), a new training and page 6 are shown again, and then the second stage.', shot('05-halfway.png')),
+        ('5. Sound check', 'The participant hears four random numbers from 1 to 9 and types them. After a wrong answer new numbers are played. This makes sure that the sound is on, and helps to tell people from automated agents.', shot('05-sound.png')),
+        ('6. Reminder before each training', 'Followed by a training of 6 trials taken at random from the stage that comes next.', shot('05-reminder.png')),
+        ('7. After each training', None, shot('05-ready.png')),
+        ('8. ' + judgement[0],) + judgement[1:],
+        ('9. Between the two stages', 'After this page the reminder (page 6), a new training and page 7 are shown again, and then the second stage.', shot('05-halfway.png')),
     ]
-    PAGES[8:] = [(f'{9 + i}. ' + p[0].split('. ', 1)[1],) + p[1:] for i, p in enumerate(PAGES[8:])]
-    PAGES += [('11. Only if nobody responds in a training', 'Shown after a training in which no trial was answered; the training is then repeated once.', shot('05-retrain.png')),
-              ('12. Only if the repeated training gets no response either', 'The experiment ends here.', shot('05-stopped.png'))]
+    PAGES[9:] = [(f'{10 + i}. ' + p[0].split('. ', 1)[1],) + p[1:] for i, p in enumerate(PAGES[9:])]
+    PAGES += [('12. Only if nobody responds in a training', 'Shown after a training in which no trial was answered; the training is then repeated once.', shot('05-retrain.png')),
+              ('13. Only if the repeated training gets no response either', 'The experiment ends here.', shot('05-stopped.png'))]
     PAGES[:2] = [('1. Participant information and consent',) + consent[1:], ('2. Welcome page',) + welcome[1:]]
 
 c = canvas.Canvas(out, pagesize=PAGE)

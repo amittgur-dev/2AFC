@@ -100,8 +100,10 @@ round, and all of that twice: 96 trials, in two blocks of 48 (textures; four
 figurative parts). Half of the participants start with each block. Before
 each block comes a reminder of the task and a training of 6 of the block's own
 questions, drawn at random; before the second one also a page that says the
-first stage is passed. A training without a single response is repeated
-once; without one the second time the session ends (`#stopped`). A trial lasts at most 3.5 s
+first stage is passed. After the instructions a sound check plays four numbers to
+type (`config.soundCheck`, `shared/sound-check.js`; recording by Allison Smith,
+CC BY-SA 3.0, `site/2/sounds/LICENSE.txt`). A training without a single response is repeated
+once; without one the second time the session ends (`#stopped`). A trial lasts at most 3 s
 (`design.responseWindowMs`); then a short sound plays, the trial is stored
 with `response_status = 'no response'`, and the next one begins. Within a
 block the same reference never comes twice in a row. Trials carry no letters,

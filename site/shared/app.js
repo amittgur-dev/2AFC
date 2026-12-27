@@ -5,12 +5,13 @@ import {buildDesign, allAssetIds, shuffle} from './design.js';
 import {loadSession, saveSession, clearSession, storageAvailable, randomId, trialsToCsv, submitSession, beaconSession, download} from './storage.js';
 import {assignFirstBlock} from './first-block.js';
 import {unlockSound, gling} from './sound.js';
+import {soundCheck} from './sound-check.js';
 
 export function run({config, assets, trials}) {
 const $ = id => document.getElementById(id);
 const KEY = config.storage.localKey;
-// The pages between the parts of a study with blocks (see pagesBefore); 'stopped' ends a session whose training got no response twice.
-const BETWEEN = ['halfway', 'reminder', 'ready', 'retrain'];
+// The sound check and the pages between the parts of a study with blocks (see pagesBefore); 'stopped' ends a session whose training got no response twice.
+const BETWEEN = ['sound', 'halfway', 'reminder', 'ready', 'retrain'];
 const SECTIONS = ['information', 'consent-page', 'demographics', 'calibration', 'instructions', ...BETWEEN, 'stopped', 'experiment', 'check', 'complete'].filter(id => $(id));
 // Object centres on the stage, in mm: the shared layout unless the study's config.layout.positions overrides them.
 const positions = () => ({...STAGE.positions, ...(config.layout?.positions ?? {})});
@@ -46,6 +47,10 @@ let resumeAfterCalibration = false;
 let decodedAssets = null; // Promise resolving when every SVG is decoded
 let itiTimer = 0;
 let limitTimer = 0;      // runs out design.responseWindowMs after the onset of a trial
+let soundTimer = 0;      // prepares the sound shortly before that
+let callOffSound = () => {};
+const SOUND_AHEAD_MS = 600, FRAME_MS = 16; // the sound is prepared ahead and heard when the emptied stage reaches the screen
+function clearLimit() { clearTimeout(limitTimer); clearTimeout(soundTimer); callOffSound(); callOffSound = () => {}; }
 let pagesRead = {index: -1, count: 0}; // how many of the pages before trial `index` the participant has read
 let submitting = false;
 let starting = false;
@@ -92,7 +97,7 @@ function newSession() {
     started_at: now(), consented_at: null, ended_at: null, completion_status: 'in_progress',
     storage_available: storageAvailable(),
     calibration: null, calibration_history: [], environment_at_start: environment(),
-    trials: [], events: [], submissions: [], behaviour, check: null,
+    trials: [], events: [], submissions: [], behaviour, check: null, ...(config.soundCheck ? {sound_check: {passed: false, attempts: []}} : {}),
   };
 }
 // A stored session may be continued only if it was produced by this exact
@@ -273,7 +278,7 @@ function object(assetId, label, at) {
   return el;
 }
 function interrupt(type) {
-  clearTimeout(limitTimer);
+  clearLimit();
   if (!current) return;
   current.interruptions.push({type, at: now(), after_onset_ms: current.ready ? Math.round(perf() - current.onsetPerf) : null});
   current.ready = false;
@@ -329,7 +334,7 @@ function pageRead() {
 // the animation frame that first paints the objects, after every image has
 // loaded and decoded.
 async function present() {
-  clearTimeout(itiTimer); clearTimeout(limitTimer);
+  clearTimeout(itiTimer); clearLimit();
   const index = session.trials.length;
   if (index >= session.sequence.length) return config.check?.enabled && !session.check ? showCheck() : finish();
   const pages = pagesBefore(index);
@@ -372,7 +377,11 @@ async function present() {
   requestAnimationFrame(() => {
     if (current?.token !== token) return;
     current.onsetPerf = perf(); current.onsetIso = now(); current.ready = true;
-    if (design().responseWindowMs) limitTimer = setTimeout(() => { if (current?.token === token && current.ready) record(null, null, perf()); }, design().responseWindowMs);
+    const limit = design().responseWindowMs;
+    if (!limit) return;
+    const end = current.onsetPerf + limit;
+    limitTimer = setTimeout(() => { if (current?.token === token && current.ready) record(null, null, perf()); }, limit);
+    soundTimer = setTimeout(() => { if (current?.token === token && current.ready) callOffSound = gling(end + FRAME_MS); }, Math.max(0, limit - SOUND_AHEAD_MS));
   });
 }
 function represent() { if (current) present(); }
@@ -386,7 +395,7 @@ function choose(side, method) {
 // without an answer; the trial is kept with empty choice and reaction time,
 // marked 'no response', and the sound tells the participant.
 function record(side, method, at) {
-  clearTimeout(limitTimer);
+  if (side) clearLimit(); else { $('stage').classList.add('blank'); callOffSound = () => {}; } // time is up: the objects go as the prepared sound is heard
   const p = session.sequence[current.index];
   const mm = id => assets[id];
   session.trials.push({
@@ -404,7 +413,6 @@ function record(side, method, at) {
     right_width_mm: mm(p.right_asset_id).widthMm, right_height_mm: mm(p.right_asset_id).heightMm,
   });
   current = null;
-  if (!side) gling();
   if (session.trials.length >= session.sequence.length) markComplete();
   persist();
   $('stage').classList.add('blank');
@@ -425,6 +433,10 @@ async function chooseFirstBlock() {
   session.sequence = built.sequence; session.design.interleaved = built.interleaved;
   persist();
 }
+const sounds = config.soundCheck && $('sound') ? soundCheck(config.soundCheck, {
+  onAnswer: attempt => { session.sound_check.attempts.push({...attempt, at: now()}); persist(); },
+  onPass: () => { session.sound_check.passed = true; persist(); start(); },
+}) : null;
 async function start() {
   if (starting) return;
   if (!fingerprint || changedScreen(fingerprint, snapshot())) return calibrate('The screen or zoom changed. Please match the card again.', 'screen-change');
@@ -433,10 +445,12 @@ async function start() {
   $('confirm-card').disabled = true;
   let loaded = false;
   unlockSound();
-  try { loaded = await preload(); if (loaded && design().blocks && !design().first_block) await chooseFirstBlock(); } finally { starting = false; $('confirm-card').disabled = false; }
+  const listening = config.soundCheck && !session.sound_check.passed && !session.trials.length;
+  try { loaded = await preload(); if (loaded && !listening && design().blocks && !design().first_block) await chooseFirstBlock(); } finally { starting = false; $('confirm-card').disabled = false; }
   if (generation !== calibrationGeneration) return; // the participant recalibrated while loading
   if (!loaded) return;
   resumeAfterCalibration = false;
+  if (listening) { sounds.open(); return show('sound'); }
   if (!session.first_trial_at) { session.first_trial_at = now(); persist(); }
   present();
 }

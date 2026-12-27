@@ -1,0 +1,7 @@
+numbers.wav: the English numbers 1 to 9, one second each.
+Recorded by Allison Smith (http://www.theivrvoice.com), funded by Digium, Inc.,
+from the Asterisk core sounds 1.6.1 (http://downloads.asterisk.org/pub/telephony/sounds/).
+Licence: Creative Commons Attribution-ShareAlike 3.0,
+https://creativecommons.org/licenses/by-sa/3.0/
+Changes: joined into one file, padded to one second each, loudness evened out.
+This file is shared under the same licence.

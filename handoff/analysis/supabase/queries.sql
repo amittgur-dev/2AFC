@@ -66,7 +66,7 @@ join clean_sessions s using (session_id)
 order by t.participant_id, t.session_id, t.presentation_index;
 
 -- 2b. The same for Similarity with rotation as run from 26 December 2026
---     (two blocks, training, 3.5 s limit): training left out; answered = false
+--     (two blocks, training, 3 s limit): training left out; answered = false
 --     marks the trials whose time ran out (no choice, no reaction time).
 with clean_sessions as (
   select distinct on (participant_id) session_id, participant_id, started_at, first_block

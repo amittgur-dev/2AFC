@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {listen, hear, passSoundCheck} from './sound-check.mjs';
 
 // The checks come in parts that do not depend on each other. Without PART every
 // part runs, each in its own process, server and browser, at the same time.
@@ -47,7 +48,7 @@ let configVariant3 = null; // study 3: null (deployed config) or 'supabase' (poi
 const configSource4 = fs.readFileSync(path.join(APP, '4/config.js'), 'utf8');
 let configVariant4 = null; // study 4: as study 3
 const REDIRECT4 = /redirectUrl: '([^']+)'/.exec(configSource4)[1];
-const configFor2 = () => { const c = configSource2.replace(/supabase: \{url: '[^']*', anonKey: '[^']*'/, `supabase: {url: '${base}supabase/', anonKey: 'test-anon-key'`).replace('requireCode: false', 'requireCode: true').replace('interTrialIntervalMs: 500', 'interTrialIntervalMs: 60').replace('leadInMs: 1500', 'leadInMs: 100'); assert.notEqual(c, configSource2); return configVariant2 === 'fast' ? c.replace('responseWindowMs: 3500', 'responseWindowMs: 250').replace('requireCode: true', 'requireCode: false') : c; }; // study 2 run keeps exercising the typed code
+const configFor2 = () => { const c = configSource2.replace(/supabase: \{url: '[^']*', anonKey: '[^']*'/, `supabase: {url: '${base}supabase/', anonKey: 'test-anon-key'`).replace('requireCode: false', 'requireCode: true').replace('interTrialIntervalMs: 500', 'interTrialIntervalMs: 60').replace('leadInMs: 1500', 'leadInMs: 100'); assert.notEqual(c, configSource2); return configVariant2 === 'fast' ? c.replace('responseWindowMs: 3000', 'responseWindowMs: 250').replace('requireCode: true', 'requireCode: false') : c; }; // study 2 run keeps exercising the typed code
 // Variants: 'supabase' (deployed settings with the download buttons, code
 // and session memory on, pointed at this server's fake Supabase), 'netlify'
 // (Netlify Forms mode, for the failure path), 'deployed' (exactly the
@@ -412,7 +413,7 @@ if (PART === 'study2') {
 // Experiment 2: 24 questions, 42.64 mm images, consent page, and registration into its own tables.
 configVariant2 = 'supabase';
 const sbBefore = sbPosts.length;
-const page4 = await pilot.newPage();
+const page4 = await pilot.newPage(); await listen(page4);
 page4.on('pageerror', e => errors.push(String(e)));
 await countSounds(page4);
 await page4.goto(base + '2/?reset=1');
@@ -441,6 +442,22 @@ await page4.waitForSelector('#start:not([disabled])');
 const st4 = () => page4.evaluate(() => lineSimilarityState());
 const at4 = (mode, completed) => page4.waitForFunction(([m, n]) => lineSimilarityState().mode === m && lineSimilarityState().completed === n, [mode, completed], {timeout: 15000});
 await page4.click('#start');
+// The sound check: the numbers are not on the page; a wrong answer gives new numbers; the right one goes on.
+await at4('sound', 0);
+assert.equal(firstBlockAsked.length, 0, 'the first block is not assigned before the sound check is passed');
+assert.ok(await page4.isDisabled('#sound-continue'), 'nothing to answer before the numbers are played');
+{ const first = await hear(page4);
+  assert.ok(/^[1-9]{4}$/.test(first), first);
+  const stored = () => page4.evaluate(() => JSON.stringify(lineSimilarityState()) + document.body.innerText + JSON.stringify(localStorage));
+  assert.ok(!(await stored()).includes(first), 'the numbers are nowhere to be read');
+  await page4.waitForFunction(() => !document.getElementById('sound-play').disabled);
+  assert.equal(await hear(page4), first, 'the same numbers can be played again');
+  await page4.fill('#sound-answer', first === '1234' ? '1235' : '1234'); await page4.click('#sound-continue');
+  await page4.waitForFunction(() => document.getElementById('sound-notice').textContent !== '');
+  assert.equal((await st4()).mode, 'sound'); assert.equal(await page4.inputValue('#sound-answer'), '');
+  assert.ok(await page4.isHidden('#sound-help'));
+  const second = await hear(page4); assert.notEqual(second, first, 'new numbers after a wrong answer');
+  await page4.fill('#sound-answer', second.split('').join(' ')); await page4.press('#sound-answer', 'Enter'); }
 // A screen of its own with the keys before the training; the arrow keys do nothing there.
 await at4('reminder', 0);
 assert.equal(firstBlockAsked.length, 1, 'the server is asked once which block comes first');
@@ -460,14 +477,14 @@ for (const o of objs4) { assert.ok(Math.abs(o.w - 42.64 * ppmm) < .1); assert.ok
 assert.ok(objs4[0].y < objs4[1].y && objs4[1].x < objs4[0].x && objs4[2].x > objs4[0].x, 'reference above, comparison objects left and right');
 assert.equal((await page4.innerText('#experiment')).trim(), 'Which is more similar to the upper object?', 'nothing else is written on a trial: no counter, no buttons, no letters');
 if (shots) await page4.screenshot({path: path.join(shots, 'rotation-trial-1.png')});
-// No answer: after 3.5 s the sound plays and the next trial comes.
+// No answer: after 3 s the sound plays and the next trial comes.
 assert.equal(await page4.evaluate(() => tones), 0);
 await at4('experiment', 1);
 assert.ok(await page4.evaluate(() => tones) > 0, 'the sound tells that the time is up');
 // Hidden for longer than the limit: the clock stops, and the trial is shown again with its full time.
 await page4.waitForFunction(() => lineSimilarityState().ready && lineSimilarityState().completed === 1);
 await page4.evaluate(() => { Object.defineProperty(document, 'hidden', {get: () => true, configurable: true}); document.dispatchEvent(new Event('visibilitychange')); });
-await page4.waitForTimeout(3800); assert.equal((await st4()).completed, 1, 'no time runs out while the page is hidden');
+await page4.waitForTimeout(3300); assert.equal((await st4()).completed, 1, 'no time runs out while the page is hidden');
 await page4.evaluate(() => { Object.defineProperty(document, 'hidden', {get: () => false, configurable: true}); document.dispatchEvent(new Event('visibilitychange')); });
 const pages4 = [];
 for (let i = 1; i < 108; i++) {
@@ -490,8 +507,9 @@ assert.deepEqual(rotPosts.map(p => p.table), ['similarity_with_rotation_prolific
 assert.equal(rotPosts[0].rows[0].ai_check_answer, 'Figures made of small squares');
 assert.equal(rotPosts[0].rows[0].submitted_status, 'complete'); assert.equal(rotPosts[0].rows[0].trials_completed, 108); assert.equal(rotPosts[0].rows[0].first_block, 'four figurative parts'); assert.equal(rotPosts[0].rows[0].experiment_name, 'Similarity with rotation'); assert.equal(rotPosts[0].rows[0].participant_id, '12345678');
 const rows4 = rotPosts[1].rows;
+assert.deepEqual([rotPosts[0].rows[0].sound_check, rotPosts[0].rows[0].sound_check_attempts, rotPosts[0].rows[0].record.sound_check.attempts.map(a => [a.played.length, a.plays, a.typed === a.played])], ['passed', 2, [[4, 2, false], [4, 1, true]]]);
 assert.equal(rows4.length, 108);
-assert.deepEqual([rows4[0].response_status, rows4[0].chosen_side, rows4[0].chosen_condition, rows4[0].reaction_time_ms, rows4[0].response_at, rows4[0].time_limit_ms], ['no response', null, null, null, null, 3500], 'the missed trial is in the table, marked');
+assert.deepEqual([rows4[0].response_status, rows4[0].chosen_side, rows4[0].chosen_condition, rows4[0].reaction_time_ms, rows4[0].response_at, rows4[0].time_limit_ms], ['no response', null, null, null, null, 3000], 'the missed trial is in the table, marked');
 assert.equal(rows4[1].attempts, 2); assert.deepEqual(rows4[1].interruptions.map(i => i.type), ['hidden']);
 assert.ok(rows4.slice(1).every(r => r.response_status === 'answered' && ['sub', 'whole', 'shape'].includes(r.chosen_condition) && r.family_name && r.reaction_time_ms > 0 && r.participant_id === '12345678' && r.experiment_id === 'exp2-similarity-with-rotation'));
 const main4 = rows4.filter(r => r.phase === 'main');
@@ -632,12 +650,12 @@ if (PART === 'training') {
 configVariant2 = 'fast';
 {
   const start = async id => {
-    const p = await pilot.newPage(); p.on('pageerror', e => errors.push(String(e)));
+    const p = await pilot.newPage(); await listen(p); p.on('pageerror', e => errors.push(String(e)));
     await p.goto(base + '2/?reset=1&PROLIFIC_PID=' + id);
     await p.check('#consent-agree'); await p.click('#consent-continue'); await p.click('#begin');
     await p.evaluate(w => { const r = document.getElementById('card-size'); r.value = w; r.dispatchEvent(new Event('input')); }, 85.6 * target);
     await p.click('#confirm-card'); await p.waitForSelector('#start:not([disabled])'); await p.click('#start');
-    await p.waitForSelector('#reminder:not([hidden])'); return p;
+    await passSoundCheck(p); await p.waitForSelector('#reminder:not([hidden])'); return p;
   };
   const at = (p, mode, n) => p.waitForFunction(([m, k]) => lineSimilarityState().mode === m && lineSimilarityState().completed === k, [mode, n], {timeout: 40000});
   const [a, b] = await Promise.all([start('silent'), start('second')]);
@@ -679,7 +697,7 @@ configVariant2 = null;
   const u = await pilot.newPage(); await u.setViewportSize({width: 1300, height: 820});
   await u.goto(base + '2/'); await u.waitForFunction(() => globalThis.lineSimilarityState?.().mode);
   const styles = await u.evaluate(() => {
-    const ids = ['consent-page', 'information', 'calibration', 'instructions', 'halfway', 'reminder', 'ready', 'retrain', 'stopped', 'check', 'complete'], out = {};
+    const ids = ['consent-page', 'information', 'calibration', 'instructions', 'sound', 'halfway', 'reminder', 'ready', 'retrain', 'stopped', 'check', 'complete'], out = {};
     const px = (el, k) => parseFloat(getComputedStyle(el)[k]);
     for (const id of ids) {
       for (const s of document.querySelectorAll('#app > section')) s.hidden = s.id !== id;
@@ -722,7 +740,16 @@ const server2 = http.createServer((req, res) => {
   fs.createReadStream(file).pipe(res);
 });
 await new Promise(r => server2.listen(0, r));
-const page5 = await pilot.newPage();
+const page5 = await pilot.newPage(); await listen(page5);
+// Notes when each sound will be heard, when the objects disappear, and whether a sound was called off.
+await page5.addInitScript(() => {
+  globalThis.sounds = []; globalThis.blanks = []; globalThis.awake = 0;
+  const start = OscillatorNode.prototype.start, stop = OscillatorNode.prototype.stop, constant = ConstantSourceNode.prototype.start;
+  OscillatorNode.prototype.start = function (when) { sounds.push({asked: performance.now(), heard: performance.now() + (when - this.context.currentTime + (this.context.outputLatency || this.context.baseLatency || 0)) * 1000}); return start.call(this, when); };
+  OscillatorNode.prototype.stop = function (when) { if (when === undefined) sounds.cancelled = (sounds.cancelled ?? 0) + 1; return stop.call(this, when); };
+  ConstantSourceNode.prototype.start = function (...a) { awake++; return constant.apply(this, a); };
+  addEventListener('DOMContentLoaded', () => new MutationObserver(() => { const b = document.getElementById('stage').classList.contains('blank'); if (b && !globalThis.wasBlank) blanks.push(performance.now()); globalThis.wasBlank = b; }).observe(document.getElementById('stage'), {attributes: true}));
+});
 page5.on('pageerror', e => errors.push(String(e)));
 await page5.route(/supabase\.co/, r => r.abort()); // the deployed config names the real database; nothing from a test may reach it
 await page5.goto(`http://127.0.0.1:${server2.address().port}/?pid=BUILT1`);
@@ -732,18 +759,29 @@ await page5.click('#begin');
 await page5.evaluate(w => { const r = document.getElementById('card-size'); r.value = w; r.dispatchEvent(new Event('input')); }, 85.6 * target);
 await page5.click('#confirm-card');
 await page5.waitForSelector('#start:not([disabled])'); await page5.click('#start');
+await passSoundCheck(page5);
 await page5.waitForSelector('#reminder:not([hidden])'); await page5.click('#reminder .page-read'); // the server gave no first block: a coin flip, and the study goes on
 await page5.waitForFunction(() => lineSimilarityState().ready);
 const s5 = await page5.evaluate(() => lineSimilarityState());
 assert.equal(s5.total, 108); assert.equal(s5.participant_id, 'BUILT1');
 const srcs5 = await page5.$$eval('#stage img', els => els.map(e => new URL(e.currentSrc).pathname));
 assert.ok(srcs5.length === 3 && srcs5.every(p => /^\/assets\/S\d{3}\.svg$/.test(p)), 'a built study serves its assets at the root: ' + srcs5.join());
-// The deployed time limit, measured: 3.5 s of display, then the next trial.
+// The deployed time limit, measured: 3 s of display, then the next trial.
 const onset5 = await page5.evaluate(() => new Promise(done => { const t0 = performance.now(); const tick = () => lineSimilarityState().completed === 1 ? done(performance.now() - t0) : setTimeout(tick, 5); tick(); }));
-assert.ok(onset5 > 2500 && onset5 < 3700, 'a trial without an answer ends by itself: ' + onset5);
+assert.ok(onset5 > 2000 && onset5 < 3200, 'a trial without an answer ends by itself: ' + onset5);
 await page5.waitForFunction(() => lineSimilarityState().ready && lineSimilarityState().completed === 1);
 const onset5b = await page5.evaluate(() => new Promise(done => { const t0 = performance.now(); const tick = () => lineSimilarityState().completed === 2 ? done(performance.now() - t0) : setTimeout(tick, 5); tick(); }));
-assert.ok(onset5b > 3350 && onset5b < 3700, 'after 3.5 s: ' + onset5b);
+assert.ok(onset5b > 2850 && onset5b < 3200, 'after 3 s: ' + onset5b);
+// The sound is heard as the objects disappear: it is prepared beforehand, and the audio output is kept awake for it.
+{ const {sounds, end, awake} = await page5.evaluate(() => ({sounds: globalThis.sounds, end: blanks.at(-1), awake}));
+  const heard = Math.min(...sounds.filter(s => s.asked > end - 1500).map(s => s.heard));
+  assert.ok(sounds.at(-1).asked < end - 100, 'prepared before the time is up'); assert.equal(awake, 1);
+  assert.ok(Math.abs(heard - end) < 40, 'sound and disappearance together: ' + (heard - end)); }
+// An answer in the last moments calls the prepared sound off.
+await page5.waitForFunction(() => lineSimilarityState().ready && lineSimilarityState().completed === 2);
+{ const before = await page5.evaluate(() => sounds.length); await page5.waitForFunction(n => sounds.length > n, before, {polling: 5, timeout: 5000});
+  await page5.keyboard.press('ArrowLeft'); await page5.waitForFunction(() => lineSimilarityState().completed === 3);
+  assert.ok(await page5.evaluate(() => sounds.cancelled) > 0, 'no sound after an answer'); }
 server2.close(); fs.rmSync(built, {recursive: true, force: true});
 const built1 = fs.mkdtempSync(path.join(os.tmpdir(), 'study1-'));
 execFileSync('node', [path.join(APP, '../tools/build_site.mjs'), '1', built1]);

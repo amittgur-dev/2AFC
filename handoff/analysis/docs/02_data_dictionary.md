@@ -65,6 +65,8 @@ read, changed or deleted from the participant side.
 | `storage_available` | boolean | whether the browser allowed localStorage (false: the participant was warned not to reload) |
 | `age` | integer | experiment 1 only, 18 to 120; null in experiment 2 |
 | `first_block` | text | experiment 2 only: the block shown first, `texture` or `four figurative parts` |
+| `sound_check` | text | experiment 2 only: `passed` once the participant typed the four spoken numbers, else `not passed` |
+| `sound_check_attempts` | integer | experiment 2 only: answers given in the sound check (1 = right at once) |
 | `gender` | text | experiment 1 only: `male`, `female`, `non-binary`; null in experiment 2 |
 | `ai_check_answer` | text | the option chosen on the final question ("Finally, which of these appeared in this study?"); null if the participant never reached it |
 | `ai_check` | text | set by the database from the answer: `correct` (the study's true option), `trap` ("Written stories", the option named in a note only a machine reading the page would follow), `other` (a wrong answer without the trap, which points to inattention rather than automation) |
@@ -136,8 +138,8 @@ here; beyond that the row carries `record = null`): additionally no `calibration
 | `repetition_index` | integer | 0 (one presentation of each screen); experiment 2: 0 or 1 |
 | `block_number` | integer | experiment 2 only: 1 or 2 |
 | `phase` | text | experiment 2 only: `training` (leave out of the analysis) or `main` |
-| `response_status` | text | experiment 2 only: `answered`, or `no response` when the 3.5 s ran out; the choice, method, reaction time and `response_at` are then empty |
-| `time_limit_ms` | integer | experiment 2 only: the limit in force, 3500 |
+| `response_status` | text | experiment 2 only: `answered`, or `no response` when the 3 s ran out; the choice, method, reaction time and `response_at` are then empty |
+| `time_limit_ms` | integer | experiment 2 only: the limit in force, 3000 |
 | `reference_asset_id` | text | `<family>-A` |
 | `left_asset_id`, `right_asset_id` | text | the objects shown as B (left) and C (right), e.g. `3-E` / `3-P`, `7-whole` / `7-sub`; look them up in `stimuli/.../assets.csv` |
 | `left_condition`, `right_condition` | text | experiment 1: `E`, `L`, `P`, `T`; experiment 2: `sub`, `whole`, `shape` |

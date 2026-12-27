@@ -123,6 +123,7 @@ export function sessionRow(session, status, record = {...session, completion_sta
     pointer_moves: Number.isInteger(session.behaviour?.pointer_moves) ? session.behaviour.pointer_moves : null,
     pointer_clicks: Number.isInteger(session.behaviour?.pointer_clicks) ? session.behaviour.pointer_clicks : null,
     ...(session.design?.blocks ? {first_block: session.design.first_block ?? null} : {}), // migration 0006
+    ...(session.sound_check ? {sound_check: session.sound_check.passed ? 'passed' : 'not passed', sound_check_attempts: session.sound_check.attempts.length} : {}), // migration 0006
     record,
   };
 }

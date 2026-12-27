@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {listen, passSoundCheck} from '../tests/sound-check.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const APP = path.join(ROOT, 'site');
 const OUT = path.resolve(process.argv[2] ?? 'methodology-screens');
@@ -32,6 +33,7 @@ await new Promise(r => server.listen(0, r));
 base = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch();
 const context = await browser.newContext({viewport: {width: 1300, height: 820}, deviceScaleFactor: 2});
+await listen(context);
 await context.addInitScript(() => { Object.defineProperty(screen, 'width', {get: () => 1920}); Object.defineProperty(screen, 'height', {get: () => 1080}); });
 fs.mkdirSync(OUT, {recursive: true});
 // A full-page screenshot resizes the viewport for a moment, which the app can
@@ -71,7 +73,7 @@ await shot(page, '05-instructions', {fullPage: true});
 await page.click('#start');
 // Study 2: the pages between its parts, photographed as they come up.
 const between = async () => { for (let m; ['halfway', 'reminder', 'ready'].includes(m = (await state(page)).mode);) { if (!fs.existsSync(path.join(OUT, `05-${m}.png`))) await shot(page, `05-${m}`); await page.click(`#${m} .page-read`); } };
-if (STUDY === '2') { await page.waitForSelector('#reminder:not([hidden])'); await between(); }
+if (STUDY === '2') { await page.waitForSelector('#sound:not([hidden])'); await shot(page, '05-sound'); await passSoundCheck(page); await page.waitForSelector('#reminder:not([hidden])'); await between(); }
 const seen = new Set();
 const n = (await state(page)).total ?? 19;
 for (let i = 0; i < n; i++) {

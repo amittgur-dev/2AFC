@@ -260,7 +260,7 @@ for (const t of rot.trials) for (const reversed of [false, true]) {
 {
   const groups = ['texture', 'four figurative parts'];
   assert.deepEqual(rotConfig.design.blocks.groups, groups);
-  assert.equal(rotConfig.design.responseWindowMs, 3500);
+  assert.equal(rotConfig.design.responseWindowMs, 3000);
   const firsts = [], trainings = new Set(), orders = new Set();
   for (let seed = 0; seed < 200; seed++) {
     const first = groups[seed % 2];
@@ -322,9 +322,22 @@ assert.ok(sql.includes('create or replace function public.record_rows(p_table te
 assert.ok(sql.includes("revoke all on %I from anon, authenticated") && !sql.includes('create policy'), 'the anon key has no table privileges');
 { const st = fs.readFileSync(path.join(APP, 'shared/storage.js'), 'utf8'); assert.ok(st.includes("'/rest/v1/rpc/record_rows'") && st.includes('p_table: table, p_rows: rows'), 'the app calls record_rows'); }
 // Study 2's own columns (migration 0006): block, phase, whether the trial was answered, the time limit, and the first block.
+// Nobody sees the same question twice in a row in either block, also not with its sides swapped; each block has every question four times, twice each way round.
+{ for (let seed = 1; seed <= 2000; seed++) {
+    const {sequence} = buildDesign({...rotConfig.design, first_block: seed % 2 ? 'texture' : 'four figurative parts'}, seed * 7919, rot.trials);
+    assert.ok(sequence.every((p, i) => !i || p.trial_id !== sequence[i - 1].trial_id && p.reference_asset_id !== sequence[i - 1].reference_asset_id), 'seed ' + seed);
+    for (const b of [1, 2]) { const count = {}; for (const p of sequence) if (p.block === b && p.phase === 'main') { const k = p.trial_id + p.left_condition; count[k] = (count[k] ?? 0) + 1; }
+      assert.ok(Object.keys(count).length === 24 && Object.values(count).every(n => n === 2)); }
+  } }
+// The sound check: four numbers from 1 to 9, no number twice in a row; spaces and commas do not matter in the answer.
+{ const {drawNumbers, typedNumbers} = await import(path.join(APP, 'shared/sound-check.js'));
+  for (let i = 0; i < 500; i++) assert.match(drawNumbers(4), /^(?!.*(.)\1)[1-9]{4}$/);
+  assert.equal(typedNumbers(' 3, 8-1 5 '), '3815'); assert.equal(typedNumbers('abc'), '');
+  const wav = fs.readFileSync(path.join(APP, '2', rotConfig.soundCheck.src));
+  assert.deepEqual([wav.toString('latin1', 0, 4), wav.readUInt32LE(24), Math.round((wav.length - 44) / 32000)], ['RIFF', 16000, 9], 'one second for each number'); }
 { const sql6 = fs.readFileSync(path.join(APP, '../supabase/migrations/0006_similarity_with_rotation_blocks.sql'), 'utf8');
   const added = Object.fromEntries(['_sessions', '_trials'].map(t => [t, [...sql6.matchAll(new RegExp(`alter table public\\.similarity_with_rotation_prolific${t} add column if not exists (\\w+) `, 'g'))].map(m => m[1])]));
-  assert.deepEqual(added, {_sessions: ['first_block'], _trials: ['block_number', 'phase', 'response_status', 'time_limit_ms']});
+  assert.deepEqual(added, {_sessions: ['first_block', 'sound_check', 'sound_check_attempts'], _trials: ['block_number', 'phase', 'response_status', 'time_limit_ms']});
   assert.ok(!/(alter|drop|update|delete|truncate)[^;]*lines_with_edges/i.test(sql6), '0006 leaves the Lines tables alone');
   assert.ok(sql6.includes(`function public.${rotConfig.design.blocks.assign}(`) && rotConfig.design.blocks.groups.every(g => sql6.includes(`'${g}'`)), 'the server assigns the first block');
   const [p, q] = buildDesign({...rotConfig.design, first_block: 'texture'}, 1, rot.trials).sequence;
@@ -333,10 +346,12 @@ assert.ok(sql.includes("revoke all on %I from anon, authenticated") && !sql.incl
     {...q, response_status: 'no response', chosen_side: null, chosen_condition: null, chosen_asset_id: null, response_method: null, reaction_time_ms: null, attempts: 1, interruptions: []}]};
   for (const essential of [false, true]) {
     const rows = trialRows(session, {essential});
-    assert.deepEqual(rows.map(r => [r.block_number, r.phase, r.response_status, r.time_limit_ms, r.chosen_side, r.reaction_time_ms]), [[1, 'training', 'answered', 3500, 'left', 900], [1, 'training', 'no response', 3500, null, null]]);
+    assert.deepEqual(rows.map(r => [r.block_number, r.phase, r.response_status, r.time_limit_ms, r.chosen_side, r.reaction_time_ms]), [[1, 'training', 'answered', 3000, 'left', 900], [1, 'training', 'no response', 3000, null, null]]);
     assert.deepEqual(Object.keys(rows[0]).filter(k => ![...trialCols, ...added._trials].includes(k)), [], 'study 2 trial row keys exist as columns');
   }
   assert.equal(sessionRow(session, 'complete').first_block, 'texture');
+  assert.ok(!('sound_check' in sessionRow({...session, design: {}}, 'complete')), 'the Lines studies have no sound check');
+  { const {sound_check, sound_check_attempts} = sessionRow({...session, sound_check: {passed: true, attempts: [{}, {}]}}, 'complete'); assert.deepEqual([sound_check, sound_check_attempts], ['passed', 2]); }
   const csv = trialsToCsv(session).trim().split('\n').map(l => l.split(','));
   const col = name => csv.slice(1).map(l => l[csv[0].indexOf(name)]);
   assert.deepEqual([col('block'), col('phase'), col('response_status'), col('chosen_side')], [['1', '1'], ['training', 'training'], ['answered', 'no response'], ['left', '']], 'the spreadsheet says which trials got no response');
@@ -473,7 +488,7 @@ assert.ok(consentWords(config).includes('33 screens') && !/\d+ (screens|trials)/
   const text = rotHtml.replace(/<!--.*?-->/gs, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([.,)])/g, '$1');
   for (const phrase of ['Welcome to the experiment!', 'Screen calibration', 'Match a card to the outline.', 'This experiment consists of two sections:', 'at a distance of about 60 centimeters (24 inches) from your monitor', 'Please keep the same distance from your monitor throughout the experiment', 'in a quiet environment', 'keep the sound of your computer on', 'Instructions will be given before each section', 'desktop or laptop computer', 'Thank you for taking part in this study',
     'The upper object is the reference', 'one on the left and one on the right, are the comparison objects', 'which of the two comparison objects, the left one or the right one, is more similar to the upper object', 'press the LEFT arrow key (←)', 'press the RIGHT arrow key (→)', 'There are no right or wrong answers',
-    'at most 3.5 seconds', 'you will hear a short sound and the next trial will begin', 'You have passed the first stage of the experiment', 'The training is completed']) assert.ok(text.includes(phrase), 'study 2 page says "' + phrase + '"');
+    'at most 3 seconds', 'you will hear a short sound and the next trial will begin', 'You have passed the first stage of the experiment', 'The training is completed']) assert.ok(text.includes(phrase), 'study 2 page says "' + phrase + '"');
   for (const phrase of ['plus sign', 'same or different', 'as quickly', 'beep', 'speaker', 'J key', 'Identification', 'ESCAPE', 'SPACE', 'dimly']) assert.ok(!(text + words).includes(phrase), 'left over from the priming experiment: ' + phrase);
   assert.ok(!/Ph\.?D/i.test(words), 'no titles');
   // Participants are not told what the study is about: not even the project's approved name, which says it.
@@ -488,7 +503,7 @@ assert.ok(consentWords(config).includes('33 screens') && !/\d+ (screens|trials)/
   assert.ok(!/id="(progress|trial-count|recalibrate|adjust-again)"/.test(rotHtml) && !pages.includes('class="fullscreen'), 'no counter, no Recalibrate, no full-screen buttons');
   assert.ok(!/\d+ (trials|screens)/.test(text), 'no trial numbers');
   assert.equal(rotConfig.layout.labels, false);
-  assert.ok(words.includes('at most 3.5 seconds') && words.includes('a short sound') && words.includes('about 10 minutes'), 'the consent page mentions the time limit, the sound and the duration');
+  assert.ok(words.includes('at most 3 seconds') && words.includes('a short sound') && words.includes('about 10 minutes'), 'the consent page mentions the time limit, the sound and the duration');
 }
 // Study 3 is study 1's configuration with its own identity, tables and screen count.
 const config3 = (await import(path.join(APP, '3/config.js'))).config;
