@@ -469,8 +469,12 @@ const s4 = await st4();
 assert.equal(s4.total, 108, '96 trials and two trainings of 6'); assert.ok(['sub', 'whole', 'shape'].includes(s4.presentation.left_condition));
 assert.deepEqual([s4.presentation.block, s4.presentation.phase, s4.presentation.group], [1, 'training', 'four figurative parts'], 'the training comes from the block the server chose');
 for (const k of ['b', 'B', 'c', 'C']) await page4.keyboard.press(k);
-await page4.click('#stage .object[aria-label="Left object"]'); await page4.waitForTimeout(150);
+await page4.click('#stage .object[aria-label="Left object"]', {force: true}); await page4.waitForTimeout(150);
 assert.equal((await st4()).completed, 0, 'study 2: only the left and right arrow keys answer');
+// The objects do not look clickable: no hand cursor over them, and a click neither answers nor selects one.
+assert.deepEqual(await page4.$$eval('#stage .object', els => els.map(e => { const r = e.getBoundingClientRect(), over = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return [getComputedStyle(over).cursor === 'pointer', !!over.closest('.object')]; })), [[false, false], [false, false], [false, false]]);
+{ const r = await page4.$eval('#stage .object:nth-child(2)', e => { const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; });
+  await page4.mouse.click(...r); assert.deepEqual([(await st4()).completed, await page4.evaluate(() => document.activeElement.closest('.object') === null)], [0, true]); }
 const objs4 = await page4.$$eval('#stage .object', els => els.map(e => ({w: e.getBoundingClientRect().width, src: e.querySelector('img').currentSrc, text: e.textContent, x: e.getBoundingClientRect().x, y: e.getBoundingClientRect().y})));
 assert.equal(objs4.length, 3);
 for (const o of objs4) { assert.ok(Math.abs(o.w - 42.64 * ppmm) < .1); assert.ok(/\/2\/assets\/S\d{3}\.svg$/.test(o.src), o.src); assert.equal(o.text, '', 'no letters'); }

@@ -112,3 +112,5 @@ summary{cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 #try .again{font-size:24px;line-height:1.4;margin-top:44px}
 #sound-answer{font:inherit;padding:8px 10px;border:1px solid #000;border-radius:0;width:8em;letter-spacing:.15em}
 #sound-play{display:inline-flex;align-items:center;gap:10px}
+.briefing .object{cursor:default;pointer-events:none} /* answers come from the arrow keys only: nothing on the stage looks or acts clickable */
+.briefing #ready .actions{margin-top:42px}
