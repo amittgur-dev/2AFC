@@ -7,6 +7,7 @@
 // Usage: node tools/build_pages.mjs [outDir]   (default dist-pages/)
 import fs from 'node:fs';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,6 +20,21 @@ fs.rmSync(path.join(out, '2', 'preview'), {recursive: true, force: true}); // se
 fs.cpSync(path.join(ROOT, 'site', 'preview'), path.join(out, 'preview'), {recursive: true});
 fs.cpSync(path.join(ROOT, 'site', '2-try'), path.join(out, '2-try'), {recursive: true}); // study 2 for colleagues; reads /2/ and /shared/
 fs.cpSync(path.join(ROOT, 'site', 'shared'), path.join(out, 'shared'), {recursive: true});
+// Browsers keep each file for ten minutes (GitHub Pages sends max-age=600) and
+// a reload asks again only for the page itself. So the pages of study 2 and of
+// its copy load their scripts and styles as file.js?v=<hash of all of them>:
+// after a change a reload brings all the new files together, never old texts or
+// a mix of old and new. The Lines studies are served as they are.
+const stamped = ['2', '2/shared', '2-try'].flatMap(d => fs.readdirSync(path.join(out, d)).filter(f => /\.(html|js|css)$/.test(f)).map(f => path.join(out, d, f)));
+const version = createHash('sha256').update(stamped.map(f => fs.readFileSync(f, 'utf8')).join('\0')).digest('hex').slice(0, 10);
+for (const f of stamped.filter(f => !f.endsWith('.css'))) {
+  let text = fs.readFileSync(f, 'utf8');
+  if (f.startsWith(path.join(out, '2-try'))) text = text.replaceAll('../shared/', '../2/shared/');
+  text = f.endsWith('.html') ? text.replace(/((?:src|href)="[^":?]+\.(?:js|css))"/g, `$1?v=${version}"`)
+    : text.replace(/(from '\.[^'?]+\.js)'/g, `$1?v=${version}'`).replaceAll("'../2/index.html'", `'../2/index.html?v=${version}'`);
+  if (/(?:from '\.[^'?]+|(?:src|href)="[^":?]+\.(?:js|css))['"]/.test(text)) throw new Error('a file is loaded without its version in ' + f);
+  fs.writeFileSync(f, text);
+}
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Studies</title></head><body></body></html>\n');
 const count = dir => fs.readdirSync(dir, {withFileTypes: true}).reduce((n, e) => n + (e.isDirectory() ? count(path.join(dir, e.name)) : 1), 0);

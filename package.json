@@ -25,6 +25,7 @@
     "methodology:pdf": "python3 tools/build_methodology_pdf.py methodology-screens",
     "test:preview": "node tests/preview-test.mjs",
     "test:try": "node tests/try-test.mjs",
+    "test:update": "node tests/update-test.mjs",
     "build:variation": "python3 tools/build_variation.py",
     "build:pages": "node tools/build_pages.mjs",
     "build:lines": "python3 tools/build_lines_stimuli.py",
