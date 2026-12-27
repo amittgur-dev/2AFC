@@ -180,14 +180,17 @@ screens.
 
 ## Experiment 2: blocks, training and time limit (from 26 December 2026)
 
-Protocol `2026-12-26-v3`. The 24 questions are each shown with the two
+Protocol `2026-12-27-v4`. The 24 questions are each shown with the two
 comparison objects both ways round, and all of that twice: 96 trials in two
 blocks of 48, `texture` and `four figurative parts`. The server gives each
 participant the first block that fewer participants have had
 (`first_block`; `design.first_block_source = 'server'`, or `'random'` when it
 did not answer and a coin was flipped). Each block opens with a training of 6
 different questions of that block, drawn at random with random sides
-(`phase = 'training'`; not data). Trials of a block are shuffled together with
+(`phase = 'training'`; not data). If none of the 6 is answered, the same training
+is given once more (`repetition_index` 1, so `trials_total` grows by 6); if that
+gets no response either, the session ends and is stored as `abandoned`, with
+`record.stopped`. Trials of a block are shuffled together with
 the same reference never twice in a row; `repetition_index` is 0 or 1. A trial
 lasts at most 3500 ms (`time_limit_ms`); without an answer by then a short
 sound plays, the row gets `response_status = 'no response'` and no choice or
@@ -231,8 +234,8 @@ responses and is drawn again with timing restarted once the problem clears;
 
 ## Versions
 
-`protocol_version 2026-10-06-v1` (experiment 2 on Prolific: `2026-12-26-v3`, layout `2026-12-26-no-letters-v1`), `layout_version 2026-10-07-unit-lines-v2`,
+`protocol_version 2026-10-06-v1` (experiment 2 on Prolific: `2026-12-27-v4`, layout `2026-12-26-no-letters-v1`), `layout_version 2026-10-07-unit-lines-v2`,
 `consent_version 2026-10-08-v2` (experiment 1; the Prolific runs carry
-`2026-12-20-v5`, experiment 2 `2026-12-26-v11`, experiment 3 `2026-12-21-v1`,
+`2026-12-20-v5`, experiment 2 `2026-12-27-v12`, experiment 3 `2026-12-21-v1`,
 experiment 4 `2026-12-22-v1`), stimulus sets as above. Every
 row carries these, so later changes can be told apart.

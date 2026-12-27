@@ -456,7 +456,7 @@ assert.ok(consentWords(config).includes('33 screens') && !/\d+ (screens|trials)/
 // welcome page, calibration and instructions, each with a button to go on.
 {
   const words = consentWords(rotConfig);
-  for (const phrase of ['Before we begin, please read the following information', 'This is an anonymous study: we will not store any personal data by which you could be recognized, such as your name, e-mail address or IP address', 'alongside your Prolific participant ID, which only Prolific can link to you', 'without any disadvantage or loss of benefits', 'researchers at other scientific institutions', 'not accessible to other parties', 'secure, password-protected server for up to 10 years after the end of the study', 'Only general data or completely anonymous data', 'quit the experiment at any moment by closing this window', 'consent will be considered to be revoked and your data will not be used in the study', 'withdraw consent after completing the experiment', 'project “A study on similarity perception between rotated objects”, reference SHW_2026_234, 14 December 2026', 'Amit.Gur@UAntwerpen.be']) assert.ok(words.includes(phrase), 'study 2: consent mentions "' + phrase + '"');
+  for (const phrase of ['Before we begin, please read the following information', 'This is an anonymous study: we will not store any personal data by which you could be recognized, such as your name, e-mail address or IP address', 'alongside your Prolific participant ID, which only Prolific can link to you', 'without any disadvantage or loss of benefits', 'researchers at other scientific institutions', 'not accessible to other parties', 'secure, password-protected server for up to 10 years after the end of the study', 'Only general data or completely anonymous data', 'quit the experiment at any moment by closing this window', 'consent will be considered to be revoked and your data will not be used in the study', 'withdraw consent after completing the experiment', 'University of Antwerp (reference SHW_2026_234, 14 December 2026)', 'Amit.Gur@UAntwerpen.be']) assert.ok(words.includes(phrase), 'study 2: consent mentions "' + phrase + '"');
   assert.ok(!words.includes('Data that has already been collected can be used'), 'study 2 does not contradict its promise about quitting');
   assert.ok(rotConfig.study.consentFirst === true);
   // The same three bot checks as the Lines studies: the final question with its note, the hidden field (same page), the automation counters (shared app).
@@ -476,8 +476,12 @@ assert.ok(consentWords(config).includes('33 screens') && !/\d+ (screens|trials)/
     'at most 3.5 seconds', 'you will hear a short sound and the next trial will begin', 'You have passed the first stage of the experiment', 'The training is completed']) assert.ok(text.includes(phrase), 'study 2 page says "' + phrase + '"');
   for (const phrase of ['plus sign', 'same or different', 'as quickly', 'beep', 'speaker', 'J key', 'Identification', 'ESCAPE', 'SPACE', 'dimly']) assert.ok(!(text + words).includes(phrase), 'left over from the priming experiment: ' + phrase);
   assert.ok(!/Ph\.?D/i.test(words), 'no titles');
-  // Participants are not told what the study is about, beyond the project's approved name on the consent page.
-  assert.ok(!/rotat/i.test(text + rotConfig.study.title + words.replace('“A study on similarity perception between rotated objects”', '')), 'no mention of rotation on any page');
+  // Participants are not told what the study is about: not even the project's approved name, which says it.
+  assert.ok(!/rotat/i.test(text + rotConfig.study.title + words), 'no mention of rotation on any page');
+  const section = id => { const h = rotHtml.slice(rotHtml.indexOf(`<section id="${id}"`)); return h.slice(0, h.indexOf('</section>')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([.,:)])/g, '$1').trim(); };
+  assert.ok(!section('instructions').includes('two stages'));
+  assert.ok(section('reminder').startsWith('The task has two stages. Each stage starts with a short training. Remember, you should choose which object is more similar to the reference (upper) object: Upper object the reference'), section('reminder'));
+  assert.ok(section('reminder').includes("Let's begin with a short training session.") && !/second|sound/.test(section('reminder')), 'the time limit is explained on the instructions page only');
   // Letters, trial counts, Recalibrate and the full-screen buttons are gone (only the "window too small" warning still has the two buttons).
   const pages = rotHtml.slice(0, rotHtml.indexOf('id="fit-overlay"'));
   assert.ok(!/\b[ABC]\b/.test(text.replace(/\bA (short|study)\b/g, '')), 'no letters A, B, C: ' + (/.{20}\b[ABC]\b.{20}/.exec(text) ?? ''));

@@ -10,7 +10,7 @@ export const config = {
   // changes. A session stored in a participant's browser is continued only if
   // protocolVersion, stimulusSetVersion, layoutVersion and the whole `design`
   // block match; otherwise a fresh session starts.
-  protocolVersion: '2026-12-26-v3', // v2: consent page first, viewing distance asked for, new instructions; v3: two blocks with training, both side orders twice, 3.5 s limit
+  protocolVersion: '2026-12-27-v4', // v2: consent page first, viewing distance asked for, new instructions; v3: two blocks with training, both side orders twice, 3.5 s limit; v4: other sound, a training without any response is repeated once
   stimulusSetVersion: 'squares-diamonds-2026-10-31',
   layoutVersion: '2026-12-26-no-letters-v1',
   // The objects carry no letters: the upper one is the reference, the lower two are "left" and "right".
@@ -40,7 +40,7 @@ export const config = {
       'This data will be stored on a secure, password-protected server for up to 10 years after the end of the study, and will only be available to the research team. Only general data or completely anonymous data, without your participant ID, will ever be published or shared with researchers at other scientific institutions. The data files are not accessible to other parties, such as companies.',
       'Taking part is voluntary. You may decide to quit the experiment at any moment by closing this window, without giving a reason and without any disadvantage or loss of benefits. If you do so, consent will be considered to be revoked and your data will not be used in the study.',
       'If, for any reason, you decide to withdraw consent after completing the experiment, you may do so by contacting the research team with your Prolific participant ID, before the data are published.',
-      'This study has been approved by the Ethics Committee for the Social Sciences and Humanities of the University of Antwerp (project “A study on similarity perception between rotated objects”, reference SHW_2026_234, 14 December 2026). For any questions or comments, please contact Amit Gur, Amit.Gur@UAntwerpen.be.',
+      'This study has been approved by the Ethics Committee for the Social Sciences and Humanities of the University of Antwerp (reference SHW_2026_234, 14 December 2026). For any questions or comments, please contact Amit Gur, Amit.Gur@UAntwerpen.be.',
     ],
     // Age and gender come from Prolific, so the page is off.
     demographics: false,
@@ -50,7 +50,8 @@ export const config = {
     // v8: the lab's wording; quitting now revokes consent (the analysis drops unfinished sessions).
     // v10: led by Amit Gur and Ruth Kimchi.
     // v11: led by Ruth Kimchi and Amit Gur; time limit, sound and duration; no screen count.
-    consentVersion: '2026-12-26-v11', // v9: the project's name as in the ethics clearance; anonymity, benefits and data sharing as the ethics committee's guidance asks
+    // v12: the ethics approval by its reference and date only; the project's name would tell participants what the study is about.
+    consentVersion: '2026-12-27-v12', // v9: anonymity, benefits and data sharing as the ethics committee's guidance asks
   },
 
   design: {

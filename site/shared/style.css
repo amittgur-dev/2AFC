@@ -103,3 +103,5 @@ summary{cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .key-side kbd{display:inline-block;font-size:34px;line-height:52px;width:68px;padding:0;border:1.5px solid #000;border-bottom-width:5px;border-radius:7px;margin-top:16px}
 .briefing .key-side p{margin:8px 0 0}
 #limit{width:8em;padding:8px 10px;border:1px solid #000;border-radius:0}
+.briefing p.lead{font-size:24px;font-weight:600;margin:34px 0 22px}
+#try .again{font-size:24px;line-height:1.4;margin-top:44px}

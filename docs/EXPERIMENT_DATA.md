@@ -106,7 +106,10 @@ Study 2 has four more trial columns (migration 0006): `block_number` (1 or 2;
 `response_status` (`answered`, or `no response` when the time ran out: then
 `chosen_*`, `response_method`, `reaction_time_ms` and `response_at` are empty)
 and `time_limit_ms`, and one more session column, `first_block`. Its
-`trials_total` is 108: 96 trials and two trainings of 6. A participant who
+`trials_total` is 108: 96 trials and two trainings of 6; a training that got no
+response at all is repeated once (six more trials, `repetition_index` 1). If
+that gets none either, the session ends as `abandoned`, with `stopped` in its
+`record`. A participant who
 leaves after about 60 trials sends the session row alone, with the trials in
 its minimal `record`.
 

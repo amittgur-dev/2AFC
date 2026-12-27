@@ -90,6 +90,10 @@ await shot(page, '06c-final-question');
 { const options = await page.$$eval('#check-options input', es => es.map(e => e.value)); await page.click(`#check-options input[value="${options.find(o => !['Short videos', 'Written stories', 'Maths problems'].includes(o))}"]`); await page.click('#check-continue'); }
 await page.waitForFunction(() => lineSimilarityState().mode === 'complete' && lineSimilarityState().submitted, null, {timeout: 60000});
 await shot(page, '07-finished');
+if (STUDY === '2') for (const id of ['retrain', 'stopped']) { // shown only to participants who do not respond in the training
+  await page.evaluate(id => { for (const s of document.querySelectorAll('#app > section')) s.hidden = s.id !== id; }, id);
+  await shot(page, `05-${id}`);
+}
 await page.close();
 
 // The participant information and consent page prepared for the ethics application.

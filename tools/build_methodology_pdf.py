@@ -78,6 +78,8 @@ if study == '2':  # consent opens this study, the welcome page follows
         ('8. Between the two stages', 'After this page the reminder (page 5), a new training and page 6 are shown again, and then the second stage.', shot('05-halfway.png')),
     ]
     PAGES[8:] = [(f'{9 + i}. ' + p[0].split('. ', 1)[1],) + p[1:] for i, p in enumerate(PAGES[8:])]
+    PAGES += [('11. Only if nobody responds in a training', 'Shown after a training in which no trial was answered; the training is then repeated once.', shot('05-retrain.png')),
+              ('12. Only if the repeated training gets no response either', 'The experiment ends here.', shot('05-stopped.png'))]
     PAGES[:2] = [('1. Participant information and consent',) + consent[1:], ('2. Welcome page',) + welcome[1:]]
 
 c = canvas.Canvas(out, pagesize=PAGE)

@@ -52,7 +52,7 @@ read, changed or deleted from the participant side.
 | `protocol_version`, `stimulus_set_version`, `layout_version` | text | versions in force (see doc 1) |
 | `submitted_status` | text | what this send claimed: `complete` or `abandoned` |
 | `completion_status` | text | state of the session when sent: `in_progress` or `complete` |
-| `trials_completed`, `trials_total` | integer | screens answered / screens in the session (33; experiment 2: 108, that is 96 trials and two trainings of 6; 19 and 48 in the pilot sets) |
+| `trials_completed`, `trials_total` | integer | screens answered / screens in the session (33; experiment 2: 108, that is 96 trials and two trainings of 6, plus 6 for a repeated training; 19 and 48 in the pilot sets) |
 | `started_at` | timestamptz | first page loaded (participant's clock, UTC) |
 | `consented_at` | timestamptz | consent checkbox confirmed (experiment 1) or Continue pressed on the first page (experiment 2) |
 | `first_trial_at` | timestamptz | first screen presented |

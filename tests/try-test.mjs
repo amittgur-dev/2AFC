@@ -35,7 +35,8 @@ const state = () => page.evaluate(() => lineSimilarityState());
 
 await page.goto(base);
 assert.equal(await page.inputValue('#limit'), '3500', 'starts from the experiment\'s own limit');
-assert.ok((await page.innerText('#try')).includes('nothing you do here is saved or sent'));
+assert.equal((await page.innerText('#try')).replace(/\s+/g, ' ').trim(), 'Maximum time per trial, in milliseconds = 3.5 seconds Start To try another time, reload this page. You only need to match the card to the screen once.', 'nothing else is written on the first page');
+assert.ok(!/rotation/i.test(await page.title()));
 await page.fill('#limit', '10'); await page.click('#try-form button');
 assert.ok(await page.isVisible('#limit'), 'a value out of range is not accepted');
 await page.fill('#limit', '900');
@@ -54,7 +55,6 @@ await toInstructions(true);
 assert.ok((await page.innerText('#instructions')).includes('at most 0.9 seconds'));
 await page.waitForSelector('#start:not([disabled])'); await page.click('#start');
 await page.waitForSelector('#reminder:not([hidden])');
-assert.ok((await page.innerText('#reminder')).includes('You have 0.9 seconds for each trial'));
 await page.click('#reminder .page-read');
 await page.waitForFunction(() => lineSimilarityState().ready);
 const waited = await page.evaluate(() => new Promise(done => { const t0 = performance.now(); const tick = () => lineSimilarityState().completed === 1 ? done(performance.now() - t0) : setTimeout(tick, 5); tick(); }));

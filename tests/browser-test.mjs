@@ -25,13 +25,13 @@ const sbPosts = []; // Supabase-style inserts: {table, query, apikey, auth, pref
 // and drop the leaving-page sends.)
 const configSource = fs.readFileSync(path.join(APP, '1/config.js'), 'utf8');
 const configSource2 = fs.readFileSync(path.join(APP, '2/config.js'), 'utf8');
-let configVariant2 = null; // study 2: null (deployed pilot config) or 'supabase'
+let configVariant2 = null; // study 2: null (deployed pilot config), 'supabase', or 'fast' (supabase, with a time limit of 250 ms)
 const configSource3 = fs.readFileSync(path.join(APP, '3/config.js'), 'utf8');
 let configVariant3 = null; // study 3: null (deployed config) or 'supabase' (pointed at this server's fake Supabase)
 const configSource4 = fs.readFileSync(path.join(APP, '4/config.js'), 'utf8');
 let configVariant4 = null; // study 4: as study 3
 const REDIRECT4 = /redirectUrl: '([^']+)'/.exec(configSource4)[1];
-const configFor2 = () => { const c = configSource2.replace(/supabase: \{url: '[^']*', anonKey: '[^']*'/, `supabase: {url: '${base}supabase/', anonKey: 'test-anon-key'`).replace('requireCode: false', 'requireCode: true').replace('interTrialIntervalMs: 500', 'interTrialIntervalMs: 60').replace('leadInMs: 1500', 'leadInMs: 100'); assert.notEqual(c, configSource2); return c; }; // study 2 run keeps exercising the typed code
+const configFor2 = () => { const c = configSource2.replace(/supabase: \{url: '[^']*', anonKey: '[^']*'/, `supabase: {url: '${base}supabase/', anonKey: 'test-anon-key'`).replace('requireCode: false', 'requireCode: true').replace('interTrialIntervalMs: 500', 'interTrialIntervalMs: 60').replace('leadInMs: 1500', 'leadInMs: 100'); assert.notEqual(c, configSource2); return configVariant2 === 'fast' ? c.replace('responseWindowMs: 3500', 'responseWindowMs: 250').replace('requireCode: true', 'requireCode: false') : c; }; // study 2 run keeps exercising the typed code
 // Variants: 'supabase' (deployed settings with the download buttons, code
 // and session memory on, pointed at this server's fake Supabase), 'netlify'
 // (Netlify Forms mode, for the failure path), 'deployed' (exactly the
@@ -595,16 +595,62 @@ assert.ok(posts4[1].rows.some(r => r.side_assignment === 'reversed') && posts4[1
 configVariant4 = null;
 await pageS4.close();
 
+// Study 2, a training without a single answer: the participant is told and does it again; without an answer the second time the study ends there.
+configVariant2 = 'fast';
+{
+  const start = async id => {
+    const p = await pilot.newPage(); p.on('pageerror', e => errors.push(String(e)));
+    await p.goto(base + '2/?reset=1&PROLIFIC_PID=' + id);
+    await p.check('#consent-agree'); await p.click('#consent-continue'); await p.click('#begin');
+    await p.evaluate(w => { const r = document.getElementById('card-size'); r.value = w; r.dispatchEvent(new Event('input')); }, 85.6 * target);
+    await p.click('#confirm-card'); await p.waitForSelector('#start:not([disabled])'); await p.click('#start');
+    await p.waitForSelector('#reminder:not([hidden])'); return p;
+  };
+  const at = (p, mode, n) => p.waitForFunction(([m, k]) => lineSimilarityState().mode === m && lineSimilarityState().completed === k, [mode, n], {timeout: 40000});
+  const [a, b] = await Promise.all([start('silent'), start('second')]);
+  assert.ok(await a.isVisible('#reminder .first-stage-only'));
+  const before = sbPosts.length;
+  await Promise.all([(async () => {
+    await a.click('#reminder .page-read'); await at(a, 'retrain', 6);
+    assert.ok((await a.innerText('#retrain')).includes('We did not receive any response during the training.'));
+    await a.click('#retrain .page-read'); await at(a, 'stopped', 12);
+    assert.ok((await a.innerText('#stopped')).includes('you cannot continue with the experiment'));
+    assert.equal(await a.$$eval('#stopped button', bs => bs.length), 0, 'no way on');
+    await a.waitForFunction(() => lineSimilarityState().submitted);
+    await a.waitForTimeout(700); assert.equal((await a.evaluate(() => lineSimilarityState())).mode, 'stopped');
+    await a.close();
+  })(), (async () => {
+    await b.click('#reminder .page-read'); await at(b, 'retrain', 6);
+    await b.click('#retrain .page-read');
+    await b.waitForFunction(() => lineSimilarityState().ready && lineSimilarityState().completed >= 6, null, {polling: 5}); await b.keyboard.press('ArrowLeft');
+    await at(b, 'ready', 12); // one answer is enough to go on
+    assert.equal((await b.evaluate(() => lineSimilarityState())).total, 114);
+    await b.click('#ready .page-read'); await at(b, 'halfway', 60);
+    await b.click('#halfway .page-read'); assert.ok(await b.isHidden('#reminder .first-stage-only'), 'the second reminder does not announce two stages again');
+    await b.click('#reminder .page-read'); await at(b, 'retrain', 66);
+    const s = await b.evaluate(() => JSON.parse(localStorage.getItem('line-similarity:rotation:session:v1')));
+    assert.deepEqual(s.trials.map(t => t.presentation_index), [...Array(66).keys()]);
+    assert.deepEqual(s.trials.slice(0, 12).map(t => [t.phase, t.repetition_index]), [...Array(6).fill(['training', 0]), ...Array(6).fill(['training', 1])]);
+    assert.deepEqual(s.trials.slice(6, 12).map(t => t.trial_id), s.trials.slice(0, 6).map(t => t.trial_id));
+    assert.ok(s.trials.slice(12, 60).every(t => t.phase === 'main' && t.block === 1));
+  })()]);
+  const sent = sbPosts.slice(before).filter(p => p.rows[0].participant_id === 'silent');
+  assert.deepEqual(sent.map(p => [p.table, p.rows.length]), [['similarity_with_rotation_prolific_sessions', 1], ['similarity_with_rotation_prolific_trials', 12]], 'the stopped session is recorded once');
+  assert.deepEqual([sent[0].rows[0].submitted_status, sent[0].rows[0].completion_status, sent[0].rows[0].record.stopped], ['abandoned', 'in_progress', 'no response in the training, twice']);
+  await b.close();
+}
+configVariant2 = null;
+
 // Study 2: every screen shares one style (font, text and heading size, column).
 {
   const u = await pilot.newPage(); await u.setViewportSize({width: 1300, height: 820});
   await u.goto(base + '2/'); await u.waitForFunction(() => globalThis.lineSimilarityState?.().mode);
   const styles = await u.evaluate(() => {
-    const ids = ['consent-page', 'information', 'calibration', 'instructions', 'halfway', 'reminder', 'ready', 'check', 'complete'], out = {};
+    const ids = ['consent-page', 'information', 'calibration', 'instructions', 'halfway', 'reminder', 'ready', 'retrain', 'stopped', 'check', 'complete'], out = {};
     const px = (el, k) => parseFloat(getComputedStyle(el)[k]);
     for (const id of ids) {
       for (const s of document.querySelectorAll('#app > section')) s.hidden = s.id !== id;
-      const shown = [...document.querySelectorAll(`#${id} p, #${id} label.consent, #${id} .choices`)].filter(e => e.getClientRects().length && (e.matches('.choices') || e.textContent.trim()) && !e.closest('.check-note, .check-field, details, .hint, .notice'));
+      const shown = [...document.querySelectorAll(`#${id} p, #${id} label.consent, #${id} .choices`)].filter(e => e.getClientRects().length && (e.matches('.choices') || e.textContent.trim()) && !e.closest('.check-note, .check-field, details, .hint, .notice, .lead'));
       const h = document.querySelector(`#${id} h1`);
       out[id] = {text: [...new Set(shown.map(e => px(e, 'fontSize')))], heading: px(h, 'fontSize'), left: h.getBoundingClientRect().left, width: document.getElementById(id).getBoundingClientRect().width, family: [...new Set([...shown, h].map(e => getComputedStyle(e).fontFamily))].length,
         small: [...new Set([...document.querySelectorAll(`#${id} .hint, #${id} summary, #${id} #card span`)].filter(e => e.getClientRects().length && e.textContent.trim()).map(e => px(e, 'fontSize')))]};

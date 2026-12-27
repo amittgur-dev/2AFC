@@ -9,8 +9,9 @@ import {unlockSound, gling} from './sound.js';
 export function run({config, assets, trials}) {
 const $ = id => document.getElementById(id);
 const KEY = config.storage.localKey;
-// 'halfway', 'reminder' and 'ready' are the pages between the parts of a study with blocks (see pagesBefore).
-const SECTIONS = ['information', 'consent-page', 'demographics', 'calibration', 'instructions', 'halfway', 'reminder', 'ready', 'experiment', 'check', 'complete'].filter(id => $(id));
+// The pages between the parts of a study with blocks (see pagesBefore); 'stopped' ends a session whose training got no response twice.
+const BETWEEN = ['halfway', 'reminder', 'ready', 'retrain'];
+const SECTIONS = ['information', 'consent-page', 'demographics', 'calibration', 'instructions', ...BETWEEN, 'stopped', 'experiment', 'check', 'complete'].filter(id => $(id));
 // Object centres on the stage, in mm: the shared layout unless the study's config.layout.positions overrides them.
 const positions = () => ({...STAGE.positions, ...(config.layout?.positions ?? {})});
 // The letters A, B and C above the objects; config.layout.labels: false leaves them out.
@@ -127,7 +128,7 @@ function updateCard(value) {
   $('card').style.borderRadius = w * 3.18 / CARD.width + 'px';
 }
 function calibrate(message = '', reason = 'recalibration') {
-  if (['halfway', 'reminder', 'ready'].includes(mode)) resumeAfterCalibration = true;
+  if (BETWEEN.includes(mode)) resumeAfterCalibration = true;
   if (mode === 'experiment') { resumeAfterCalibration = true; interrupt(reason); }
   calibrationGeneration++;
   clearTimeout(itiTimer);
@@ -193,7 +194,7 @@ function environmentChanged() {
   if (fingerprint) {
     const after = snapshot();
     if (changedScreen(fingerprint, after) || zoomSuspected(fingerprint, after)) {
-      if (['instructions', 'halfway', 'reminder', 'ready', 'experiment'].includes(mode)) calibrate('The screen or zoom changed. Please match the card again.', 'screen-change');
+      if (['instructions', ...BETWEEN, 'experiment'].includes(mode)) calibrate('The screen or zoom changed. Please match the card again.', 'screen-change');
       else fingerprint = null;
       return;
     }
@@ -286,9 +287,35 @@ function pagesBefore(index) {
   if (!design().blocks) return [];
   const p = session.sequence[index], before = session.sequence[index - 1];
   if (before && before.block === p.block && before.phase === p.phase) return [];
-  return p.phase !== 'training' ? ['ready'] : p.block > 1 ? ['halfway', 'reminder'] : ['reminder'];
+  if (p.phase !== 'training') return trainingRun(index).every(t => t.response_status === 'no response') ? ['retrain'] : ['ready'];
+  return p.block > 1 ? ['halfway', 'reminder'] : ['reminder'];
+}
+// The training trials just done before trial `index` (the last run only).
+function trainingRun(index) {
+  const last = session.trials[index - 1];
+  return session.trials.slice(0, index).filter(t => t.phase === 'training' && t.block === last.block && t.repetition_index === last.repetition_index);
+}
+// Nobody answered in the training: the same training is put in once more
+// (repetition_index 1), before the block.
+function repeatTraining(index) {
+  const again = session.sequence.slice(index - trainingRun(index).length, index).map(p => ({...p, repetition_index: 1}));
+  session.sequence.splice(index, 0, ...again);
+  session.sequence.forEach((p, i) => { p.presentation_index = i; });
+  logEvent('training-repeated'); persist();
+}
+// No answer in the repeated training either: the study ends here. The record
+// is sent as an unfinished one, without the return to the recruitment platform.
+async function stop() {
+  show('stopped');
+  if (session.stopped) return;
+  session.stopped = 'no response in the training, twice';
+  logEvent('stopped'); persist();
+  const result = await submitSession(session, config, {status: 'abandoned'});
+  session.submissions.push({...result, status_sent: 'abandoned', attempt: session.submissions.length + 1, at: now()});
+  persist();
 }
 function pageRead() {
+  if (mode === 'retrain') repeatTraining(pagesRead.index);
   pagesRead.count++;
   if (pagesRead.count < pagesBefore(pagesRead.index).length) return present();
   // On to the trials, after a blank moment to move the hand from the mouse to the arrow keys.
@@ -307,7 +334,13 @@ async function present() {
   if (index >= session.sequence.length) return config.check?.enabled && !session.check ? showCheck() : finish();
   const pages = pagesBefore(index);
   if (pagesRead.index !== index) pagesRead = {index, count: 0};
-  if (pagesRead.count < pages.length) { current = null; return show(pages[pagesRead.count]); }
+  if (pagesRead.count < pages.length) {
+    current = null;
+    const page = pages[pagesRead.count];
+    if (page === 'retrain' && session.trials[index - 1].repetition_index > 0) return stop();
+    document.querySelectorAll('.first-stage-only').forEach(e => { e.hidden = session.sequence[index].block > 1; });
+    return show(page);
+  }
   const p = session.sequence[index];
   if (!current || current.index !== index) current = {index, attempts: 0, interruptions: [], ready: false};
   current.attempts++; current.ready = false;
