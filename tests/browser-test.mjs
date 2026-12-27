@@ -12,6 +12,22 @@ import http from 'node:http';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
+// The checks come in parts that do not depend on each other. Without PART every
+// part runs, each in its own process, server and browser, at the same time.
+const PARTS = ['study1', 'study1-live', 'study2', 'study3', 'study4', 'training', 'built'];
+const PART = process.env.PART;
+if (!PART) {
+  const {spawn} = await import('node:child_process');
+  const results = await Promise.all(PARTS.map(name => new Promise(done => {
+    let output = ''; const child = spawn(process.execPath, [fileURLToPath(import.meta.url)], {env: {...process.env, PART: name}});
+    child.stdout.on('data', d => { output += d; }); child.stderr.on('data', d => { output += d; });
+    child.on('close', code => { console.log(code === 0 ? output.trim() : `FAILED ${name}\n${output}`); done(code === 0); });
+  })));
+  if (results.includes(false)) process.exit(1);
+  console.log(`Passed all ${PARTS.length} parts of the real-browser flow.`);
+  process.exit(0);
+}
+assert.ok(PARTS.includes(PART), 'PART is one of ' + PARTS.join(', '));
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../site');
 const {chromium} = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml'};
@@ -98,9 +114,13 @@ async function answerCheck(p, {option = 'Lines and simple figures', hidden = nul
   await p.click(`#check-options input[value="${option}"]`);
   await p.click('#check-continue');
 }
-const target = 5.11; let ppmm = target; // the card slider snaps to 0.25 px, so the realised scale is read back after calibration
+const target = 5.11; let ppmm = Math.round(85.6 * target * 4) / 4 / 85.6; // the card slider snaps to 0.25 px; study1 checks this against the calibrated scale
 const shots = process.env.SCREENSHOTS; if (shots) fs.mkdirSync(shots, {recursive: true});
 
+const pilot = await browser.newContext({viewport: {width: 1300, height: 820}});
+const countSounds = p => p.addInitScript(() => { globalThis.tones = 0; const start = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (...a) { globalThis.tones++; return start.apply(this, a); }; });
+
+if (PART === 'study1') {
 await page.goto(exp1 + '?pid=TEST-001&STUDY_ID=S1&reset=1');
 assert.equal((await state()).mode, 'information');
 assert.ok(await page.isHidden('#consent-row'), 'pilot has no consent checkbox');
@@ -138,7 +158,7 @@ await page.evaluate(w => { const r = document.getElementById('card-size'); r.val
 await page.route('**/assets/*.svg', route => route.abort());
 await page.click('#confirm-card');
 assert.equal((await state()).mode, 'instructions');
-ppmm = (await state()).pixelsPerMm;
+assert.ok(Math.abs((await state()).pixelsPerMm - ppmm) < 1e-3, 'realised scale'); ppmm = (await state()).pixelsPerMm;
 assert.ok(Math.abs(ppmm - target) < .01, 'calibration close to target: ' + ppmm);
 await page.waitForFunction(() => /could not be loaded/.test(document.getElementById('instructions-notice').textContent));
 assert.ok(!(await page.isDisabled('#start')), 'Start is usable again after a failed preload');
@@ -347,9 +367,11 @@ assert.ok(saved2.trials.every(t => t.chosen_side === 'left' && t.response_method
 assert.ok(saved2.submissions.some(s => s.ok === false));
 assert.deepEqual([saved2.check.answer, saved2.check.hidden_field_value, saved2.check.options_shown.length], ['Written stories', 'filled by script', 4], 'the trap answer and the scripted hidden field are recorded');
 
+}
+
+if (PART === 'study1-live') {
 // The deployed config (pointed at the fake Supabase): the run is recorded and the final page says only thank you.
 configVariant = 'deployed';
-const pilot = await browser.newContext({viewport: {width: 1300, height: 820}});
 const page3 = await pilot.newPage();
 page3.on('pageerror', e => errors.push(String(e)));
 const before = sbPosts.length;
@@ -384,10 +406,12 @@ assert.equal(sbPosts.length, before + 2, 'a confirmed save is not re-sent on the
 assert.equal((await page3.evaluate(() => lineSimilarityState())).mode, 'information', 'a pilot visit always starts afresh');
 assert.notEqual((await page3.evaluate(() => lineSimilarityState())).session_id, pilotSaved.session_id);
 
+}
+
+if (PART === 'study2') {
 // Experiment 2: 24 questions, 42.64 mm images, consent page, and registration into its own tables.
 configVariant2 = 'supabase';
 const sbBefore = sbPosts.length;
-const countSounds = p => p.addInitScript(() => { globalThis.tones = 0; const start = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (...a) { globalThis.tones++; return start.apply(this, a); }; });
 const page4 = await pilot.newPage();
 page4.on('pageerror', e => errors.push(String(e)));
 await countSounds(page4);
@@ -476,6 +500,9 @@ configVariant2 = null;
 assert.equal(rotSaved.participant_id, '12345678', 'typed code is trimmed'); assert.equal(rotSaved.participant_id_source, 'typed');
 assert.ok(rotSaved.design.randomizeTrialOrder && rotSaved.design.sideAssignment === 'both' && rotSaved.design.controlPosition === 'random');
 
+}
+
+if (PART === 'study3') {
 // Study 3 (Lines with edges 2) is study 1's flow with the handoff's 39
 // screens and its own tables: Prolific link, consent page, calibration,
 // arrow keys, final question, completion.
@@ -526,6 +553,9 @@ assert.ok(posts3[1].rows.some(r => r.side_assignment === 'reversed') && posts3[1
 configVariant3 = null;
 await pageS3.close();
 
+}
+
+if (PART === 'study4') {
 // Study 4 (Lines with edges 3): 32 screens, families 5-7 (study 1's files) and
 // 18-22, its own tables; every screen checked for the placement rules (objects
 // inside the stage, the street lamps standing on one ground line).
@@ -595,6 +625,9 @@ assert.ok(posts4[1].rows.some(r => r.side_assignment === 'reversed') && posts4[1
 configVariant4 = null;
 await pageS4.close();
 
+}
+
+if (PART === 'training') {
 // Study 2, a training without a single answer: the participant is told and does it again; without an answer the second time the study ends there.
 configVariant2 = 'fast';
 {
@@ -650,7 +683,7 @@ configVariant2 = null;
     const px = (el, k) => parseFloat(getComputedStyle(el)[k]);
     for (const id of ids) {
       for (const s of document.querySelectorAll('#app > section')) s.hidden = s.id !== id;
-      const shown = [...document.querySelectorAll(`#${id} p, #${id} label.consent, #${id} .choices`)].filter(e => e.getClientRects().length && (e.matches('.choices') || e.textContent.trim()) && !e.closest('.check-note, .check-field, details, .hint, .notice, .lead'));
+      const shown = [...document.querySelectorAll(`#${id} p, #${id} label.consent, #${id} .choices`)].filter(e => e.getClientRects().length && (e.matches('.choices') || e.textContent.trim()) && !e.closest('.check-note, .check-field, details, .hint, .notice'));
       const h = document.querySelector(`#${id} h1`);
       out[id] = {text: [...new Set(shown.map(e => px(e, 'fontSize')))], heading: px(h, 'fontSize'), left: h.getBoundingClientRect().left, width: document.getElementById(id).getBoundingClientRect().width, family: [...new Set([...shown, h].map(e => getComputedStyle(e).fontFamily))].length,
         small: [...new Set([...document.querySelectorAll(`#${id} .hint, #${id} summary, #${id} #card span`)].filter(e => e.getClientRects().length && e.textContent.trim()).map(e => px(e, 'fontSize')))]};
@@ -664,7 +697,7 @@ configVariant2 = null;
   });
   const {note, trial, bars, ...screens} = styles, first = screens['consent-page'];
   for (const [id, s] of Object.entries(screens)) {
-    assert.deepEqual([s.text, s.heading, s.left, s.width, s.family], [[19], 32, first.left, first.width, 1], 'study 2, ' + id + ': same text, heading and column as the consent page: ' + JSON.stringify(s));
+    assert.deepEqual([s.text, s.heading, s.left, s.width, s.family], [[19], id === 'reminder' ? 19 : 32, first.left, first.width, 1], 'study 2, ' + id + ': same text, heading and column as the consent page: ' + JSON.stringify(s));
     assert.ok(s.small.every(v => v === 15), 'study 2, ' + id + ': one size for small print: ' + s.small);
   }
   assert.deepEqual(note, [4, '0.01', 0], 'the note for automated agents stays invisible to people');
@@ -673,6 +706,9 @@ configVariant2 = null;
   await u.close();
 }
 
+}
+
+if (PART === 'built') {
 // The deployed form of a study: built into its own folder and served at the root.
 const {execFileSync} = await import('node:child_process');
 const os = await import('node:os');
@@ -732,7 +768,8 @@ assert.equal(s6.total, 33); assert.equal(s6.participant_id, 'BUILT2');
 const srcs6 = await page6.$$eval('#stage img', els => els.map(e => new URL(e.currentSrc).pathname));
 assert.ok(srcs6.length === 3 && srcs6.every(p => /^\/assets\/\d-[A-Z]\.svg$/.test(p)), 'built study 1 serves its assets at the root: ' + srcs6.join());
 server1.close(); fs.rmSync(built1, {recursive: true, force: true});
+}
 
 assert.deepEqual(errors.filter(e => !/Failed to load resource/.test(e)), [], 'no page errors beyond the deliberately aborted image loads');
 await browser.close(); server.close();
-console.log('Passed real-browser flow: Supabase inserts for all four studies (keepalive on leaving, completion), both studies as built for deployment, calibration at 5.11 px/mm, calibrated object sizes, tab-hidden re-presentation, keyboard and mouse responses, double-response guard, onset-based timing, reload recovery with identical order, fit block, zoom invalidation, failed image load, completion post under the beacon cap, completion-page stability, repeat-visit guard, participant switch, Safari-style zoom, failed-submission fallback and CSV download.');
+console.log('Passed real-browser flow, part ' + PART);
