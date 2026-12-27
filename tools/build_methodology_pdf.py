@@ -74,7 +74,7 @@ if study == '2':  # consent opens this study, the welcome page follows
     PAGES[4:5] = [
         ('5. Sound check', 'The participant hears four random numbers from 1 to 9 and types them. After a wrong answer new numbers are played. This makes sure that the sound is on, and helps to tell people from automated agents.', shot('05-sound.png')),
         ('6. Reminder before each training', 'Followed by a training of 6 trials taken at random from the stage that comes next.', shot('05-reminder.png')),
-        ('7. After each training', None, shot('05-ready.png')),
+        ('7. After each training', 'In the second stage the text reads "Press Start to continue the experiment."', shot('05-ready.png')),
         ('8. ' + judgement[0],) + judgement[1:],
         ('9. Between the two stages', 'After this page the reminder (page 6), a new training and page 7 are shown again, and then the second stage.', shot('05-halfway.png')),
     ]

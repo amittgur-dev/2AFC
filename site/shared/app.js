@@ -344,6 +344,7 @@ async function present() {
     const page = pages[pagesRead.count];
     if (page === 'retrain' && session.trials[index - 1].repetition_index > 0) return stop();
     document.querySelectorAll('.first-stage-only').forEach(e => { e.hidden = session.sequence[index].block > 1; });
+    document.querySelectorAll('.later-stage-only').forEach(e => { e.hidden = session.sequence[index].block === 1; });
     return show(page);
   }
   const p = session.sequence[index];

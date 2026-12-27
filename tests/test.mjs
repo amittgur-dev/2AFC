@@ -496,7 +496,7 @@ assert.ok(consentWords(config).includes('33 screens') && !/\d+ (screens|trials)/
   const section = id => { const h = rotHtml.slice(rotHtml.indexOf(`<section id="${id}"`)); return h.slice(0, h.indexOf('</section>')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([.,:)])/g, '$1').trim(); };
   assert.ok(!section('instructions').includes('two stages'));
   assert.ok(section('reminder').startsWith('The task has two stages. Each stage starts with a short training. Remember, you should choose which object is more similar to the reference (upper) object: Upper object the reference'), section('reminder'));
-  assert.ok(section('ready').endsWith('The training is completed. Press Start to start the experiment. Start'), section('ready'));
+  assert.ok(section('ready').endsWith('The training is completed. Press Start to start the experiment. Press Start to continue the experiment. Start'), section('ready'));
   assert.ok(section('reminder').includes("Let's begin with a short training session.") && !/second|sound/.test(section('reminder')), 'the time limit is explained on the instructions page only');
   // Letters, trial counts, Recalibrate and the full-screen buttons are gone (only the "window too small" warning still has the two buttons).
   const pages = rotHtml.slice(0, rotHtml.indexOf('id="fit-overlay"'));

@@ -490,15 +490,16 @@ await page4.waitForFunction(() => lineSimilarityState().ready && lineSimilarityS
 await page4.evaluate(() => { Object.defineProperty(document, 'hidden', {get: () => true, configurable: true}); document.dispatchEvent(new Event('visibilitychange')); });
 await page4.waitForTimeout(3300); assert.equal((await st4()).completed, 1, 'no time runs out while the page is hidden');
 await page4.evaluate(() => { Object.defineProperty(document, 'hidden', {get: () => false, configurable: true}); document.dispatchEvent(new Event('visibilitychange')); });
-const pages4 = [];
+const pages4 = [], ready4 = [];
 for (let i = 1; i < 108; i++) {
   if ([6, 54, 60].includes(i)) {
     await page4.waitForFunction(n => lineSimilarityState().mode !== 'experiment' && lineSimilarityState().completed === n, i);
-    for (let m; (m = (await st4()).mode) !== 'experiment';) { pages4.push([i, m]); await page4.click(`#${m} .page-read`); }
+    for (let m; (m = (await st4()).mode) !== 'experiment';) { pages4.push([i, m]); if (m === 'ready') ready4.push(await page4.innerText('#ready p:visible')); await page4.click(`#${m} .page-read`); }
   }
   await page4.waitForFunction(n => lineSimilarityState().ready && lineSimilarityState().completed === n, i); await page4.keyboard.press(i % 3 ? 'ArrowLeft' : 'ArrowRight');
 }
 assert.deepEqual(pages4, [[6, 'ready'], [54, 'halfway'], [54, 'reminder'], [60, 'ready']], 'the pages between the parts');
+assert.deepEqual(ready4, ['Press Start to start the experiment.', 'Press Start to continue the experiment.'], 'the second stage continues the experiment');
 await answerCheck(page4, {option: 'Figures made of small squares'});
 await page4.waitForFunction(() => lineSimilarityState().mode === 'complete' && lineSimilarityState().submitted, null, {timeout: 60000})
   .catch(async e => { throw new Error('study 2 completion wait failed: state=' + JSON.stringify(await page4.evaluate(() => lineSimilarityState())) + ' status="' + await page4.textContent('#submit-status') + '" sbPosts=' + JSON.stringify(sbPosts.slice(sbBefore).map(p => [p.table, p.rows.length])) + ' ' + e.message); });
